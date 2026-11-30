@@ -10,7 +10,7 @@
  *
  * 診斷頁的完成態：示範帳戶預設沒答補充問題，而且 8 月仍在進行中，正式 App 只會顯示
  * OPEN 財務雷達，不會先產生完整診斷與下月計畫。官網外層文案承諾展示「完整診斷」，
- * 所以這裡會同時注入小琳的答案，並把示範月份標成使用者已結束的 CLOSED 狀態，再交給
+ * 所以這裡會同時注入小琳的答案，並把示範資料的時間基準壓到上個月（月份自然已結束），再交給
  * 診斷引擎重算。診斷內容全部由 App 自己畫，這裡不人工撰寫任何診斷文字或金額。
  *
  * App 改版後要更新示範頁：FINANCE_ROOT=/path/to/88la-finance npm run build:demo
@@ -133,6 +133,29 @@ const browser = await chromium.launch();
    page.route 就攔不到 demoReportPayload.js（診斷會停在未完成態）。示範頁不需要 SW。 */
 const context = await browser.newContext({ viewport: { width: 390, height: 800 }, serviceWorkers: 'block' });
 const page = await context.newPage();
+
+/* 示範頁要給訪客看一個「已經走完」的月份。
+   88la-finance 的示範資料以「今天」為基準生成，當月交易還會等比壓縮到今天為止
+   （src/demoData.js 的 _now／_ym），所以在月初跑，當月只會有一兩天的資料，
+   App 也會把本月重點與本月診斷鎖在「月底開放」。
+   這裡只把示範資料的時間基準壓到上個月最後一天，瀏覽器的今天不動，
+   於是示範月份＝上個月（資料完整），而且對真實日期來說已經結束。 */
+const demoBase = new Date(new Date().getFullYear(), new Date().getMonth(), 0);
+const DEMO_NOW_NEEDLE = 'const _now = new Date();';
+let demoBasePatched = false;
+await page.route('**/demoData.js*', async route => {
+  const response = await route.fetch();
+  const body = await response.text();
+  if (!body.includes(DEMO_NOW_NEEDLE)) { await route.fulfill({ response }); return; }
+  demoBasePatched = true;
+  await route.fulfill({
+    status: 200,
+    contentType: 'application/javascript; charset=utf-8',
+    body: body.replace(DEMO_NOW_NEEDLE,
+      `const _now = new Date(${demoBase.getFullYear()}, ${demoBase.getMonth()}, ${demoBase.getDate()});`),
+  });
+});
+
 await page.goto(SRC_URL, { waitUntil: 'networkidle' });
 await page.waitForTimeout(6000);
 
@@ -140,25 +163,27 @@ await page.waitForTimeout(6000);
    ?demo=true 的診斷不做運算，一律讀 src/demoReportPayload.js。把那份換成
    「答完題」的版本，App 就會自己畫出完成態的診斷。 */
 const snapshot = await page.evaluate(() => window.__88laBuildDeepReportSnapshot?.());
+if (!demoBasePatched) {
+  throw new Error(`攔不到 src/demoData.js 的時間基準（找不到「${DEMO_NOW_NEEDLE}」）。`
+    + '88la-finance 的示範資料寫法可能改了，示範月份會變回當月並被鎖在「月底開放」。');
+}
 if (!snapshot?.context) {
   throw new Error(`拿不到 window.__88laBuildDeepReportSnapshot()。請確認 FINANCE_ROOT 指向可啟動的 88la-finance。來源：${SRC_URL}`);
 }
 const enginePath = pathToFileURL(join(FINANCE, 'api', '_deep-report-app-response.js')).href;
-const { buildDeepReportEngineResponse } = await import(enginePath);
+const { buildDeepReportEngineResponse, projectDeepReportAppClientResponse } = await import(enginePath);
+const { buildDeepReportHtml } = await import(pathToFileURL(join(FINANCE, 'api', '_deep-report-html.js')).href);
 const { computeMonthState } = await import(pathToFileURL(join(FINANCE, 'api', '_deep-report-engine.js')).href);
 const openResponse = buildDeepReportEngineResponse(snapshot);
 /* 官網示範的是完整月底診斷，不能讓畫面一邊寫「進行中」，一邊又出現完整下月計畫。
    月份狀態只看日期（88la-finance MC-5 D1／D7：computeMonthStateFromContext，
-   reportDate > 財務月結束日 才是 CLOSED），舊的 userClosedMonth 已經不再改變狀態，
-   所以這裡把示範的報告日期挪到財務月結束的隔天，讓引擎自己走到 CLOSED。
-   月份區間看的是 ctx.month 與發薪日，不看 reportDate，所以示範月份本身不會跟著位移。 */
-const demoCycleEnd = computeMonthState(snapshot)?.cycleEndDate;
-if (!demoCycleEnd) {
-  throw new Error('拿不到示範月份的財務月結束日（computeMonthState().cycleEndDate）。88la-finance 的月份狀態可能改版了。');
+   reportDate > 財務月結束日 才是 CLOSED），舊的 userClosedMonth 已經不再改變狀態。
+   示範月份已經是上個月，用真實今天算就會是 CLOSED，這裡不動 reportDate，只檢查。 */
+const demoMonthState = computeMonthState(snapshot);
+if (demoMonthState?.status !== 'CLOSED') {
+  throw new Error(`示範月份 ${snapshot.month} 在 ${snapshot.reportDate} 還不是已結束（${demoMonthState?.status}，`
+    + `財務月結束日 ${demoMonthState?.cycleEndDate}）。示範資料的時間基準或發薪日可能改了。`);
 }
-const nextDay = new Date(`${demoCycleEnd}T00:00:00.000Z`);
-nextDay.setUTCDate(nextDay.getUTCDate() + 1);
-snapshot.reportDate = nextDay.toISOString().slice(0, 10);
 
 /* 題目要在「月份已結束」的狀態下對，固定支出付款確認只有 CLOSED 才會出現，
    拿 OPEN 的清單對會漏掉，等到最後一道守門才炸。 */
@@ -266,7 +291,21 @@ writeFileSync(
   join(ROOT, 'src', 'demoPhonePreviewGenerated.js'),
   `// 自動產生，請勿手改。來源由 scripts/build_app_demo.mjs 鎖定。\nexport const DEMO_PHONE_PREVIEW_GENERATED = Object.freeze(${JSON.stringify(demoPhonePreview, null, 2)});\n`,
 );
-const frozen = { ...answered, snapshot: { month: answered.snapshot?.month, viewMode: answered.snapshot?.viewMode } };
+/* App 收的是「App 用戶端回應」，不是引擎原始結果：少了 appClientState 前端就判定
+   載入失敗，整頁變成「診斷暫時無法產生」。這裡跟 88la-finance 自己的凍結腳本
+   （scripts/demo_report_payload_freeze.mjs）同一條路：引擎結果再投影一次，
+   並附上月度摘要報告 HTML。引擎原始結果留著給下面的手機預覽用。 */
+const frozen = {
+  ...projectDeepReportAppClientResponse(answered),
+  snapshot: { month: answered.snapshot?.month, viewMode: answered.snapshot?.viewMode },
+  userReportHtml: buildDeepReportHtml(snapshot, { kind: 'user', interactive: true }),
+};
+if (!frozen.appClientState) {
+  throw new Error('投影後的 payload 沒有 appClientState，App 會判定成載入失敗。引擎的投影欄位可能改了。');
+}
+if (typeof frozen.userReportHtml !== 'string' || !frozen.userReportHtml.trim()) {
+  throw new Error('月度摘要報告 HTML 產生失敗，請確認 snapshot 內容完整。');
+}
 await page.route('**/demoReportPayload.js*', route => route.fulfill({
   status: 200,
   contentType: 'application/javascript; charset=utf-8',
@@ -295,6 +334,12 @@ const prepare = () => page.evaluate(() => {
   });
   const guard = document.getElementById('demo-mode-guard');
   if (guard) guard.remove();
+
+  // 示範帳戶沒有「整理這個月」的紀錄，診斷頁頂端會留一條「N月期還沒整理／整理這個月」，
+  // 緊接著下一行卻是「✓ 這個月整理好了」，靜態頁上就是自相矛盾。
+  // 這是會員自己按的紀錄，示範頁按不下去，整條移掉。
+  const monthCloseStatus = document.getElementById('diag-month-close-status');
+  if (monthCloseStatus) monthCloseStatus.remove();
 
   // .scroll-reveal 預設 opacity:0，靠 GSAP 加 .revealed 才看得見。
   // 靜態頁沒有那段 JS，沒補的話整塊永遠是空白。
@@ -422,7 +467,9 @@ if (leftover.length) {
   throw new Error('診斷頁抓到的還是未完成態，出現這些字樣：' + leftover.join('、')
     + '\n可能是 demoReportPayload.js 的攔截沒生效（Vite 的模組路徑改了？），或 App 的診斷改版');
 }
-const CLOSED_MARKERS = ['本月最後結果', '已過完', '診斷 已完成', '下個月計畫'];
+// 2026-12-01 對齊目前 App 的用語：「本月最後結果」→「本月結論」、
+// 「診斷 已完成」→「本月診斷」＋「已整理」、「下個月計畫」→「下月調整」。
+const CLOSED_MARKERS = ['本月狀態', '已過完', '本月診斷', '已整理', '本月結論', '下月調整', '本月收尾'];
 const missingClosed = CLOSED_MARKERS.filter(m => !grabbed.report.includes(m));
 if (missingClosed.length) {
   throw new Error('診斷頁不是完整 CLOSED 畫面，缺少：' + missingClosed.join('、'));
@@ -790,7 +837,7 @@ const html = `<!DOCTYPE html>
 <!-- page-sizes: ${JSON.stringify(Object.fromEntries(PAGES.map(p => [p, grabbed[p].length])))} -->
 
 <div class="demo-top">
-  <span class="demo-dot"></span><b>示範帳戶</b><em>小琳的 8 月，資料為示範用途</em>
+  <span class="demo-dot"></span><b>示範帳戶</b><em>小琳的 ${Number(String(snapshot.month).slice(5, 7))} 月，資料為示範用途</em>
 </div>
 
 <div class="mc">

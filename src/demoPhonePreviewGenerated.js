@@ -1,28 +1,16 @@
 // 自動產生，請勿手改。來源由 scripts/build_app_demo.mjs 鎖定。
 export const DEMO_PHONE_PREVIEW_GENERATED = Object.freeze({
-  "sourceId": "6c64ce11dbb1a1c023c10d389ffb11ee2be52530",
+  "sourceId": "99ac5c25528086df6d4de12eaec9c16e66d0adc8",
   "progress": {
-    "stateLabel": "本月目前",
+    "stateLabel": "本月最後結果",
     "balanceLabel": "可用餘額",
-    "balance": 2876,
-    "daysRemaining": 4,
+    "balance": 0,
+    "daysRemaining": 0,
     "activityHeading": "目前沒有待繳款項",
     "activityItems": [],
-    "budgetAlertCount": 4,
-    "budgetAlerts": [
-      {
-        "label": "保險",
-        "budget": 1200,
-        "actual": 4800
-      }
-    ],
-    "goals": [
-      {
-        "label": "儲蓄目標",
-        "planned": 8000,
-        "actual": 4000
-      }
-    ],
+    "budgetAlertCount": 0,
+    "budgetAlerts": [],
+    "goals": [],
     "nextMonthCardDue": 0
   },
   "complete": {
@@ -34,12 +22,12 @@ export const DEMO_PHONE_PREVIEW_GENERATED = Object.freeze({
     "monthOutcome": {
       "hasCashGap": false,
       "arrangementsComplete": false,
-      "title": "本月沒有現金缺口，但原訂財務安排沒有全部完成。"
+      "title": "這個月剩下 $2,876，不夠完成原本要存的 $4,000，還差 $1,124。"
     },
     "topDiagnosis": {
-      "title": "「保險」有週期性支出，但每月準備不足。",
-      "body": "目前預算 $1,200，本月實際 $4,800。",
-      "actionSummary": "之後每月預存 $600 給「保險」"
+      "title": "固定與變動支出都超出原安排",
+      "body": "固定支出超出預算 $3,489，變動支出超出預算 $2,235。扣除臨時性支出與衝動消費 $3,680 後，日常支出沒有超出預算。",
+      "actionSummary": ""
     },
     "goalGapLabel": "儲蓄",
     "nextAction": "把本月重點帶進下月安排",
