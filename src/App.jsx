@@ -1202,7 +1202,13 @@ button:focus-visible{border-radius:4px;}
 .hm-c-vis{position:relative;display:flex;align-items:center;justify-content:center;height:104px;margin-bottom:16px;border-radius:14px;background:#fff;}
 .hm-c h3{margin-bottom:8px;font-size:clamp(15px,1.6vw,16px);font-weight:700;line-height:1.5;letter-spacing:-.01em;text-wrap:pretty;}
 .hm-c p{font-size:clamp(13px,1.4vw,14px);line-height:1.8;color:var(--nx-t2);text-wrap:pretty;}
-.hm-c-ic{width:42px;height:42px;color:var(--nx-od);}
+/* 痛點卡的兩邊對比。右邊是會痛的那個數字，用警示色；#B84A3E 對白底 5.14:1，過 AA */
+.hm-c-vs{gap:0;padding:0 clamp(10px,1.4vw,16px);}
+.hm-c-vs>div{flex:1;min-width:0;text-align:center;}
+.hm-c-vs span{display:block;font-size:11px;line-height:1.5;color:var(--nx-t3);}
+.hm-c-vs b{display:block;margin-top:5px;font-size:clamp(14px,1.5vw,17px);font-weight:700;letter-spacing:-.02em;color:var(--nx-t1);white-space:nowrap;font-variant-numeric:tabular-nums;}
+.hm-c-vs>i{flex:none;width:1px;height:38px;background:var(--nx-bd);}
+.hm-c-vs-bad b{color:var(--nx-warn);}
 
 /* 四張流程卡的小圖 */
 .hm-v-steps{display:flex;align-items:center;}
@@ -3292,6 +3298,9 @@ function PageHero({ title, fields, data, setData, defaults, isAdmin, children })
 
 //  Home（2026-09 改版 3a：Hero → 月初分配 → 智慧預填 → 月底診斷四段 → 走過三個月 → 兩張功能卡 → 方案 → 免費入口）
 //  痛點只在「你的月底，通常是這樣」講一次；上手三件事與名詞辭典改放 /app 與 /guide，首頁不再重複。
+// 待辦（2026-11-30）：alert.webp 還是 9/1 的舊圖，alt 與 /app 卡片的數字已先對齊
+// Barbara 11/30 傳來的 Demo 帳號新截圖（可用餘額 $24,070、卡費預留 $18,400）。
+// 新圖檔進來之前，alt 描述的數字跟圖片畫面不一致。
 const HM_SHOT = "/app-shots/";
 // 情境 02 的三個月餐費趨勢：最後一列自動標成「本月」樣式，改資料不用改 JSX
 const HM_TREND = [
@@ -3353,17 +3362,21 @@ const CK = (
 //   兩者差 7,800，剛好是本月已刷未繳的卡費。頁面只顯示 9,800／2,000／7,800 三個數字，
 //   明細不對外（怕同業抄襲，2026-11-30 Barbara 決定）。
 // 痛點五張卡（2026-11-30 Barbara 改寫）。第 4 張排在正中央，版面規則見 .hm-grid5
+// 痛點卡的示意圖改成兩邊對比（Barbara 2026-11-30）。右邊固定是會痛的那個數字。
+// 數字串成同一個人的故事，也跟頁面其他段落的示例對得上：
+// 薪水 42,000（＝預算卡的盤點收入）、卡費 25,000、想存 8,000（＝預算卡的想存）、
+// 變動預算 9,600（＝App 示範帳號的變動支出預算）。12,400 − 9,600 ＝ 超支 2,800。
 const HM_PAIN = [
   ["刷完卡才發現這個月花超多", "錢還在戶頭，但下個月要繳給銀行。",
-    <><rect x="2.5" y="5" width="19" height="14" rx="2.5" /><path d="M2.5 10h19" /></>],
+    ["帳戶", "NT$\u00a013,000"], ["信用卡帳單", "NT$\u00a025,000"]],
   ["薪水一進來，被卡費吃掉大半", "到月底又沒錢，只好繼續刷卡，變成惡性循環。",
-    <><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6" /><path d="M20.5 3.5v4.5H16" /></>],
+    ["薪水入帳", "NT$\u00a042,000"], ["要先繳卡費", "NT$\u00a025,000"]],
   ["預算不知道怎麼分配，才適合自己", "先花再說，月底才發現存不到錢。",
-    <><circle cx="12" cy="12" r="9" /><path d="M12 3v9h9" /></>],
+    ["想存", "NT$\u00a08,000"], ["實際存到", "NT$\u00a01,500"]],
   ["月初存了一點，但不到月底又總是拿出來花掉", "不知道為什麼錢都存不住，也留不下來。",
-    <><path d="M12 3v10" /><path d="M8.5 9.5 12 13l3.5-3.5" /><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" /></>],
+    ["月初存", "NT$\u00a05,000"], ["月底剩", "NT$\u00a0800"]],
   ["月底看到紅字，然後呢", "不知道是哪裡出問題，要少吃一點，還是飲料少喝一杯？",
-    <><path d="M3 7l6 6 4-4 8 8" /><path d="M21 12v5h-5" /></>],
+    ["預算", "NT$\u00a09,600"], ["實際花了", "NT$\u00a012,400"]],
 ];
 
 function Home({ setPage, isAdmin, trustStats, setTrustStats }) {
@@ -3422,7 +3435,7 @@ function Home({ setPage, isAdmin, trustStats, setTrustStats }) {
           </div>
           <div className="nx-shot-wrap">
             <a className="hm-try-link" {...DEMO_REPORT_LINK}>
-              <img className="nx-shot" src={HM_SHOT + "alert.webp"} width="940" height="1175" alt="88La財務導航 快訊頁：本月可用餘額 $4,729、本期卡費已預留 $4,249、提醒中心" />
+              <img className="nx-shot" src={HM_SHOT + "alert.webp"} width="940" height="1175" alt="88La財務導航 快訊頁：可用餘額 $24,070、卡費預留 $18,400、提醒中心" />
               <span className="hm-try">
                 <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 11.2V5.4a1.5 1.5 0 0 1 3 0v5.2h.6V7.4a1.5 1.5 0 0 1 3 0v3.2h.6V9a1.5 1.5 0 0 1 3 0v6.3A5.7 5.7 0 0 1 13.5 21h-1A6.5 6.5 0 0 1 6 14.5v-2.3a1.5 1.5 0 0 1 3 0z" /></svg>
                 點一下，試試看
@@ -3438,10 +3451,12 @@ function Home({ setPage, isAdmin, trustStats, setTrustStats }) {
           <p className="nx-eyebrow" style={{ marginBottom: 12 }}>你的月底，通常是這樣</p>
           <h2 className="nx-h2 hm-h2">花到沒錢就刷卡，卡費繳不完</h2>
           <div className="hm-grid5">
-            {HM_PAIN.map(([t, d, ic]) => (
+            {HM_PAIN.map(([t, d, a, b]) => (
               <article className="hm-c rv" key={t}>
-                <div className="hm-c-vis">
-                  <svg className="hm-c-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ic}</svg>
+                <div className="hm-c-vis hm-c-vs">
+                  <div><span>{a[0]}</span><b>{a[1]}</b></div>
+                  <i aria-hidden="true" />
+                  <div className="hm-c-vs-bad"><span>{b[0]}</span><b>{b[1]}</b></div>
                 </div>
                 <h3>{t}</h3>
                 <p>{d}</p>
@@ -6178,7 +6193,7 @@ function AppPage({ appContent, setAppContent, isAdmin, setPage, demoStory, setDe
           <div className="nx-shot-wrap">
             {/* 原本是純圖片點不下去。這裡是訪客決定要不要訂閱的頁面，手機圖要能直接進試玩 */}
             <a className="hm-try-link" {...DEMO_REPORT_LINK}>
-              <img className="nx-shot" src={HM_SHOT + "alert.webp"} width="940" height="1175" alt="88La財務導航 快訊頁：本月可用餘額 $4,729、本期卡費已預留 $4,249、提醒中心" />
+              <img className="nx-shot" src={HM_SHOT + "alert.webp"} width="940" height="1175" alt="88La財務導航 快訊頁：可用餘額 $24,070、卡費預留 $18,400、提醒中心" />
               <span className="hm-try">
                 <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 11.2V5.4a1.5 1.5 0 0 1 3 0v5.2h.6V7.4a1.5 1.5 0 0 1 3 0v3.2h.6V9a1.5 1.5 0 0 1 3 0v6.3A5.7 5.7 0 0 1 13.5 21h-1A6.5 6.5 0 0 1 6 14.5v-2.3a1.5 1.5 0 0 1 3 0z" /></svg>
                 點一下，試試看
@@ -6243,10 +6258,10 @@ function AppPage({ appContent, setAppContent, isAdmin, setPage, demoStory, setDe
               <h3>可用餘額 · 卡費預留</h3>
               <p>刷卡的錢先幫你扣掉，剩下的才是你真正能花的。每張卡的結帳日、本期應還、預留多少，一目瞭然。</p>
               <div className="ap-month-box">
-                <p className="ap-box-row"><span>一般記帳 App</span><u>$8,978</u></p>
-                <p className="ap-box-row ap-box-cut"><span>卡費先預留</span><u>−$4,249</u></p>
+                <p className="ap-box-row"><span>一般記帳 App</span><u>$42,470</u></p>
+                <p className="ap-box-row ap-box-cut"><span>卡費先預留</span><u>−$18,400</u></p>
                 <p className="ap-box-ans">這個月真正能花</p>
-                <b><CountUp end={4729} prefix="$" duration={1100} group /></b>
+                <b><CountUp end={24070} prefix="$" duration={1100} group /></b>
               </div>
             </article>
             <article className="rv">
@@ -6257,7 +6272,7 @@ function AppPage({ appContent, setAppContent, isAdmin, setPage, demoStory, setDe
                 muted autoPlay loop playsInline preload="metadata" width="720" height="1280" aria-label="88La財務導航桌面快速記帳示範" />
             </article>
             <article className="ap-month-dark rv">
-              <p className="ap-month-when">月底 · 付費的核心</p>
+              <p className="ap-month-when">月底 · 分析你的數據</p>
               <h3>月底診斷</h3>
               <p>讀完你這個月的每一筆，偵測當月問題，給下個月的具體調整。每個月狀況不一樣，建議也不一樣。</p>
               <video className="ap-month-video" src="/videos/88la-diagnosis-web-720.mp4" poster="/videos/88la-diagnosis-poster.jpg"
