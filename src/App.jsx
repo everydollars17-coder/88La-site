@@ -986,6 +986,15 @@ button:focus-visible{border-radius:4px;}
   .nx-cta-row .nx-btn{width:100%;}
   .nx-proof{justify-content:center;font-size:12px;}
   .nx-shot{max-width:390px;margin:0 auto;filter:drop-shadow(0 20px 36px rgba(46,42,33,.22));}
+
+  /* 介紹頁手機版：先看到產品畫面，再看到按鈕。
+     文字那一欄改 display:contents，讓它的子元素直接變成 hero 的排版項目，
+     才排得動手機圖與按鈕的前後順序（只動介紹頁，首頁 hero 還有價格與數字列，順序另有考量）。 */
+  .ap-hero{display:flex;flex-direction:column;align-items:stretch;}
+  .ap-hero>div:first-child{display:contents;}
+  .ap-hero .nx-shot-wrap{order:1;margin-top:4px;}
+  .ap-hero .nx-cta-row{order:2;margin-top:22px;margin-bottom:26px;}
+  .ap-hero .nx-hero-p{margin-bottom:0;}
 }
 
 .nx-band{background:var(--nx-bg2);border-block:1px solid var(--nx-bd);}
@@ -6224,7 +6233,7 @@ function AppPage({ appContent, setAppContent, isAdmin, setPage, demoStory, setDe
     <div className="nx-page" ref={pageRef}>
       {/* Hero */}
       <div className="nx-in">
-        <section className="nx-hero">
+        <section className="nx-hero ap-hero">
           <div>
             <p className="nx-eyebrow" style={{ marginBottom: 14 }}>分配 → 記錄 → 診斷</p>
             <h1 className="nx-h1">88La財務導航</h1>
