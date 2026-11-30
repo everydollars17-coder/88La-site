@@ -328,6 +328,11 @@ const prepare = () => page.evaluate(() => {
   const monthCloseStatus = document.getElementById('diag-month-close-status');
   if (monthCloseStatus) monthCloseStatus.remove();
 
+  // 信用卡頁的「確認舊記帳的付款方式」是要會員逐筆回答的互動區，示範頁按不了，
+  // 而且裡面列的是更早月份的記帳日期，跟示範月份對不上。整區移掉。
+  const legacyPayConfirm = document.getElementById('legacy-pay-confirm');
+  if (legacyPayConfirm) legacyPayConfirm.remove();
+
   // .scroll-reveal 預設 opacity:0，靠 GSAP 加 .revealed 才看得見。
   // 靜態頁沒有那段 JS，沒補的話整塊永遠是空白。
   document.querySelectorAll('.scroll-reveal').forEach(e => {
