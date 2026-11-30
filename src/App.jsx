@@ -1874,9 +1874,10 @@ button:focus-visible{border-radius:4px;}
 .gd-step-body{margin-bottom:12px;font-size:14px;color:var(--nx-t2);line-height:1.9;}
 .gd-tip{padding-left:14px;border-left:2px solid var(--nx-bd);font-size:13px;color:var(--nx-t3);line-height:1.85;}
 .gd-step img{width:100%;border-radius:10px;display:block;}
-.ap-gal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.4vw,32px);}
+.ap-gal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,2vw,24px);}
+@media(max-width:980px){.ap-gal{grid-template-columns:repeat(2,minmax(0,1fr));}}
 .ap-gal-item{margin:0;}
-.ap-gal-item img{width:100%;height:auto;display:block;filter:drop-shadow(0 18px 32px rgba(46,42,33,.18));}
+.ap-gal-item img{width:100%;aspect-ratio:46/100;object-fit:cover;display:block;}
 .ap-gal-item figcaption{margin-top:14px;text-align:center;}
 .ap-gal-item figcaption b{display:block;margin-bottom:6px;font-size:16px;font-weight:700;color:var(--nx-t1);}
 .ap-gal-item figcaption span{display:block;font-size:13.5px;line-height:1.85;color:var(--nx-t2);}
@@ -3343,8 +3344,8 @@ function PageHero({ title, fields, data, setData, defaults, isAdmin, children })
 
 //  Home（2026-09 改版 3a：Hero → 月初分配 → 智慧預填 → 月底診斷四段 → 走過三個月 → 兩張功能卡 → 方案 → 免費入口）
 //  痛點只在「你的月底，通常是這樣」講一次；上手三件事與名詞辭典改放 /app 與 /guide，首頁不再重複。
-// 2026-11-30 換圖：alert、accounts、credit-card 已換成 Demo 帳號新截圖，alt 與畫面一致。
-// goals.webp 仍是 9/1 舊圖，等 Barbara 的存錢計畫原圖。
+// 2026-12-01 換圖：alert、accounts、credit-card、goals、budget 全部是 Barbara 的新截圖，
+// 合成在同一個手機外框裡（做法見 git log「手機四角改用外框自己的黑邊反推遮罩」），alt 與畫面一致。
 const HM_SHOT = "/app-shots/";
 // 情境 02 的三個月餐費趨勢：最後一列自動標成「本月」樣式，改資料不用改 JSX
 const HM_TREND = [
@@ -5309,6 +5310,8 @@ const GD_JUMPS = [
 /* /app 的實際畫面牆。圖是示範帳號的真截圖（public/app-shots/），
    說明只寫畫面上看得到的東西，不加畫面沒有的承諾。 */
 const AP_GALLERY = [
+  ["budget.webp", "月初預算分配", "四個步驟走完：盤點收入、看分配建議、自己分配，最後把待分配歸零。",
+    "88La財務導航 預算頁：四步驟分配，步驟一盤點收入總額 $35,500，步驟三你想怎麼分配 $31,500，待分配 $4,000"],
   ["credit-bill.webp", "這期卡費", "本期帳單合計、已記錄還款、尚待繳，還有這個月還需準備多少，一張卡一張卡列清楚。",
     "88La財務導航 信用卡頁：這期卡費本期帳單合計 $12,000、已記錄還款 $3,000、尚待繳 $9,000，本月需預留 $18,400"],
   ["credit-card.webp", "信用卡帳期", "每張卡的結帳日、繳費日與還款方式填一次，之後每一期系統自己往下推。",
@@ -5325,7 +5328,7 @@ const GD_SETUP = [
     "credit-card.webp", "88La財務導航 信用卡帳期管理：三張卡的結帳日、繳費日與還款方式"],
   ["寫下一個想存的目標", "一個就好，可以是腦海中第一個想到的。\n有目標，你才知道還有多遠！",
     "三個月內、或有明確預計達成日期，目標建議設成「期限儲蓄」，時間到就結束，不會長期綁著你。",
-    "goals.webp", "88La財務導航 存錢計畫頁：持續儲蓄、定期預存與期限儲蓄的進度"],
+    "goals.webp", "88La財務導航 存錢計畫頁：本月存錢計畫 $11,500，下方是持續儲蓄、定期預存與期限儲蓄各自的累積進度"],
 ];
 const GD_MONTH = [
   ["月初 · 薪水入帳那天", "排這個月的預算",
