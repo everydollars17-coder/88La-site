@@ -121,6 +121,10 @@ const DIAG_ANSWERS = {
   'var:交通': 'cut:0',                  // 同上
   'temporary-funding:120': 'fund:income', // 下午茶聚會 $280 由本月收入支付
   'temporary-funding:122': 'fund:income', // 衣服（網購）$1,450 由本月收入支付
+  // 下面兩題只在月份結束後出現（固定支出付款確認）。選項只有「實際較低已付清」與
+  // 「只付了一部分」，選後者會多出一筆未付義務、整份月底結論跟著變，所以示範用前者。
+  'fixed-payment-question:6012:MONTH': 'fixed:completed-lower', // 通訊
+  'fixed-payment-question:6014:MONTH': 'fixed:completed-lower', // 娛樂
 };
 
 /* 抓取 */
@@ -141,33 +145,58 @@ if (!snapshot?.context) {
 }
 const enginePath = pathToFileURL(join(FINANCE, 'api', '_deep-report-app-response.js')).href;
 const { buildDeepReportEngineResponse } = await import(enginePath);
+const { computeMonthState } = await import(pathToFileURL(join(FINANCE, 'api', '_deep-report-engine.js')).href);
 const openResponse = buildDeepReportEngineResponse(snapshot);
-const unanswered = openResponse?.diagnosisModel?.questions || [];
-const questionKeys = unanswered.filter(question => !question.answer).map(question => question.key);
-const staleAnswerKeys = Object.keys(DIAG_ANSWERS).filter(key => !questionKeys.includes(key));
-const missingAnswerKeys = questionKeys.filter(key => !Object.hasOwn(DIAG_ANSWERS, key));
+/* 官網示範的是完整月底診斷，不能讓畫面一邊寫「進行中」，一邊又出現完整下月計畫。
+   月份狀態只看日期（88la-finance MC-5 D1／D7：computeMonthStateFromContext，
+   reportDate > 財務月結束日 才是 CLOSED），舊的 userClosedMonth 已經不再改變狀態，
+   所以這裡把示範的報告日期挪到財務月結束的隔天，讓引擎自己走到 CLOSED。
+   月份區間看的是 ctx.month 與發薪日，不看 reportDate，所以示範月份本身不會跟著位移。 */
+const demoCycleEnd = computeMonthState(snapshot)?.cycleEndDate;
+if (!demoCycleEnd) {
+  throw new Error('拿不到示範月份的財務月結束日（computeMonthState().cycleEndDate）。88la-finance 的月份狀態可能改版了。');
+}
+const nextDay = new Date(`${demoCycleEnd}T00:00:00.000Z`);
+nextDay.setUTCDate(nextDay.getUTCDate() + 1);
+snapshot.reportDate = nextDay.toISOString().slice(0, 10);
+
+/* 題目要在「月份已結束」的狀態下對，固定支出付款確認只有 CLOSED 才會出現，
+   拿 OPEN 的清單對會漏掉，等到最後一道守門才炸。 */
+const answerKeys = Object.fromEntries(
+  Object.entries(DIAG_ANSWERS).map(([key, value]) => [key.replace(':MONTH', `:${snapshot.month}`), value]),
+);
+const closedProbe = buildDeepReportEngineResponse(snapshot);
+const questionKeys = (closedProbe?.diagnosisModel?.questions || []).filter(q => !q.answer).map(q => q.key);
+const staleAnswerKeys = Object.keys(answerKeys).filter(key => !questionKeys.includes(key));
+const missingAnswerKeys = questionKeys.filter(key => !Object.hasOwn(answerKeys, key));
 if (staleAnswerKeys.length || missingAnswerKeys.length) {
   throw new Error(`Demo 答案與目前診斷問題不一致。多餘：${staleAnswerKeys.join('、') || '無'}；缺少：${missingAnswerKeys.join('、') || '無'}`);
 }
-snapshot.context.diagAnswers = DIAG_ANSWERS;
-/* 官網示範的是完整月底診斷，不能讓畫面一邊寫「進行中」，一邊又出現完整下月計畫。
-   用 App 正式支援的 userClosedMonth 狀態結束示範月份，讓引擎自己決定 CLOSED 投影。 */
-snapshot.context.monthLifecycle = {
-  ...(snapshot.context.monthLifecycle || {}),
-  userClosedMonth: true,
-  closedAt: `${snapshot.reportDate}T00:00:00.000Z`,
-  closedBy: 'USER',
-  reopenedAt: '',
-  reopenReason: '',
-  diagnosisStaleAt: '',
-};
+snapshot.context.diagAnswers = answerKeys;
+
+/* 固定支出付款確認這類題目，引擎規定「沒有回答依據就要重新確認」
+   （evaluateDiagnosisAnswers 的 ANSWER_BASIS_MISSING）。真的 App 在會員按下答案時
+   會一起記下當時的事實指紋，這裡照同一個方式補：先讓引擎自己算出指紋，再回填成
+   decisionProvenance 送第二次。指紋一律取自引擎輸出，不在這裡重算一份。 */
+const probeStates = buildDeepReportEngineResponse(snapshot)?.diagnosisModel?.answerStates || {};
+snapshot.context.decisionProvenance = Object.fromEntries(
+  Object.keys(answerKeys)
+    .filter(key => probeStates[key]?.sourceFactsFingerprint)
+    .map(key => [key, {
+      questionKey: key,
+      origin: 'USER_ANSWER',
+      sourceFactsVersion: probeStates[key].sourceFactsVersion,
+      sourceFactsFingerprint: probeStates[key].sourceFactsFingerprint,
+    }]),
+);
 const answered = buildDeepReportEngineResponse(snapshot);
 const monthStatus = answered?.diagnosisModel?.monthState?.status;
 const diagnosisStatus = answered?.diagnosisModel?.diagnosisStatus;
 const pending = (answered?.diagnosisModel?.questions || []).filter(q => !q.answer);
 if (monthStatus !== 'CLOSED' || diagnosisStatus !== 'FINALIZED' || pending.length) {
   throw new Error(`注入答案後診斷仍未完成（month=${monthStatus}，diagnosis=${diagnosisStatus}，未答 ${pending.length} 題：`
-    + pending.map(q => q.key).join('、') + '）。App 的題目可能改過，請對照 diagnosisModel.questions 更新 DIAG_ANSWERS');
+    + pending.map(q => `${q.key}「${q.title || q.label || ''}」[${(q.options || []).map(o => o.value || o.key).join('|')}]`).join('、')
+    + '）。App 的題目或月份狀態規則可能改過，請對照 diagnosisModel.questions 與 computeMonthState 更新');
 }
 const openFocus = openResponse.appCurrentMonthFocus;
 const closedFocus = answered.appCurrentMonthFocus;

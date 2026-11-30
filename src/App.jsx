@@ -1254,6 +1254,8 @@ button:focus-visible{border-radius:4px;}
 .hm-try{position:absolute;left:50%;bottom:14px;transform:translate(-50%,0);display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:999px;background:var(--nx-od);color:#fff;font-size:14px;font-weight:700;white-space:nowrap;box-shadow:0 14px 30px -12px rgba(164,71,29,.7);animation:hm-try-bob 2.4s var(--nx-ease) infinite;}
 .hm-try::before{content:"";position:absolute;inset:-5px;border-radius:999px;border:2px solid var(--nx-o);opacity:0;animation:hm-try-ring 2.4s ease-out infinite;pointer-events:none;}
 .hm-try svg{width:16px;height:16px;}
+/* 膠囊定位在整張圖上，但機身只佔圖寬的 51%（手機外框兩側是透明的）。窄螢幕要把它收進機身裡，不然會凸出手機兩側。 */
+@media(max-width:560px){.hm-try{bottom:10%;max-width:50%;padding:9px 14px;gap:6px;font-size:13px;}.hm-try svg{width:14px;height:14px;}}
 @keyframes hm-try-bob{0%,100%{transform:translate(-50%,0);}50%{transform:translate(-50%,-6px);}}
 @keyframes hm-try-ring{0%{transform:scale(1);opacity:.6;}70%,100%{transform:scale(1.22);opacity:0;}}
 /* 游標移上去就停在抬起的位置，不要一邊點一邊晃 */
@@ -1838,7 +1840,14 @@ button:focus-visible{border-radius:4px;}
 .gd-step-body{margin-bottom:12px;font-size:14px;color:var(--nx-t2);line-height:1.9;}
 .gd-tip{padding-left:14px;border-left:2px solid var(--nx-bd);font-size:13px;color:var(--nx-t3);line-height:1.85;}
 .gd-step img{width:100%;border-radius:10px;display:block;}
-@media(max-width:900px){.gd-step{grid-template-columns:28px minmax(0,1fr);gap:14px;padding:20px;}.gd-step img{display:none;}}
+.ap-gal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.4vw,32px);}
+.ap-gal-item{margin:0;}
+.ap-gal-item img{width:100%;height:auto;display:block;filter:drop-shadow(0 18px 32px rgba(46,42,33,.18));}
+.ap-gal-item figcaption{margin-top:14px;text-align:center;}
+.ap-gal-item figcaption b{display:block;margin-bottom:6px;font-size:16px;font-weight:700;color:var(--nx-t1);}
+.ap-gal-item figcaption span{display:block;font-size:13.5px;line-height:1.85;color:var(--nx-t2);}
+@media(max-width:760px){.ap-gal{grid-template-columns:1fr;gap:28px;}.ap-gal-item img{max-width:300px;margin:0 auto;}}
+@media(max-width:900px){.gd-step{grid-template-columns:28px minmax(0,1fr);gap:14px;padding:20px;}.gd-step img{grid-column:2;width:100%;max-width:200px;margin-top:4px;}}
 
 .gd-month{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;}
 .gd-month article{padding:24px;border:1px solid var(--nx-bd);border-radius:16px;background:var(--nx-bg2);}
@@ -5261,6 +5270,16 @@ const GD_JUMPS = [
   ["餘額跟我銀行不一樣", "g-06"],
   ["中間漏記了幾天", "g-06"],
 ];
+/* /app 的實際畫面牆。圖是示範帳號的真截圖（public/app-shots/），
+   說明只寫畫面上看得到的東西，不加畫面沒有的承諾。 */
+const AP_GALLERY = [
+  ["credit-bill.webp", "這期卡費", "本期帳單合計、已記錄還款、尚待繳，還有這個月還需準備多少，一張卡一張卡列清楚。",
+    "88La財務導航 信用卡頁：這期卡費本期帳單合計 $12,000、已記錄還款 $3,000、尚待繳 $9,000，本月需預留 $18,400"],
+  ["credit-card.webp", "信用卡帳期", "每張卡的結帳日、繳費日與還款方式填一次，之後每一期系統自己往下推。",
+    "88La財務導航 信用卡帳期管理：三張卡的結帳日、繳費日與還款方式"],
+  ["accounts.webp", "帳戶與淨資產", "帳戶依用途分組，淨資產、總資產與負債放在同一頁看。",
+    "88La財務導航 帳戶管理：淨資產 $52,000、總資產與負債、帳戶群組與各帳戶餘額"],
+];
 const GD_SETUP = [
   ["填入你手上有多少錢", "到「帳戶」新增你的帳戶，依照「專款專用」概念，將每個帳戶賦予一個角色、用途。金額之後靠記帳自己更新。",
     "常見疑問：平常不會動到的帳戶要填嗎？想追蹤淨資產就填，只想管每月現金流可以先跳過。",
@@ -6288,6 +6307,28 @@ function AppPage({ appContent, setAppContent, isAdmin, setPage, demoStory, setDe
               <span>願望清單</span>
               <span>個人／公費／家庭，三種模式</span>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 實際畫面：訪客決定要不要訂閱之前，先看到 App 真的長怎樣 */}
+      <section style={{ paddingBlock: "clamp(32px,5vw,64px)" }}>
+        <div className="nx-in" style={{ maxWidth: 1020 }}>
+          <div style={{ marginBottom: "clamp(20px,2.6vw,32px)" }}>
+            <p className="nx-eyebrow" style={{ marginBottom: 14 }}>實際畫面</p>
+            <h2 className="nx-h2">App 真正長這樣</h2>
+            <p className="nx-lead" style={{ marginTop: 10 }}>以下都是示範帳號的真實截圖，不是示意圖。想自己按按看，上面的試玩版可以直接操作。</p>
+          </div>
+          <div className="ap-gal">
+            {AP_GALLERY.map(([img, title, body, alt]) => (
+              <figure className="ap-gal-item rv" key={img}>
+                <img src={HM_SHOT + img} width="940" height="1175" loading="lazy" alt={alt} />
+                <figcaption>
+                  <b>{title}</b>
+                  <span>{body}</span>
+                </figcaption>
+              </figure>
+            ))}
           </div>
         </div>
       </section>
