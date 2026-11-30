@@ -3298,9 +3298,8 @@ function PageHero({ title, fields, data, setData, defaults, isAdmin, children })
 
 //  Home（2026-09 改版 3a：Hero → 月初分配 → 智慧預填 → 月底診斷四段 → 走過三個月 → 兩張功能卡 → 方案 → 免費入口）
 //  痛點只在「你的月底，通常是這樣」講一次；上手三件事與名詞辭典改放 /app 與 /guide，首頁不再重複。
-// 待辦（2026-11-30）：alert.webp 還是 9/1 的舊圖，alt 與 /app 卡片的數字已先對齊
-// Barbara 11/30 傳來的 Demo 帳號新截圖（可用餘額 $24,070、卡費預留 $18,400）。
-// 新圖檔進來之前，alt 描述的數字跟圖片畫面不一致。
+// 2026-11-30 換圖：alert、accounts、credit-card 已換成 Demo 帳號新截圖，alt 與畫面一致。
+// goals.webp 仍是 9/1 舊圖，等 Barbara 的存錢計畫原圖。
 const HM_SHOT = "/app-shots/";
 // 情境 02 的三個月餐費趨勢：最後一列自動標成「本月」樣式，改資料不用改 JSX
 const HM_TREND = [
@@ -3435,7 +3434,7 @@ function Home({ setPage, isAdmin, trustStats, setTrustStats }) {
           </div>
           <div className="nx-shot-wrap">
             <a className="hm-try-link" {...DEMO_REPORT_LINK}>
-              <img className="nx-shot" src={HM_SHOT + "alert.webp"} width="940" height="1175" alt="88La財務導航 快訊頁：可用餘額 $24,070、卡費預留 $18,400、提醒中心" />
+              <img className="nx-shot" src={HM_SHOT + "alert.webp"} width="940" height="1175" alt="88La財務導航 快訊頁：可用餘額 $24,070，由收入 $45,000 減現金支出 $2,530 減卡費預留 $18,400 算出，下方是待繳卡費 $27,400" />
               <span className="hm-try">
                 <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 11.2V5.4a1.5 1.5 0 0 1 3 0v5.2h.6V7.4a1.5 1.5 0 0 1 3 0v3.2h.6V9a1.5 1.5 0 0 1 3 0v6.3A5.7 5.7 0 0 1 13.5 21h-1A6.5 6.5 0 0 1 6 14.5v-2.3a1.5 1.5 0 0 1 3 0z" /></svg>
                 點一下，試試看
@@ -5265,10 +5264,10 @@ const GD_JUMPS = [
 const GD_SETUP = [
   ["填入你手上有多少錢", "到「帳戶」新增你的帳戶，依照「專款專用」概念，將每個帳戶賦予一個角色、用途。金額之後靠記帳自己更新。",
     "常見疑問：平常不會動到的帳戶要填嗎？想追蹤淨資產就填，只想管每月現金流可以先跳過。",
-    "accounts.webp", "88La財務導航 帳戶管理：淨資產、總資產與負債、目標帳戶與其他帳戶"],
+    "accounts.webp", "88La財務導航 帳戶管理：淨資產 $52,000、總資產與負債、帳戶群組與各帳戶餘額"],
   ["設好每張卡的結帳日", "到「信用卡」填每張卡的結帳日與繳費日，導航將會自動追蹤你的花費、計算真正的可用餘額，避免又被卡費追著跑！",
     "不知道日期？看帳單第一頁，或致電客服問「結帳日幾號」。",
-    "credit-card.webp", "88La財務導航 信用卡帳期管理：三張卡的結帳與繳費日、本期應還 $5,774"],
+    "credit-card.webp", "88La財務導航 信用卡帳期管理：三張卡的結帳日、繳費日與還款方式"],
   ["寫下一個想存的目標", "一個就好，可以是腦海中第一個想到的。\n有目標，你才知道還有多遠！",
     "三個月內、或有明確預計達成日期，目標建議設成「期限儲蓄」，時間到就結束，不會長期綁著你。",
     "goals.webp", "88La財務導航 存錢計畫頁：持續儲蓄、定期預存與期限儲蓄的進度"],
@@ -6193,7 +6192,7 @@ function AppPage({ appContent, setAppContent, isAdmin, setPage, demoStory, setDe
           <div className="nx-shot-wrap">
             {/* 原本是純圖片點不下去。這裡是訪客決定要不要訂閱的頁面，手機圖要能直接進試玩 */}
             <a className="hm-try-link" {...DEMO_REPORT_LINK}>
-              <img className="nx-shot" src={HM_SHOT + "alert.webp"} width="940" height="1175" alt="88La財務導航 快訊頁：可用餘額 $24,070、卡費預留 $18,400、提醒中心" />
+              <img className="nx-shot" src={HM_SHOT + "alert.webp"} width="940" height="1175" alt="88La財務導航 快訊頁：可用餘額 $24,070，由收入 $45,000 減現金支出 $2,530 減卡費預留 $18,400 算出，下方是待繳卡費 $27,400" />
               <span className="hm-try">
                 <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 11.2V5.4a1.5 1.5 0 0 1 3 0v5.2h.6V7.4a1.5 1.5 0 0 1 3 0v3.2h.6V9a1.5 1.5 0 0 1 3 0v6.3A5.7 5.7 0 0 1 13.5 21h-1A6.5 6.5 0 0 1 6 14.5v-2.3a1.5 1.5 0 0 1 3 0z" /></svg>
                 點一下，試試看
