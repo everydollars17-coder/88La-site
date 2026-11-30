@@ -47,7 +47,7 @@ body{background:#F5F0EB;-webkit-tap-highlight-color:transparent}
 <!-- page-sizes: {"dashboard":25807,"budget":47035,"ledger":95275,"monthly":43621,"credit":28997,"report":71282,"notes":4660,"accounts":18335,"savings-mgr":12670,"wishlist":7503,"debts":9950} -->
 
 <div class="demo-top">
-  <span class="demo-dot"></span><b>示範帳戶</b><em>小琳的 8 月，資料為示範用途</em>
+  <span class="demo-dot"></span><b>示範帳戶</b><em>小琳的 8 月，可以直接點，不會儲存</em>
 </div>
 
 <div class="mc">
@@ -2455,11 +2455,11 @@ body{background:#F5F0EB;-webkit-tap-highlight-color:transparent}
   var MISSING_PAGE_NOTE = '這一頁在示範版沒有收錄，正式版可以進入';
   var toastEl = document.getElementById('demo-toast');
   var toastTimer;
-  function toast(msg) {
+  function toast(msg, ms) {
     toastEl.textContent = msg;
     toastEl.classList.add('on');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { toastEl.classList.remove('on'); }, 2800);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('on'); }, ms || 2800);
   }
 
   function goPage(p) {
@@ -2726,6 +2726,24 @@ body{background:#F5F0EB;-webkit-tap-highlight-color:transparent}
     var body = foldBodyFor(head);
     if (body) syncFoldHead(head, isFoldOpen(body));
   });
+
+  /* 深連結：網址帶 ?p=report 就直接停在診斷頁，官網首頁寫「看一份診斷範例」的按鈕用這個。
+     分頁可再帶 ?tab=plan。要放在初始化的最後，前面那段會依快照停的頁面對齊導覽狀態。
+     參數認不得就維持快照原本那一頁，不跳錯頁也不出錯。 */
+  try {
+    var deepLink = new URLSearchParams(window.location.search);
+    var wantPage = deepLink.get('p');
+    if (wantPage) goPage(wantPage);
+    var wantTab = deepLink.get('tab');
+    if (wantTab && document.getElementById('report-tab-' + wantTab)) goTab(wantTab);
+  } catch (err) { /* 沒有 URLSearchParams 的舊瀏覽器維持預設頁 */ }
+
+  /* 第一次進來先說一次可以動手。訪客常把示範頁當成截圖，頂部那條只說明資料來源，
+     不會讓人知道按鈕是活的；原本要等他按下第一下才有 toast，但他不會按。
+     延遲 700ms 等畫面穩定再出現，停 5.2 秒比一般提示久。 */
+  setTimeout(function () {
+    toast('這是示範帳戶，每個按鈕都能按。試試底部的分頁。', 5200);
+  }, 700);
 })();
 </script>
 </body>

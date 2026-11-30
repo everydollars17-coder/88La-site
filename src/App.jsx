@@ -34,6 +34,10 @@ const appCtaProps = from => (isAppLaunched()
   ? { href: APP_URL, "data-app-source": from }
   : { href: "#app-launch", "data-app-locked": "true", "data-app-source": from });
 const QUIZ_URL = "/resources/savings-bag-quiz/index.html";
+// 診斷範例／試玩：全站一律連到靜態示範頁，並在新分頁開啟
+const DEMO_LINK = { href: "/app-demo/index.html", target: "_blank", rel: "noopener noreferrer" };
+// 寫著「診斷範例」的按鈕直接開在診斷頁，示範頁預設停在快訊，訪客不會自己去底部找
+const DEMO_REPORT_LINK = { ...DEMO_LINK, href: "/app-demo/index.html?p=report" };
 
 // 頁面 key ⇄ 網址路徑對照表，供瀏覽器網址列同步用。article 頁另用 /article/:slug 動態路徑處理。
 const PAGE_PATHS = {
@@ -59,8 +63,8 @@ const NT_YEARLY = ntSpaced(APP_YEARLY_AMOUNT);
 const APP_YEARLY_DISCOUNT = Math.round((1 - APP_YEARLY_AMOUNT / (APP_MONTHLY_AMOUNT * 12)) * 100);
 const APP_YEARLY_MONTHLY_EQUIVALENT = Math.round(APP_YEARLY_AMOUNT / 12);
 const PAGE_META = {
-  home: ["88La 犒賞系存錢", "先看懂錢去哪，再決定怎麼存。"],
-  app: ["88La財務導航｜88La", "從月初分配、平常記錄到月底診斷，找到下一步。"],
+  home: ["88La財務導航｜記帳了，然後勒？", "先看懂錢去哪，再決定怎麼存。"],
+  app: ["88La財務導航｜每天知道真正能花多少", "從月初分配、平常記錄到月底診斷，找到下一步。"],
   plans: ["88La財務導航方案｜88La", `月方案 ${APP_MONTHLY_PRICE}，年方案 ${APP_YEARLY_PRICE}。`],
   envelope: ["存錢袋與實體理財工具｜88La", "依照日常支出、月初分配、目標儲蓄與年度預存找到適合的工具。"],
   resources: ["免費理財工具與文章｜88La", "先用免費工具找出目前的財務卡點。"],
@@ -95,6 +99,9 @@ const NAV_TEXT_SUB = "rgba(61,26,10,.55)";
 const WHITE = "#FFFFFF";
 const GRAY = "#F8F8F8";
 const CHAR = "#1A1A1A";
+// 深色「表面」專用（頁尾、深色區塊、badge）。CHAR 留給文字色。
+// 值跟 CSS token --nx-dark 一致，全站深色塊只有這一個色（Barbara 2026-11-30：黑色太重）。
+const SURFACE_DARK = "#574F40";
 const MID = "#6B6B6B";
 const LIGHT = "#767676";
 const BORDER = "rgba(0,0,0,0.07)";
@@ -810,7 +817,7 @@ button:focus-visible{border-radius:4px;}
 :root{
   --nx-bg:#FCFAF6;--nx-bg2:#F7F2E9;--nx-card:#FFFFFF;
   --nx-o:#E07238;--nx-od:#C95A26;--nx-os:#FBE6D2;--nx-ost:#7C3617;--nx-ol:#A4471D;
-  --nx-dark:#494949;--nx-dt:#FCFAF6;--nx-ds:rgba(252,250,246,.62);--nx-dl:#E8A578;
+  --nx-dark:#574F40;--nx-dt:#FCFAF6;--nx-ds:rgba(252,250,246,.62);--nx-dl:#E8A578;
   --nx-t1:#2E2A21;--nx-t2:#574F40;--nx-t3:#877C68;--nx-t4:#A79B85;--nx-t5:#B5A893;
   --nx-bd:#E4DCC9;--nx-hair:#F0E9DA;
   /* 首頁月底診斷用：警示紅（超支數字）與改善綠（調整後的數字），只在診斷敘事裡出現 */
@@ -858,9 +865,19 @@ button:focus-visible{border-radius:4px;}
   transition:background .2s var(--nx-ease),color .2s var(--nx-ease),border-color .2s var(--nx-ease),box-shadow .2s var(--nx-ease),transform .12s var(--nx-ease);}
 .nx-btn:active{transform:scale(.98);}
 .nx-btn-pri{background:var(--nx-o);color:#fff;box-shadow:0 8px 20px -10px rgba(224,114,56,.9);}
-.nx-btn-pri:hover{background:var(--nx-od);color:#fff;box-shadow:0 10px 24px -10px rgba(224,114,56,.95);}
-.nx-btn-sec{background:#fff;border-color:var(--nx-bd);color:var(--nx-t2);font-weight:600;}
-.nx-btn-sec:hover{border-color:var(--nx-o);color:var(--nx-od);}
+.nx-btn-pri:hover{background:var(--nx-od);color:#fff;box-shadow:0 10px 24px -10px rgba(224,114,56,.95);transform:translateY(-1px);}
+/* 次要按鈕用透明底，讓它退到背景裡，hover 才浮出白底。主次層級才分得開；
+   改回 background:#fff 的話，兩顆按鈕在手機上會變成一樣重的兩個色塊。 */
+.nx-btn-sec{background:transparent;border-color:var(--nx-bd);color:var(--nx-t2);font-weight:600;}
+.nx-btn-sec:hover{background:#fff;border-color:var(--nx-o);color:var(--nx-od);}
+/* 箭頭由 CSS 產生，游標移上去往右推。.nx-btn 本身是 flex 加 gap:8px，不用另外抓間距。
+   注意 .nx-btn[data-app-locked="true"]::after 也用 ::after，兩個 class 不可同時掛。 */
+.nx-btn-ar::after{content:"→";transition:transform .2s var(--nx-ease);}
+.nx-btn-ar:hover::after{transform:translateX(3px);}
+@media(prefers-reduced-motion:reduce){
+  .nx-btn-pri:hover{transform:none;}
+  .nx-btn-ar::after,.nx-btn-ar:hover::after{transition:none;transform:none;}
+}
 .nx-btn-sec-strong{color:var(--nx-t1);}
 .nx-btn-lg{padding:15px 30px;font-size:clamp(15px,1.6vw,16px);}
 .nx-btn-md{padding:13px 24px;font-size:15px;}
@@ -924,10 +941,10 @@ button:focus-visible{border-radius:4px;}
 
 /* ===== 首頁 ===== */
 .nx-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,min(470px,45%));gap:48px;align-items:center;padding-block:clamp(30px,5vw,64px) clamp(26px,4.5vw,56px);}
-.nx-badge{display:inline-flex;align-items:center;gap:10px;margin-bottom:clamp(22px,2.6vw,28px);padding:6px 14px 6px 8px;border-radius:999px;background:var(--nx-os);}
-.nx-badge b{padding:3px 9px;border-radius:999px;background:var(--nx-o);color:#fff;font-size:clamp(10px,1.1vw,11px);font-weight:700;letter-spacing:.06em;}
-.nx-badge span{font-size:clamp(12px,1.3vw,13px);font-weight:600;color:var(--nx-ost);}
-.nx-h1{margin-bottom:clamp(22px,2.6vw,28px);font-size:clamp(27px,4.4vw,52px);font-weight:700;line-height:1.24;letter-spacing:-.025em;text-wrap:pretty;}
+/* 手機的下限是階層能不能站住的關鍵：27/19 只差 1.42 倍，兩塊粗體會互相打架，
+   改成 32/18 之後是 1.78 倍。下方間距刻意比 lead 的下方間距小，
+   讓「H1＋lead」讀起來是一組，補充句是另一組。改這兩個數字前先量過再改。 */
+.nx-h1{margin-bottom:clamp(14px,1.8vw,20px);font-size:clamp(32px,4.4vw,52px);font-weight:700;line-height:1.24;letter-spacing:-.025em;text-wrap:pretty;}
 .nx-hero-p{max-width:460px;margin-bottom:18px;font-size:clamp(15px,1.7vw,17px);line-height:1.85;color:var(--nx-t2);text-wrap:pretty;}
 .nx-hero-p2{max-width:460px;margin-bottom:clamp(30px,3.6vw,38px);font-size:15px;line-height:1.8;color:var(--nx-t3);}
 .nx-cta-row{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-bottom:clamp(26px,3vw,32px);}
@@ -949,94 +966,6 @@ button:focus-visible{border-radius:4px;}
 .nx-band{background:var(--nx-bg2);border-block:1px solid var(--nx-bd);}
 .nx-dark{background:var(--nx-dark);}
 
-.hm-story{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,5vw,56px);align-items:center;padding-block:clamp(28px,4.5vw,56px);}
-.hm-story h2{margin-bottom:22px;font-size:clamp(26px,3.8vw,38px);font-weight:700;line-height:1.35;letter-spacing:-.02em;text-wrap:pretty;}
-.hm-story .nx-mono{display:block;margin-bottom:18px;font-size:clamp(12px,1.3vw,13px);color:var(--nx-o);}
-.hm-story .nx-shot{max-width:440px;}
-.hm-story-p{max-width:440px;margin-bottom:24px;font-size:clamp(15px,1.6vw,16px);line-height:1.9;color:var(--nx-t2);}
-.hm-quote{max-width:420px;margin-top:28px;padding-left:16px;border-left:2px solid var(--nx-bd);font-size:15px;line-height:1.85;color:var(--nx-t3);}
-@media(max-width:900px){
-  .hm-story{grid-template-columns:minmax(0,1fr);gap:20px;}
-  .hm-story-p,.hm-quote{max-width:none;}
-  /* 手機一律文字在上、截圖在下；桌機才照設計稿左右交替（.hm-story-flip 這一段圖在左） */
-  .hm-story-flip>.nx-shot-wrap{order:2;}
-}
-
-/* 月底診斷導言：設計稿桌機 38px / 手機 27px，比 .nx-h2 大一階，所以獨立一個字級 */
-.hm-dg-h1{font-size:clamp(27px,4vw,38px);font-weight:700;line-height:1.3;letter-spacing:-.025em;color:var(--nx-t1);text-wrap:pretty;}
-
-/* 兩個情境：桌機並排、中間一條分隔線；手機上下堆疊，分隔線收掉 */
-.hm-sc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));}
-.hm-sc>div{padding-block:clamp(26px,4vw,40px);}
-.hm-sc>div:first-child{padding-right:clamp(20px,3vw,40px);border-right:1px solid var(--nx-bd);}
-.hm-sc>div:last-child{padding-left:clamp(20px,3vw,40px);}
-.hm-sc-lb{margin-bottom:clamp(12px,1.6vw,16px);font-size:clamp(12px,1.3vw,13px);color:var(--nx-ol);}
-.hm-sc-h{margin-bottom:clamp(14px,1.8vw,18px);font-size:clamp(18px,2vw,20px);font-weight:700;line-height:1.6;text-wrap:pretty;}
-.hm-sc-box{padding:clamp(18px,2.4vw,24px);}
-.hm-sc-big{margin-bottom:6px;font-size:clamp(30px,3.6vw,34px);font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--nx-warn);}
-.hm-sc-p{font-size:clamp(14px,1.5vw,15px);line-height:1.8;color:var(--nx-t2);}
-.hm-sc-note{margin-top:clamp(14px,1.6vw,16px);font-size:clamp(14px,1.5vw,15px);font-weight:600;line-height:1.8;}
-.hm-tri{display:flex;flex-direction:column;gap:8px;}
-.hm-tri>div{display:flex;align-items:baseline;justify-content:space-between;gap:12px;}
-.hm-tri span{font-size:clamp(13px,1.4vw,14px);color:var(--nx-t3);}
-.hm-tri b{font-size:clamp(15px,1.6vw,16px);font-weight:600;font-variant-numeric:tabular-nums;}
-.hm-tri-now{padding-top:8px;border-top:1px dotted var(--nx-t5);}
-.hm-tri-now b{font-weight:700;color:var(--nx-warn);}
-@media(max-width:768px){
-  .hm-sc{grid-template-columns:minmax(0,1fr);}
-  .hm-sc>div:first-child{padding-right:0;padding-bottom:0;border-right:none;}
-  .hm-sc>div:last-child{padding-left:0;padding-top:22px;}
-}
-
-/* 你的月底，通常是這樣：全站唯一一次痛點 */
-.hm-typ{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,20px);}
-.hm-typ article{padding:clamp(18px,2.4vw,26px);}
-.hm-typ p:first-child{margin-bottom:clamp(8px,1.2vw,14px);font-size:clamp(16px,1.9vw,19px);font-weight:600;line-height:1.6;text-wrap:pretty;}
-.hm-typ p:last-child{font-size:clamp(13px,1.4vw,14px);color:var(--nx-t3);line-height:1.8;}
-@media(max-width:900px){.hm-typ{grid-template-columns:minmax(0,1fr);}}
-
-/* 深色診斷區：桌機左文右圖，手機依序 標題 → 截圖 → 兩張診斷卡 */
-.hm-dg{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(24px,4vw,48px);align-items:start;}
-.hm-dg-head{grid-column:1;grid-row:1;}
-.hm-dg-cards{grid-column:1;grid-row:2;display:flex;flex-direction:column;gap:14px;}
-.hm-dg-shot{grid-column:2;grid-row:1 / span 2;}
-.hm-dg-shot .nx-shot{max-width:500px;}
-.hm-dg-lb{margin-bottom:clamp(12px,1.6vw,16px);font-size:clamp(12px,1.3vw,13px);}
-.hm-dg-h2{margin-bottom:clamp(16px,2.2vw,24px);font-size:clamp(26px,3.6vw,34px);font-weight:700;line-height:1.35;letter-spacing:-.025em;color:var(--nx-dt);text-wrap:pretty;}
-.hm-dg-card{padding:clamp(20px,2.4vw,26px);border-radius:16px;background:var(--nx-bg);}
-.hm-dg-no{margin-bottom:clamp(10px,1.2vw,12px);font-size:clamp(11px,1.2vw,12px);font-weight:700;letter-spacing:.1em;color:var(--nx-ol);}
-.hm-dg-body{margin-bottom:clamp(12px,1.4vw,14px);padding-left:14px;border-left:2px solid var(--nx-o);font-size:clamp(14px,1.5vw,15px);line-height:1.85;}
-.hm-dg-act{padding-top:clamp(12px,1.4vw,14px);border-top:1px dotted var(--nx-t5);font-size:clamp(14px,1.5vw,15px);font-weight:600;line-height:1.8;}
-.hm-dg-foot{margin-top:clamp(16px,2vw,20px);font-size:clamp(13px,1.4vw,14px);line-height:1.85;color:rgba(252,250,246,.5);}
-
-/* 下個月只改兩件事 */
-.hm-next{margin-top:clamp(26px,3.6vw,44px);padding-top:clamp(22px,2.8vw,36px);border-top:1px dotted rgba(252,250,246,.24);}
-.hm-next-lb{margin-bottom:clamp(14px,1.6vw,16px);font-size:clamp(12px,1.3vw,13px);color:var(--nx-good);}
-.hm-next-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,1.6vw,20px);}
-.hm-next-grid>div{padding:clamp(18px,2.2vw,24px);border:1px solid rgba(252,250,246,.16);border-radius:16px;background:rgba(252,250,246,.07);}
-.hm-next-k{margin-bottom:clamp(8px,1vw,10px);font-size:clamp(12px,1.3vw,13px);color:rgba(252,250,246,.55);}
-.hm-next-row{display:flex;align-items:baseline;gap:clamp(10px,1.2vw,12px);flex-wrap:wrap;margin-bottom:10px;}
-.hm-next-old{font-size:clamp(18px,2.2vw,22px);font-weight:600;font-variant-numeric:tabular-nums;color:rgba(252,250,246,.45);text-decoration:line-through;}
-.hm-next-arw{font-size:clamp(15px,1.8vw,18px);color:rgba(252,250,246,.45);}
-.hm-next-new{font-size:clamp(25px,3.2vw,30px);font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--nx-good);}
-.hm-next-old2{margin-bottom:4px;font-size:clamp(15px,1.7vw,16px);color:rgba(252,250,246,.45);text-decoration:line-through;}
-.hm-next-new2{margin-bottom:10px;font-size:clamp(19px,2.2vw,22px);font-weight:700;line-height:1.5;color:var(--nx-dt);}
-.hm-next-d{font-size:clamp(13px,1.4vw,14px);line-height:1.8;color:rgba(252,250,246,.6);}
-@media(max-width:900px){
-  .hm-dg{grid-template-columns:minmax(0,1fr);gap:20px;}
-  .hm-dg-head,.hm-dg-shot,.hm-dg-cards{grid-column:1;grid-row:auto;}
-  .hm-dg-shot .nx-shot{max-width:340px;filter:drop-shadow(0 20px 36px rgba(0,0,0,.45));}
-  .hm-next-grid{grid-template-columns:minmax(0,1fr);}
-  .hm-next-row{margin-bottom:0;}
-}
-
-.hm-feat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,2.2vw,24px);}
-.hm-feat article{padding:20px 20px 8px;}
-.hm-feat h3{margin-bottom:6px;font-size:clamp(15px,1.8vw,19px);font-weight:700;}
-.hm-feat-more{font-weight:600;}
-.hm-feat p{margin-bottom:14px;font-size:13px;color:var(--nx-t3);line-height:1.8;}
-.hm-feat img{width:100%;display:block;}
-@media(max-width:900px){.hm-feat{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}.hm-feat article{padding:16px 16px 6px;}.hm-feat h3{margin-bottom:10px;}}
 
 
 .nx-stack{display:grid;grid-template-columns:.85fr 1.15fr;gap:clamp(24px,4.5vw,56px);align-items:start;}
@@ -1058,16 +987,6 @@ button:focus-visible{border-radius:4px;}
 .nx-inline-cta div{display:flex;gap:12px;flex-wrap:wrap;}
 @media(max-width:640px){.nx-inline-cta div{flex-direction:column;width:100%;}.nx-inline-cta .nx-btn{width:100%;}}
 
-.hm-value{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,2.6vw,28px);max-width:920px;margin:0 auto;}
-.hm-value>div{padding-top:clamp(16px,2vw,20px);border-top:2px solid var(--nx-o);}
-.hm-value h3{margin-bottom:10px;font-size:clamp(18px,2vw,21px);font-weight:700;}
-.hm-value p{font-size:14px;color:var(--nx-t2);line-height:1.85;}
-@media(max-width:900px){.hm-value{grid-template-columns:minmax(0,1fr);gap:22px;}}
-/* 手機照設計稿在「走過三個月，」後換行；桌機維持一整行，所以用 span 切換 display */
-@media(max-width:768px){.hm-3m-br{display:block;}}
-.hm-3m-cta{display:flex;align-items:center;gap:20px;}
-.hm-3m-cta p{font-size:clamp(13px,1.4vw,14px);color:var(--nx-t3);}
-@media(max-width:640px){.hm-3m-cta{flex-direction:column;align-items:stretch;gap:10px;}.hm-3m-cta .nx-btn{width:100%;}.hm-3m-cta p{text-align:center;}}
 
 .hm-price{max-width:760px;margin:0 auto;padding:clamp(24px,3.2vw,36px);border:1px solid var(--nx-bd);border-radius:20px;background:#fff;box-shadow:0 8px 24px -12px rgba(46,42,33,.14);}
 .hm-price-top{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;padding-bottom:26px;margin-bottom:26px;border-bottom:1px dotted var(--nx-t5);}
@@ -1090,6 +1009,294 @@ button:focus-visible{border-radius:4px;}
 .nx-sticky b{display:block;font-size:13px;font-weight:700;line-height:1.35;}
 .nx-sticky span{display:block;font-size:12px;color:var(--nx-t3);line-height:1.35;}
 @media(max-width:900px){.nx-sticky{display:flex;}}
+.nx-sticky-2{gap:10px;}
+.nx-sticky-2 .nx-btn{flex:1;}
+
+/* Hero 主訊息與按鈕下方小字（2026-11 改版） */
+.nx-hero-lead{margin-bottom:clamp(26px,2.8vw,30px);font-size:clamp(18px,2.3vw,24px);font-weight:600;line-height:1.45;letter-spacing:-.01em;color:var(--nx-t1);text-wrap:pretty;}
+.nx-cta-row-tight{margin-bottom:12px;}
+.nx-hero-note{margin-bottom:clamp(22px,2.6vw,28px);font-size:13px;line-height:1.7;color:var(--nx-t3);}
+@media(max-width:900px){.nx-hero-note{text-align:center;}}
+/* 900 以下 hero 下半部整個置中 */
+@media(max-width:900px){.nx-hero-price{text-align:center;}}
+
+/* 使用者的話：橫向輪播。不加底色、不放大字，這一段是佐證不是主角 */
+.hm-voice-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:clamp(14px,1.8vw,20px);}
+.hm-voice-nav{display:flex;gap:8px;flex:none;}
+.hm-voice-nav button{display:grid;place-items:center;width:34px;height:34px;padding:0;border:1px solid var(--nx-bd);border-radius:50%;background:#fff;color:var(--nx-t2);font-size:18px;line-height:1;cursor:pointer;transition:border-color .2s var(--nx-ease),color .2s var(--nx-ease);}
+.hm-voice-nav button:hover{border-color:var(--nx-o);color:var(--nx-od);}
+.hm-voice-track{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:6px;}
+.hm-voice-track::-webkit-scrollbar{display:none;}
+.hm-voice-c{flex:0 0 clamp(256px,76vw,328px);display:flex;flex-direction:column;scroll-snap-align:start;margin:0;padding:clamp(18px,2.2vw,24px);}
+.hm-voice-c-lb{font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--nx-ol);}
+.hm-voice-c blockquote{flex:1;margin:12px 0 14px;font-size:15px;font-weight:500;line-height:1.85;color:var(--nx-t2);text-wrap:pretty;}
+.hm-voice-c figcaption{font-size:13px;font-weight:600;color:var(--nx-t3);}
+@media(max-width:560px){.hm-voice-nav{display:none;}}
+
+/* 同樣的數字，兩種處理：情境｜一般記帳 App｜88La（第三欄最寬） */
+/* v3 收攏版（參考 DuoPurse 的版面紀律）
+   一段一句 H2，卡陣段固定四張同構卡：上方一塊視覺、下方標題加一句話。
+   卡片不用邊框與陰影，靠三層底色分層：頁面 --nx-bg ＞ 卡片 --nx-bg2 ＞ 視覺格 #fff。
+   所以卡陣段不可以掛 .nx-band（.nx-band 本身就是 --nx-bg2，卡片會融掉）。 */
+/* 捲動淡入與長條生長。.rv-ready 由 JS 掛上去，所以 JS 沒跑時所有東西照樣看得見，
+   不會出現「整段空白」。設定了減少動態效果的人不會掛 .rv-ready。 */
+.rv-ready .rv{opacity:0;transform:translateY(16px);transition:opacity .55s var(--nx-ease),transform .55s var(--nx-ease);}
+.rv-ready .rv.rv-in{opacity:1;transform:none;}
+.rv-ready .hm-grid5 .rv:nth-child(2){transition-delay:.08s;}
+.rv-ready .hm-grid5 .rv:nth-child(3){transition-delay:.16s;}
+.rv-ready .hm-grid5 .rv:nth-child(4){transition-delay:.24s;}
+.rv-ready .hm-grid5 .rv:nth-child(5){transition-delay:.32s;}
+.rv-ready .hm-loop-cards .rv:nth-child(2){transition-delay:.1s;}
+.rv-ready .ap-month>.rv:nth-child(2){transition-delay:.08s;}
+.rv-ready .ap-month>.rv:nth-child(3){transition-delay:.16s;}
+.rv-ready .ap-month>.rv:nth-child(4){transition-delay:.24s;}
+.rv-ready .ap-quotes>.rv:nth-child(2){transition-delay:.08s;}
+.rv-ready .ap-quotes>.rv:nth-child(3){transition-delay:.16s;}
+.rv-ready .ap-quotes>.rv:nth-child(4){transition-delay:.24s;}
+.rv-ready .ap-plans>.rv:nth-child(2){transition-delay:.1s;}
+.rv-ready .ap-month-steps li{opacity:0;transform:translateX(-8px);transition:opacity .45s var(--nx-ease),transform .45s var(--nx-ease);}
+.rv-ready .ap-month>.rv-in .ap-month-steps li{opacity:1;transform:none;}
+.rv-ready .ap-month-steps li:nth-child(2){transition-delay:.1s;}
+.rv-ready .ap-month-steps li:nth-child(3){transition-delay:.2s;}
+.rv-ready .ap-month-steps li:nth-child(4){transition-delay:.3s;}
+.rv-ready .hm-vs .rv:nth-child(2){transition-delay:.12s;}
+/* 長條用 scaleX／scaleY 長出來，寬高仍由原本的 inline style 決定，數字不受影響 */
+.rv-ready .hm-bars b{transform:scaleX(0);transform-origin:left;transition:transform .7s var(--nx-ease);}
+.rv-ready .hm-bars.rv-in b{transform:scaleX(1);}
+.rv-ready .hm-bars.rv-in>div:nth-child(2) b{transition-delay:.1s;}
+.rv-ready .hm-bars.rv-in>div:nth-child(3) b{transition-delay:.2s;}
+.rv-ready .hm-v-bars i{transform:scaleY(0);transform-origin:bottom;transition:transform .6s var(--nx-ease);}
+.rv-ready .hm-c.rv-in .hm-v-bars i{transform:scaleY(1);}
+.rv-ready .hm-c.rv-in .hm-v-bars i:nth-child(2){transition-delay:.09s;}
+.rv-ready .hm-c.rv-in .hm-v-bars i:nth-child(3){transition-delay:.18s;}
+/* 圓餅用 dashoffset 畫出來，起始 offset 等於弧長 80.4 就是完全沒畫 */
+.rv-ready .hm-pie circle:last-of-type{stroke-dashoffset:80.4;transition:stroke-dashoffset .9s var(--nx-ease);}
+.rv-ready .hm-pie.rv-in circle:last-of-type{stroke-dashoffset:0;}
+.hm-sec{padding-block:clamp(48px,7vw,96px);}
+/* Hero 價格：整頁價格原本只在最底部，訪客要滑完才知道多少錢 */
+.nx-hero-price{margin-top:10px;margin-bottom:clamp(18px,2.2vw,22px);font-size:14px;font-weight:600;color:var(--nx-t2);}
+/* 變體 B：價格變成一顆膠囊，從「一行小字」變成「一個物件」，不會跟上下的灰字糊在一起 */
+.nx-hero-price-pill{display:inline-flex;align-items:center;gap:9px;padding:8px 16px;border-radius:999px;background:var(--nx-os);color:var(--nx-ost);font-size:14px;font-weight:700;}
+.nx-hero-price-pill i{width:3px;height:3px;border-radius:50%;background:currentColor;opacity:.45;}
+.nx-hero-price-pill em{margin-left:-3px;font-style:normal;font-weight:600;opacity:.72;}
+/* 數據列改三欄：數字放大當主角，標籤縮小。三欄在 390 寬剛好不用換行 */
+.nx-proof-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}
+.nx-proof-grid>div{text-align:center;}
+.nx-proof-grid b{display:block;font-size:clamp(17px,2vw,20px);font-weight:700;letter-spacing:-.02em;color:var(--nx-t1);font-variant-numeric:tabular-nums;}
+.nx-proof-grid span{display:block;margin-top:2px;font-size:11px;line-height:1.45;color:var(--nx-t3);}
+/* 什麼時候看得到：左邊今天、右邊一個月後。原本只寫「做滿一個月才有診斷」，
+   等於在說先付錢等 30 天，但第一天就有回饋，要講清楚 */
+.hm-when{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.6vw,18px);margin-top:clamp(22px,3vw,34px);}
+@media(max-width:960px){.hm-when{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:700px){.hm-when{grid-template-columns:minmax(0,1fr);}}
+/* 第三欄再深一階，三欄一眼看得出時間越久看得越深 */
+.hm-when-c.on3{background:var(--nx-dark);border-color:transparent;}
+.hm-when-c.on3 .hm-when-lb{color:var(--nx-os);}
+.hm-when-c.on3 li{color:var(--nx-dt);}
+.hm-when-c.on3 li::before{background:var(--nx-dl);}
+.hm-when-c{padding:clamp(18px,2.2vw,24px);border-radius:18px;background:#fff;border:1px solid var(--nx-bd);}
+.hm-when-c.on{background:var(--nx-os);border-color:transparent;}
+.hm-when-lb{font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--nx-t3);}
+.hm-when-c.on .hm-when-lb{color:var(--nx-ost);}
+.hm-when-c ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:9px;}
+.hm-when-c li{position:relative;padding-left:16px;font-size:14px;line-height:1.7;color:var(--nx-t1);}
+.hm-when-c li::before{content:"";position:absolute;left:0;top:10px;width:6px;height:6px;border-radius:50%;background:var(--nx-o);}
+/* 付款點的信任句 */
+.hm-price-trust{margin-top:16px;padding-top:14px;border-top:1px dashed var(--nx-bd);font-size:13px;line-height:1.7;color:var(--nx-t3);}
+/* 第 5、6 段的左文右圖兩欄。參考範例的做法：文字給重點，右邊放 App 畫面的節錄，
+   再把最關鍵的一個數字拉出來疊在卡片邊上。不用漸層（PRODUCT.md 明列為反例） */
+.hm-feat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,4.5vw,72px);align-items:center;}
+.hm-feat-rev .hm-feat-txt{order:2;}
+@media(max-width:880px){.hm-feat{grid-template-columns:minmax(0,1fr);gap:clamp(24px,4vw,32px);}.hm-feat-rev .hm-feat-txt{order:0;}}
+/* 膠囊標籤。選擇器要比 .hm-feat-txt>p 更明確，否則會被內文樣式蓋掉（15px 深灰） */
+.hm-feat-txt>.hm-feat-lb{display:inline-flex;align-items:center;margin:0;padding:6px 14px;border-radius:999px;background:var(--nx-os);color:var(--nx-ol);font-size:13px;font-weight:700;letter-spacing:.06em;line-height:1.45;}
+.hm-feat-txt h3{margin-top:14px;font-size:clamp(21px,2.7vw,28px);font-weight:700;letter-spacing:-.02em;line-height:1.4;color:var(--nx-t1);text-wrap:pretty;}
+.hm-feat-txt>p{margin-top:12px;font-size:clamp(15px,1.6vw,17px);line-height:1.85;color:var(--nx-t2);text-wrap:pretty;}
+.hm-feat-ck{list-style:none;margin:clamp(18px,2.2vw,24px) 0 0;padding:0;display:grid;gap:12px;}
+.hm-feat-ck li{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.65;color:var(--nx-t1);}
+.hm-feat-ck svg{flex:none;width:20px;height:20px;margin-top:2px;color:var(--nx-o);}
+/* 右欄的畫面節錄卡 */
+/* 參考 wix wh-1092：圖不要浮在白底上，後面墊一塊實色。那個範例用飽和藍與螢光綠，
+   這裡改成品牌暖沙，色系不混。它的漸層一律不採用（PRODUCT.md 反例） */
+.hm-feat-vis{position:relative;padding-bottom:26px;}
+.hm-feat-vis::before{content:"";position:absolute;z-index:0;left:14%;right:-5%;top:9%;bottom:-2%;border-radius:26px;background:var(--nx-os);}
+.hm-feat-rev .hm-feat-vis::before{left:-5%;right:14%;}
+.hm-feat-vis>*{position:relative;z-index:1;}
+@media(max-width:560px){.hm-feat-vis::before{left:6%;right:-4%;top:12%;bottom:-3%;}}
+.hm-scr{background:#fff;border:1px solid var(--nx-bd);border-radius:20px;box-shadow:0 20px 44px -26px rgba(73,73,73,.42);padding:clamp(18px,2.4vw,26px);padding-bottom:52px;}
+.hm-scr-t{font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--nx-t3);}
+.hm-scr-steps{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:2px;}
+.hm-scr-steps li{display:grid;grid-template-columns:24px 1fr auto;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px dashed var(--nx-bd);}
+.hm-scr-steps li:last-child{border-bottom:0;}
+.hm-scr-steps i{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--nx-os);color:var(--nx-ol);font-size:12px;font-weight:700;font-style:normal;}
+.hm-scr-steps b{font-size:14px;font-weight:600;color:var(--nx-t1);}
+.hm-scr-steps em{font-style:normal;font-size:13px;font-weight:600;color:var(--nx-t2);font-variant-numeric:tabular-nums;}
+.hm-scr-wish{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px;}
+.hm-scr-wish li{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:4px 11px;padding:12px 13px;border:1px solid var(--nx-bd);border-radius:13px;background:var(--nx-bg);}
+.hm-scr-wish i{grid-row:span 2;font-size:20px;font-style:normal;line-height:1;}
+.hm-scr-wish b{font-size:14px;font-weight:600;color:var(--nx-t1);}
+.hm-scr-wish u{text-decoration:none;font-size:14px;font-weight:700;color:var(--nx-t1);font-variant-numeric:tabular-nums;}
+.hm-scr-wish em{grid-column:2/4;font-style:normal;font-size:12px;color:var(--nx-t3);}
+/* 拉出來的那個數字，疊在卡片右下角 */
+.hm-scr-pop{position:absolute;right:clamp(-4px,1vw,10px);bottom:0;display:flex;flex-direction:column;gap:3px;padding:12px 18px;border-radius:14px;background:var(--nx-dark);box-shadow:0 16px 34px -16px rgba(46,42,33,.6);}
+.hm-scr-pop span{font-size:11px;font-weight:600;letter-spacing:.04em;color:var(--nx-os);}
+.hm-scr-pop b{font-size:clamp(19px,2.3vw,23px);font-weight:700;letter-spacing:-.02em;color:var(--nx-dt);font-variant-numeric:tabular-nums;}
+/* 窄螢幕不疊：卡片回到正常高度，數字另起一塊放在下面，才不會蓋到最後一列 */
+/* 第三層：掛在卡片外緣的小卡（參考 wix wh-1092 的疊卡）。窄螢幕會溢出容器，直接不顯示，
+   上面的內容打勾清單已經講過同一件事，不會漏資訊 */
+.hm-scr-chip{position:absolute;z-index:2;top:-14px;left:-22px;display:flex;flex-direction:column;gap:2px;margin:0;padding:10px 14px;border-radius:13px;background:#fff;border:1px solid var(--nx-bd);box-shadow:0 14px 30px -14px rgba(73,73,73,.5);}
+.hm-feat-rev .hm-scr-chip{left:auto;right:-22px;}
+.hm-scr-chip span{font-size:11px;font-weight:600;color:var(--nx-t3);}
+.hm-scr-chip b{font-size:13px;font-weight:700;color:var(--nx-t1);white-space:nowrap;}
+@media(max-width:880px){.hm-scr-chip{display:none;}}
+@media(max-width:560px){
+  .hm-feat-vis{padding-bottom:0;}
+  .hm-scr{padding-bottom:clamp(18px,2.4vw,26px);}
+  .hm-scr-pop{position:static;margin-top:12px;align-items:center;text-align:center;padding:14px 18px;}
+}
+.hm-sec-sm{padding-block:clamp(32px,5vw,64px);}
+.hm-h2{margin-bottom:clamp(24px,3.2vw,40px);max-width:20em;}
+/* 五張卡：用六軌，每張佔兩軌，第二列兩張往中間推，五張寬度完全一樣，
+   不會出現「四張加一張落單」。改卡片張數時這裡要一起改。 */
+.hm-grid5{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(12px,1.6vw,18px);}
+.hm-grid5>*{grid-column:span 2;}
+.hm-grid5>:nth-child(4){grid-column:2/span 2;}
+.hm-grid5>:nth-child(5){grid-column:4/span 2;}
+@media(max-width:1024px){
+  .hm-grid5{grid-template-columns:repeat(4,minmax(0,1fr));}
+  .hm-grid5>:nth-child(4){grid-column:span 2;}
+  .hm-grid5>:nth-child(5){grid-column:2/span 2;}
+}
+@media(max-width:600px){
+  .hm-grid5{grid-template-columns:minmax(0,1fr);}
+  .hm-grid5>*,.hm-grid5>:nth-child(4),.hm-grid5>:nth-child(5){grid-column:auto;}
+  .hm-c-vis{height:84px;margin-bottom:14px;}
+}
+/* 一個月走一圈：左半是會員自己做的兩件事，右半是系統自動處理的兩件事。
+   會員那兩張加橘圈與序號，系統那兩張掛灰色「自動」標。這個對比就是這一段的重點。 */
+.hm-loop{display:grid;grid-template-columns:1fr 1fr;gap:clamp(22px,3vw,40px);}
+@media(max-width:1024px){.hm-loop{grid-template-columns:minmax(0,1fr);gap:clamp(26px,4vw,34px);}}
+.hm-loop-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,1.6vw,18px);}
+@media(max-width:600px){.hm-loop-cards{grid-template-columns:minmax(0,1fr);}}
+.hm-loop-lb{margin-bottom:12px;font-size:clamp(13px,1.4vw,14px);font-weight:700;letter-spacing:.02em;color:var(--nx-t3);}
+.hm-loop-you .hm-loop-lb{color:var(--nx-od);}
+.hm-loop-sys{position:relative;}
+@media(min-width:1025px){.hm-loop-sys::before{content:"";position:absolute;top:2px;bottom:2px;left:calc(clamp(22px,3vw,40px) / -2);border-left:1px dashed var(--nx-bd);}}
+.hm-loop-you .hm-c{box-shadow:inset 0 0 0 1.5px var(--nx-os);}
+.hm-c-n,.hm-c-auto{position:absolute;top:10px;left:10px;font-style:normal;font-weight:700;}
+.hm-c-n{display:flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:999px;background:var(--nx-o);color:#fff;font-size:12px;}
+.hm-c-auto{padding:3px 8px;border-radius:999px;background:var(--nx-bg2);color:var(--nx-t3);font-size:11px;}
+.hm-c{display:flex;flex-direction:column;padding:clamp(16px,1.8vw,20px);border-radius:20px;background:var(--nx-bg2);}
+.hm-c-vis{position:relative;display:flex;align-items:center;justify-content:center;height:104px;margin-bottom:16px;border-radius:14px;background:#fff;}
+.hm-c h3{margin-bottom:8px;font-size:clamp(15px,1.6vw,16px);font-weight:700;line-height:1.5;letter-spacing:-.01em;text-wrap:pretty;}
+.hm-c p{font-size:clamp(13px,1.4vw,14px);line-height:1.8;color:var(--nx-t2);text-wrap:pretty;}
+.hm-c-ic{width:42px;height:42px;color:var(--nx-od);}
+
+/* 四張流程卡的小圖 */
+.hm-v-steps{display:flex;align-items:center;}
+.hm-v-steps i{flex:none;width:10px;height:10px;border-radius:999px;background:var(--nx-os);}
+.hm-v-steps i.on{background:var(--nx-o);}
+.hm-v-steps b{width:20px;height:2px;background:var(--nx-os);}
+.hm-v-rec{display:flex;flex-direction:column;align-items:center;gap:9px;}
+.hm-v-rec em{display:flex;gap:6px;font-style:normal;}
+.hm-v-rec em span{padding:4px 10px;border-radius:999px;background:var(--nx-bg2);font-size:11px;color:var(--nx-t2);}
+.hm-v-rec b{font-size:19px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;}
+.hm-v-card{display:flex;flex-direction:column;align-items:center;gap:10px;}
+.hm-v-card i{display:block;width:62px;height:39px;border-radius:7px;background:linear-gradient(135deg,var(--nx-o),var(--nx-ol));}
+.hm-v-card b{font-size:17px;font-weight:700;letter-spacing:-.02em;color:var(--nx-warn);font-variant-numeric:tabular-nums;}
+.hm-v-bars{display:flex;align-items:flex-end;gap:9px;height:58px;}
+.hm-v-bars i{width:16px;border-radius:4px 4px 0 0;background:var(--nx-os);}
+.hm-v-bars i:last-child{background:var(--nx-warn);}
+.hm-loop-foot{margin-top:clamp(20px,2.6vw,30px);font-size:clamp(15px,1.6vw,17px);line-height:1.8;color:var(--nx-t2);text-wrap:pretty;}
+
+/* 可用餘額算式卡。放在 .nx-band 上，所以卡片用白底才有層次 */
+/* 兩個數字對照。只給結論不給算式：公式本身不是商業機密，但攤成五行明細讀起來像報表，
+   對比也被稀釋掉。這裡只留「一般 App 說多少／88La 說多少」，差額在下面那句話交代。 */
+.hm-vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,1.6vw,18px);max-width:560px;}
+@media(max-width:560px){.hm-vs{grid-template-columns:minmax(0,1fr);}}
+.hm-vs-c{display:flex;flex-direction:column;justify-content:center;padding:clamp(18px,2.2vw,26px);border-radius:20px;background:#fff;}
+/* 右卡分兩步：先扣卡費、再看還能花多少。兩步之間一條分隔線，左卡只有一個數字所以垂直置中 */
+.hm-vs-row+.hm-vs-row{margin-top:15px;padding-top:15px;border-top:1px solid rgba(252,250,246,.2);}
+.hm-vs-row b{margin-top:0;}
+.hm-vs-c.on .hm-vs-neg{font-size:clamp(21px,2.7vw,27px);color:var(--nx-dl);}
+.hm-vs-c p{font-size:13px;font-weight:600;color:var(--nx-t3);}
+.hm-vs-c b{display:block;margin-top:10px;font-size:clamp(28px,3.8vw,38px);font-weight:700;letter-spacing:-.03em;color:var(--nx-t1);font-variant-numeric:tabular-nums;}
+.hm-vs-c em{display:block;margin-top:6px;font-size:13px;font-style:normal;color:var(--nx-t3);}
+.hm-vs-c.on{background:var(--nx-dark);}
+.hm-vs-c.on p{color:var(--nx-os);}
+.hm-vs-c.on b{color:var(--nx-dt);}
+.hm-vs-c.on em{color:rgba(252,250,246,.72);}
+.hm-eq-vs{max-width:560px;margin-top:16px;font-size:clamp(14px,1.5vw,15px);line-height:1.85;color:var(--nx-t2);text-wrap:pretty;}
+
+/* 首頁與 /app 的 Hero 手機上的「點一下，試試看」。靜態圖看不出來連得出去，加一顆標籤。
+   2026-11-30 加強：改成品牌橘（讀起來就是可以按的東西），字放大，
+   再加上下輕浮與外擴光圈兩組循環動畫把視線勾過來。
+   動畫一定要保留 translate(-50%)，不然標籤會往右跑掉一半。 */
+.hm-try-link{position:relative;display:block;width:100%;max-width:470px;}
+.hm-try{position:absolute;left:50%;bottom:14px;transform:translate(-50%,0);display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:999px;background:var(--nx-od);color:#fff;font-size:14px;font-weight:700;white-space:nowrap;box-shadow:0 14px 30px -12px rgba(164,71,29,.7);animation:hm-try-bob 2.4s var(--nx-ease) infinite;}
+.hm-try::before{content:"";position:absolute;inset:-5px;border-radius:999px;border:2px solid var(--nx-o);opacity:0;animation:hm-try-ring 2.4s ease-out infinite;pointer-events:none;}
+.hm-try svg{width:16px;height:16px;}
+@keyframes hm-try-bob{0%,100%{transform:translate(-50%,0);}50%{transform:translate(-50%,-6px);}}
+@keyframes hm-try-ring{0%{transform:scale(1);opacity:.6;}70%,100%{transform:scale(1.22);opacity:0;}}
+/* 游標移上去就停在抬起的位置，不要一邊點一邊晃 */
+.hm-try-link:hover .hm-try{animation:none;transform:translate(-50%,-4px);background:var(--nx-ol);}
+.hm-try-link:hover .hm-try::before{animation:none;opacity:0;}
+@media(prefers-reduced-motion:reduce){
+  .hm-try{animation:none;transform:translate(-50%,0);}
+  .hm-try::before{animation:none;opacity:0;}
+  .hm-try-link:hover .hm-try{transform:translate(-50%,0);}
+}
+
+/* 搬到 /app 之後留下的一行橋接 */
+.hm-bridge{margin-top:clamp(20px,2.6vw,30px);font-size:clamp(14px,1.5vw,15px);line-height:1.9;color:var(--nx-t3);text-wrap:pretty;}
+.hm-bridge a{color:var(--nx-od);font-weight:600;text-decoration:underline;text-underline-offset:3px;}
+.hm-bridge a:hover{color:var(--nx-o);}
+
+.hm-two{display:flex;flex-direction:column;gap:clamp(16px,2.2vw,24px);}
+.hm-two-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.4fr);gap:clamp(14px,2vw,24px);align-items:stretch;padding:clamp(20px,2.6vw,32px);border-radius:24px;}
+.hm-two-sc-lb{margin-bottom:8px;font-size:13px;font-weight:700;color:var(--nx-t3);}
+.hm-two-sc-h{font-size:clamp(17px,2vw,22px);font-weight:700;line-height:1.55;text-wrap:pretty;}
+.hm-two-plain{padding:clamp(16px,2vw,24px);border-radius:16px;background:var(--nx-bg2);}
+.hm-two-lb{margin-bottom:10px;font-size:13px;font-weight:700;color:var(--nx-t3);}
+.hm-two-big{font-size:clamp(26px,3.6vw,36px);font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--nx-warn);}
+.hm-two-sub{margin-top:8px;font-size:clamp(13px,1.4vw,15px);color:var(--nx-t3);}
+.hm-pie{display:flex;align-items:center;gap:16px;}
+.hm-pie svg{flex:none;}
+.hm-pie b{display:block;font-size:clamp(22px,2.8vw,30px);font-weight:700;line-height:1.3;}
+.hm-pie em{display:block;margin-top:4px;font-style:normal;font-size:clamp(13px,1.4vw,15px);font-weight:700;color:var(--nx-warn);}
+.hm-two-la{padding:clamp(16px,2vw,24px);border:1.5px solid #F0C9AE;border-radius:16px;background:#FDF1E8;}
+.hm-two-la-lb{margin-bottom:10px;font-size:13px;font-weight:700;color:var(--nx-ol);}
+.hm-two-la-h{margin-bottom:10px;font-size:clamp(17px,2vw,22px);font-weight:700;line-height:1.5;text-wrap:pretty;}
+.hm-two-la-p{font-size:clamp(14px,1.5vw,16px);line-height:1.75;color:var(--nx-t2);}
+.hm-two-act{margin-top:12px;padding-top:12px;border-top:1px dashed #E6C3A8;font-size:clamp(14px,1.5vw,16px);font-weight:700;line-height:1.7;text-wrap:pretty;}
+.hm-bars{display:flex;flex-direction:column;gap:8px;margin:12px 0 10px;}
+.hm-bars>div{display:flex;align-items:center;gap:10px;}
+.hm-bars span:first-child{flex:none;width:34px;font-size:13px;color:var(--nx-t3);}
+.hm-bars i{flex:1;display:block;height:10px;border-radius:5px;background:#F3DCCB;}
+.hm-bars i>b{display:block;height:100%;border-radius:5px;background:var(--nx-o);}
+.hm-bars span:last-child{flex:none;width:52px;text-align:right;font-size:13px;font-variant-numeric:tabular-nums;}
+.hm-bars .is-now i>b{background:var(--nx-warn);}
+.hm-bars .is-now span:last-child{font-weight:700;color:var(--nx-warn);}
+.hm-two-note{font-size:clamp(13px,1.4vw,14px);color:var(--nx-t3);}
+@media(max-width:900px){.hm-two-card{grid-template-columns:minmax(0,1fr);}}
+
+/* 影片：9:16 直式、靜音自動循環，手機不跳全螢幕 */
+.hm-video{display:block;width:100%;height:auto;max-width:300px;margin:clamp(18px,2.4vw,28px) auto 0;aspect-ratio:9 / 16;border-radius:28px;background:var(--nx-bg2);object-fit:cover;}
+@media(max-width:900px){.hm-video{max-width:280px;}}
+
+/* 範例 CTA：深色大卡 */
+.hm-demo-cta{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:clamp(16px,2.4vw,28px);padding:clamp(26px,3.6vw,48px);border-radius:28px;background:var(--nx-dark);color:var(--nx-dt);}
+.hm-demo-cta h3{font-size:clamp(20px,2.8vw,28px);font-weight:700;line-height:1.4;letter-spacing:-.02em;text-wrap:pretty;}
+.hm-demo-cta>div:first-child>p{margin-top:8px;font-size:clamp(14px,1.5vw,16px);color:rgba(252,250,246,.72);}
+.hm-demo-cta-act{display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+.hm-demo-cta-link{font-size:15px;color:var(--nx-dt);text-decoration:underline;text-underline-offset:3px;}
+.hm-demo-cta-link:hover{color:var(--nx-dl);}
+@media(max-width:900px){
+  .hm-demo-cta{flex-direction:column;align-items:stretch;}
+  .hm-demo-cta-act{flex-direction:column;align-items:stretch;gap:6px;}
+  .hm-demo-cta-act .nx-btn{width:100%;}
+  .hm-demo-cta-link{padding:10px;text-align:center;}
+}
 
 /* ===== /app 財務導航產品頁 ===== */
 .ap-demo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:clamp(24px,4.5vw,56px);align-items:center;}
@@ -1098,47 +1305,21 @@ button:focus-visible{border-radius:4px;}
 .ap-demo-actions span{font-size:13px;color:var(--nx-t3);}
 .nx-btn-dark{background:var(--nx-dark);color:var(--nx-dt);}
 .nx-btn-dark:hover{background:#3a3a3a;color:var(--nx-dt);}
-.ap-phone{width:100%;max-width:340px;margin:0 auto;padding:12px 10px;border-radius:32px;background:#1F1D1A;box-shadow:0 24px 56px -18px rgba(46,42,33,.5);}
-.ap-phone-notch{height:22px;display:flex;align-items:center;justify-content:center;}
-.ap-phone-notch i{display:block;width:86px;height:18px;border-radius:12px;background:#111;}
-.ap-phone-screen{aspect-ratio:9 / 17;border-radius:24px;overflow:hidden;background:#F5F0EB;}
+/* 手機框：機身寬高比約 1:2，圓角跟著機身寬度等比例放大，不然放大後會變方盒子。
+   任何寬度都維持手機寬度，不可再加 max-width:none。 */
+.ap-phone{width:100%;max-width:340px;margin:0 auto;padding:10px;border-radius:46px;background:#1F1D1A;box-shadow:0 0 0 1px rgba(255,255,255,.07) inset,0 26px 60px -20px rgba(46,42,33,.55);}
+.ap-phone-notch{height:18px;display:flex;align-items:center;justify-content:center;}
+.ap-phone-notch i{display:block;width:78px;height:15px;border-radius:999px;background:#000;}
+.ap-phone-screen{aspect-ratio:9 / 18;border-radius:36px;overflow:hidden;background:#F5F0EB;}
 .ap-phone-screen iframe{width:100%;height:100%;border:none;display:block;}
-.ap-phone-bar{height:18px;display:flex;align-items:center;justify-content:center;}
-.ap-phone-bar i{display:block;width:86px;height:4px;border-radius:2px;background:#4a4a4a;}
+.ap-phone-bar{height:16px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px;}
+.ap-phone-bar i{display:block;width:104px;height:4px;border-radius:999px;background:#5a564f;}
 @media(max-width:900px){
   .ap-demo{grid-template-columns:minmax(0,1fr);gap:20px;}
   .ap-demo-p,.ap-demo-note{max-width:none;}
   .ap-demo-actions{flex-direction:column;align-items:stretch;}
   .ap-demo-actions .nx-btn{width:100%;}
   .ap-demo-actions span{text-align:center;}
-  .ap-phone{max-width:none;padding:10px 8px;border-radius:26px;}
-  .ap-phone-screen{aspect-ratio:9 / 15;border-radius:20px;}
-}
-
-.ap-grid{display:grid;gap:20px;}
-.ap-grid-3{grid-template-columns:repeat(3,minmax(0,1fr));}
-.ap-grid-4{grid-template-columns:repeat(4,minmax(0,1fr));}
-.ap-card{padding:22px 22px 10px;}
-.ap-card-head{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
-.ap-card-head svg{flex-shrink:0;}
-.ap-card h3{font-size:clamp(15px,1.6vw,17px);font-weight:700;}
-.ap-card p{margin-bottom:14px;font-size:13px;color:var(--nx-t3);line-height:1.8;}
-.ap-card img{width:100%;display:block;}
-.ap-card-sm{padding:20px 20px 8px;}
-.ap-card-sm h3{margin-bottom:6px;font-size:16px;}
-.ap-card-sm p{margin-bottom:12px;}
-.ap-card-plain{padding:20px;border:1px solid var(--nx-bd);border-radius:16px;background:var(--nx-bg2);}
-.ap-card-plain h3{margin-bottom:6px;font-size:16px;font-weight:700;}
-.ap-card-plain p{font-size:13px;color:var(--nx-t3);line-height:1.8;}
-.ap-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;}
-@media(max-width:768px){.ap-chips.nx-only-mob{display:flex!important;}}
-.ap-chips span{padding:8px 14px;border:1px solid var(--nx-bd);border-radius:999px;background:var(--nx-bg2);font-size:13px;color:var(--nx-t2);}
-@media(max-width:900px){
-  .ap-grid-3{grid-template-columns:minmax(0,1fr);gap:14px;}
-  .ap-grid-4{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
-  .ap-card{padding:20px 20px 8px;}
-  .ap-card-sm{padding:16px 16px 6px;}
-  .ap-card-sm h3{margin-bottom:10px;}
 }
 
 /* 三方比較 */
@@ -1161,6 +1342,7 @@ button:focus-visible{border-radius:4px;}
 .ap-td-la{background:#FDF3E8;font-weight:600;color:var(--nx-t1)!important;}
 .ap-tbl tbody tr:last-child th,.ap-tbl tbody tr:last-child td{border-bottom:none;}
 .ap-tr-more{display:none;}
+@media(min-width:769px){.ap-tr-more{display:table-row;}}
 @media(max-width:768px){
   .ap-tbl col:nth-child(1){width:20%;}
   .ap-tbl col:nth-child(2){width:26%;}
@@ -1169,24 +1351,11 @@ button:focus-visible{border-radius:4px;}
   .ap-tbl th,.ap-tbl td{padding:11px 8px;}
   .ap-tbl thead th{font-size:10px;}
 }
-@media(min-width:769px){.ap-tr-more{display:table-row;}}
 
-/* 漸進揭露的按鈕，功能清單與比較表共用同一種外觀 */
-.ap-toggle,.ap-more{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px 18px;border:1px solid var(--nx-bd);border-radius:999px;background:var(--nx-bg2);font-family:inherit;font-size:clamp(14px,1.5vw,15px);font-weight:600;color:var(--nx-t2);cursor:pointer;}
-.ap-toggle{margin-top:20px;}
-.ap-toggle:hover,.ap-more:hover{color:var(--nx-od);}
+/* 比較表「看其他 N 項差異」的展開按鈕 */
+.ap-more{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px 18px;border:1px solid var(--nx-bd);border-radius:999px;background:var(--nx-bg2);font-family:inherit;font-size:clamp(14px,1.5vw,15px);font-weight:600;color:var(--nx-t2);cursor:pointer;}
+.ap-more:hover{color:var(--nx-od);}
 .ap-more{border:none;border-top:1px solid var(--nx-bd);border-radius:0;}
-@media(max-width:768px){.ap-feat-sub:not(.is-open){display:none;}}
-
-/* 第一個月只需要用兩個功能 */
-.ap-ramp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.8vw,16px);}
-.ap-ramp article{padding:clamp(20px,2.4vw,26px);border:1px solid var(--nx-bd);border-radius:16px;background:var(--nx-card);}
-.ap-ramp-now{border-color:transparent!important;background:var(--nx-os)!important;}
-.ap-ramp-when{margin-bottom:8px;font-size:12px;font-weight:700;color:var(--nx-t3);}
-.ap-ramp-now .ap-ramp-when{color:var(--nx-ol);}
-.ap-ramp h3{margin-bottom:10px;font-size:clamp(17px,1.9vw,20px);font-weight:700;}
-.ap-ramp-d{font-size:14px;color:var(--nx-t2);line-height:1.85;}
-@media(max-width:768px){.ap-ramp{grid-template-columns:minmax(0,1fr);}}
 
 .ap-note-weak{margin-top:14px;font-size:14px;line-height:1.85;color:rgba(252,250,246,.4);}
 /* 模板 2.0 的購買指引，深色區塊上的連結用 --nx-dl，不用主橘（在深底上對比不夠） */
@@ -1213,24 +1382,80 @@ button:focus-visible{border-radius:4px;}
 .ap-table-title{margin:clamp(22px,3vw,32px) 0 12px;color:var(--nx-dt);}
 .ap-more{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:15px 18px;border:none;border-top:1px solid var(--nx-bd);background:var(--nx-bg2);font-family:inherit;font-size:14px;font-weight:600;color:var(--nx-t2);cursor:pointer;}
 .ap-more:hover{color:var(--nx-od);}
+/* 桌機列出全部八列，收合只給手機；要放在最後一次 .ap-more 宣告之後才蓋得過 */
+@media(min-width:769px){.ap-more{display:none;}}
 
-.ap-quotes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.8vw,20px);}
+.ap-quotes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,1.8vw,20px);}
 .ap-quotes article{padding:clamp(20px,2.4vw,26px);}
 .ap-quotes blockquote{margin:0 0 18px;font-size:clamp(15px,1.6vw,16px);line-height:1.85;text-wrap:pretty;}
 .ap-quotes cite{font-style:normal;font-size:13px;color:var(--nx-t3);}
 .ap-crit{border:1px solid var(--nx-t5);border-radius:16px;background:var(--nx-bg2);box-shadow:none;}
 .ap-crit-tag{display:inline-flex;align-items:center;margin-bottom:16px;padding:5px 12px;border:1px solid var(--nx-bd);border-radius:999px;background:#fff;font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--nx-t3);}
-.ap-crit-fix{padding-left:14px;border-left:2px solid var(--nx-o);font-size:14px;line-height:1.85;color:var(--nx-t2);}
-@media(max-width:900px){.ap-quotes{grid-template-columns:minmax(0,1fr);}}
+.ap-crit-fix{font-size:14px;line-height:1.85;color:var(--nx-t2);}
+.ap-quote-lb{margin-bottom:12px;font-size:13px;font-weight:700;color:var(--nx-ol);}
+@media(max-width:1024px){.ap-quotes{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:640px){.ap-quotes{grid-template-columns:minmax(0,1fr);}}
 
-.ap-devices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,1.8vw,16px);}
-.ap-devices>div{padding:clamp(18px,2.2vw,24px);box-shadow:none;}
-.ap-devices dt{margin-bottom:10px;font-size:12px;font-weight:700;letter-spacing:.1em;color:var(--nx-ol);}
-.ap-devices dd{margin:0;font-size:clamp(13px,1.5vw,14px);line-height:1.85;color:var(--nx-t2);}
-@media(max-width:900px){.ap-devices{grid-template-columns:repeat(2,minmax(0,1fr));}}
-@media(max-width:560px){.ap-devices{grid-template-columns:minmax(0,1fr);}}
+/* 試玩區的第一步提示 */
+.ap-tip{display:flex;align-items:center;gap:12px;margin:18px 0 24px;padding:14px 18px;border:1px solid var(--nx-bd);border-radius:14px;background:#fff;font-size:clamp(14px,1.5vw,16px);line-height:1.7;color:var(--nx-t2);}
+/* 這裡只有一條提示，不是步驟清單，所以放資訊圖示不放編號（放 1 會讓人等第 2 條） */
+.ap-tip i{flex:none;display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:999px;background:var(--nx-o);color:#fff;font-style:normal;}
+.ap-tip i svg{width:16px;height:16px;}
 
-.ap-plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;max-width:760px;margin:0 auto;}
+/* 一個月怎麼用：四張卡，寬度比例 1：1.25：1：1.5 */
+.ap-month{display:grid;grid-template-columns:1fr 1.25fr 1fr 1.5fr;gap:clamp(12px,1.8vw,20px);align-items:stretch;}
+.ap-month article{display:flex;flex-direction:column;padding:clamp(20px,2.4vw,26px);border:1px solid var(--nx-bd);border-radius:20px;background:var(--nx-card);}
+.ap-month-when{margin-bottom:8px;font-size:13px;font-weight:700;color:var(--nx-t3);}
+.ap-month h3{margin-bottom:10px;font-size:clamp(17px,1.9vw,20px);font-weight:700;line-height:1.4;}
+.ap-month p{font-size:clamp(13px,1.5vw,15px);line-height:1.8;color:var(--nx-t2);}
+.ap-month-hi{border:1.5px solid #F0C9AE!important;background:#FDF1E8!important;}
+.ap-month-hi .ap-month-when{color:var(--nx-ol);}
+.ap-month-box{margin-top:14px;padding:12px 14px;border-radius:12px;background:#fff;}
+.ap-month-box p{font-size:12px;color:var(--nx-t3);}
+.ap-month-box b{display:block;margin:2px 0;font-size:clamp(20px,2.4vw,26px);font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--nx-t1);}
+.ap-month-box em{font-style:normal;font-size:12px;color:#2F5C8A;}
+/* 把扣除關係畫出來：帳面 → 扣掉卡費 → 真正能花。原本兩個數字並排看不出因果 */
+.ap-month-box .ap-box-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:5px 0;}
+.ap-month-box .ap-box-row u{flex:none;white-space:nowrap;text-decoration:none;font-size:14px;font-weight:700;color:var(--nx-t2);font-variant-numeric:tabular-nums;}
+.ap-month-box .ap-box-cut{border-bottom:1px solid var(--nx-bd);padding-bottom:9px;}
+.ap-month-box .ap-box-cut u{color:var(--nx-od);}
+.ap-month-box .ap-box-ans{margin-top:9px;}
+.ap-month-steps{display:flex;flex-direction:column;gap:8px;margin:16px 0 0;padding:0;list-style:none;}
+.ap-month-steps li{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:12px;background:var(--nx-bg2);font-size:13px;font-weight:600;line-height:1.4;color:var(--nx-t2);}
+.ap-month-steps i{display:grid;place-items:center;flex:none;width:20px;height:20px;border-radius:999px;background:var(--nx-os);color:var(--nx-ol);font-style:normal;font-size:11px;font-weight:700;}
+.ap-month-video{display:block;width:100%;height:auto;max-width:240px;margin:16px auto 0;aspect-ratio:9 / 16;border-radius:20px;background:var(--nx-bg2);object-fit:cover;}
+.ap-month-dark{border-color:transparent!important;background:var(--nx-dark)!important;color:var(--nx-dt);}
+.ap-month-dark .ap-month-when{color:var(--nx-dl);}
+.ap-month-dark h3{font-size:clamp(20px,2.4vw,26px);color:var(--nx-dt);}
+.ap-month-dark p{color:rgba(252,250,246,.78);}
+.ap-month-link{margin-top:auto;padding-top:14px;font-size:15px;font-weight:700;color:var(--nx-dt);text-decoration:underline;text-underline-offset:3px;}
+.ap-month-link:hover{color:var(--nx-dl);}
+.ap-opt{display:flex;flex-wrap:wrap;align-items:center;gap:clamp(12px,2vw,24px);margin-top:clamp(14px,2vw,20px);padding:clamp(18px,2.2vw,24px);}
+.ap-opt>b{font-size:clamp(15px,1.7vw,17px);font-weight:700;}
+.ap-opt>div{display:flex;flex-wrap:wrap;gap:10px;}
+.ap-opt span{padding:8px 16px;border-radius:999px;background:var(--nx-bg2);font-size:clamp(13px,1.4vw,15px);color:var(--nx-t2);}
+@media(max-width:1024px){.ap-month{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:700px){.ap-month{grid-template-columns:minmax(0,1fr);}}
+
+/* 開始之前想知道的 ＋ FAQ */
+.ap-know{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:clamp(24px,4vw,56px);align-items:start;}
+.ap-know-h{margin:12px 0 14px;font-size:clamp(22px,3vw,32px);font-weight:700;line-height:1.4;letter-spacing:-.02em;text-wrap:pretty;}
+.ap-know-p{margin-bottom:18px;font-size:clamp(14px,1.5vw,16px);line-height:1.85;color:var(--nx-t2);}
+.ap-warn{display:flex;align-items:flex-start;gap:12px;padding:16px 18px;border:1px solid #F2C98A;border-radius:14px;background:#FFF4E5;color:#5C3B0E;}
+.ap-warn svg{flex:none;margin-top:2px;}
+.ap-warn p{font-size:clamp(14px,1.5vw,15px);line-height:1.75;}
+.ap-faq-voice{margin:14px 0 2px;padding:16px 18px;border-radius:14px;background:var(--nx-os);}
+.ap-faq details .ap-faq-voice p:first-child{margin-top:0;margin-bottom:8px;font-size:13px;font-weight:700;color:var(--nx-ol);}
+.ap-faq-voice blockquote{margin:0 0 8px;font-size:clamp(14px,1.5vw,15px);line-height:1.85;color:var(--nx-t1);}
+.ap-faq-voice figcaption{font-size:13px;color:var(--nx-t3);}
+@media(max-width:900px){.ap-know{grid-template-columns:minmax(0,1fr);}}
+
+/* 方案下方的試玩連結 */
+.ap-plans-more{display:block;margin-top:clamp(20px,2.6vw,28px);font-size:15px;text-align:center;color:var(--nx-od);text-decoration:underline;text-underline-offset:3px;}
+.ap-plans-more:hover{color:var(--nx-o);}
+
+
+.ap-plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;}
 .ap-plan{position:relative;padding:30px;border:1px solid var(--nx-bd);border-radius:16px;background:#fff;}
 .ap-plan-dark{border-color:transparent;background:var(--nx-dark);box-shadow:0 24px 48px -20px rgba(46,42,33,.4);}
 .ap-plan-badge{position:absolute;top:-11px;left:30px;padding:4px 12px;border-radius:999px;background:var(--nx-o);color:#fff;font-size:11px;font-weight:700;}
@@ -1245,15 +1470,34 @@ button:focus-visible{border-radius:4px;}
 .ap-plan-dark ul{color:rgba(252,250,246,.72);}
 @media(max-width:900px){.ap-plans{grid-template-columns:minmax(0,1fr);gap:24px;}.ap-plan{padding:24px;}.ap-plan-badge{left:24px;}}
 
-.ap-faq{max-width:820px;margin:0 auto;}
+.ap-faq{max-width:820px;}
 .ap-faq h2{margin-bottom:clamp(18px,2.4vw,28px);font-size:clamp(24px,2.6vw,28px);font-weight:700;letter-spacing:-.02em;}
 .ap-faq details{padding:clamp(18px,2vw,22px) 0;border-top:1px dotted var(--nx-t5);}
 .ap-faq details:last-of-type{border-bottom:1px dotted var(--nx-t5);}
 .ap-faq summary{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;font-size:clamp(16px,1.7vw,18px);font-weight:700;line-height:1.5;cursor:pointer;list-style:none;}
 .ap-faq summary::-webkit-details-marker{display:none;}
-.ap-faq summary::after{content:"＋";display:inline-block;flex-shrink:0;color:var(--nx-o);font-weight:700;transition:transform .2s var(--nx-ease);}
+.ap-faq summary::after{content:"＋";display:inline-block;flex-shrink:0;color:var(--nx-o);font-weight:700;transition:transform .2s var(--nx-ease),color .2s var(--nx-ease);}
 .ap-faq details[open] summary::after{transform:rotate(45deg);}
+.ap-faq summary:hover{color:var(--nx-od);}
+.ap-faq summary:hover::after{transform:scale(1.18);}
+.ap-faq details[open] summary:hover::after{transform:rotate(45deg) scale(1.18);}
 .ap-faq details p{margin-top:10px;font-size:clamp(14px,1.5vw,15px);line-height:1.9;color:var(--nx-t2);}
+/* 展開的答案淡入並往下滑。原生 details 沒有動畫，打開是瞬間跳出來的。
+   這一段任何瀏覽器都吃得到，底下那段 @supports 再額外補上真正的高度動畫。 */
+.ap-faq details[open]>:not(summary){animation:ap-faq-open .3s var(--nx-ease) both;}
+@keyframes ap-faq-open{from{opacity:0;transform:translateY(-6px);}to{opacity:1;transform:none;}}
+/* 支援的瀏覽器（目前是 Chrome 系）連高度一起動。interpolate-size 只掛在這些 details 上，
+   不是掛在 :root，避免影響全站其他 height:auto 的轉場。 */
+@supports (interpolate-size: allow-keywords){
+  .ap-faq details{interpolate-size:allow-keywords;}
+  .ap-faq details::details-content{block-size:0;overflow:hidden;transition:block-size .3s var(--nx-ease),content-visibility .3s allow-discrete;}
+  .ap-faq details[open]::details-content{block-size:auto;}
+}
+@media(prefers-reduced-motion:reduce){
+  .ap-faq details[open]>:not(summary){animation:none;}
+  .ap-faq summary::after{transition:none;}
+  .ap-faq details::details-content{transition:none;}
+}
 .ap-ask{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;margin-top:32px;padding:clamp(20px,2.4vw,26px) clamp(20px,2.6vw,28px);border-radius:16px;background:var(--nx-bg2);}
 .ap-ask strong{display:block;margin-bottom:6px;font-size:17px;font-weight:700;}
 .ap-ask em{font-style:normal;font-size:14px;color:var(--nx-t3);}
@@ -1822,7 +2066,7 @@ const DEFAULTS = {
   trustStats: [
     { num: "90+", label: "8友社群成員" },
     { num: "4700+", label: "記帳範本下載" },
-    { num: "150+", label: "付費工具使用者" },
+    { num: "170+", label: "付費工具使用者" },
     { num: "3年+", label: "理財經驗" }
   ],
   envelopeHero: {
@@ -1922,7 +2166,7 @@ const DEFAULTS = {
       { id: 1, n: "01", title: "即時記帳", desc: "一秒記下每筆花費，情緒、類別、帳戶、分期全部記錄。", img: "" },
       { id: 2, n: "02", title: "雲端同步", desc: "資料存在你自己的 Google Sheets，永遠不鎖在 App 裡。", img: "" },
       { id: 3, n: "03", title: "智慧診斷", desc: "月底自動分析消費模式，對比上月找出節流點。", img: "" },
-      { id: 4, n: "04", title: "負債追蹤", desc: "定額或不定額還款進度，信用卡分期一目瞭然。", img: "" },
+      { id: 4, n: "04", title: "還款進度", desc: "定額或不定額還款進度，信用卡分期一目瞭然。", img: "" },
       { id: 5, n: "05", title: "家庭模式", desc: "個人、公費、家庭三種模式獨立管理，互不干擾。", img: "" },
       { id: 6, n: "06", title: "PWA 支援", desc: "加到主畫面，iOS / Android 體驗接近原生 App。", img: "" },
     ],
@@ -1936,11 +2180,11 @@ const DEFAULTS = {
         { id: 0, label: "初次設定", sub: "開始使用，設定一次即可", isSetup: true, steps: [
           { id: 1, num: "01", title: "帳戶設定", body: "打開網銀 App，盤點所有帳戶，輸入帳戶名稱與當前餘額。之後每次記帳時直接選取帳戶付款，餘額自動更新，不用再手動計算。", bullets: [] },
           { id: 2, num: "02", title: "信用卡設定", body: "輸入卡別名稱、結帳日、繳費日，系統便能自動提醒卡費時程與預留金額，避免到期才發現現金不夠。", bullets: [] },
-          { id: 3, num: "03", title: "負債追蹤設定（選用）", body: "有貸款或分期的話，填入債務名稱、性質、月繳金額、期數。系統自動計算剩餘期數並追蹤還款進度，也可一鍵繳款直接完成記帳。", bullets: [] },
+          { id: 3, num: "03", title: "還款進度設定（選用）", body: "有貸款或分期的話，填入債務名稱、性質、月繳金額、期數。系統自動計算剩餘期數並追蹤還款進度，也可一鍵繳款直接完成記帳。", bullets: [] },
         ]},
         { id: 1, label: "月初", sub: "盤點與規劃", steps: [
           { id: 11, num: "01", title: "收入盤點", body: "領到薪水的那一刻，先把所有收入來源都列出來，每一塊錢都好好安頓。你可以自由決定哪些收入要列入當期預算，哪些想另作運用。", bullets: [] },
-          { id: 12, num: "02", title: "設定儲蓄目標", body: "填寫這個月想存下的目標金額，養成「先存後花」的習慣，再進入下一步的預算分配。", bullets: [] },
+          { id: 12, num: "02", title: "設定存錢計畫", body: "填寫這個月想存下的目標金額，養成「先存後花」的習慣，再進入下一步的預算分配。", bullets: [] },
           { id: 13, num: "03", title: "智慧預算建議", body: "系統根據你的薪水與儲蓄目標，自動推算出適合的分配比例，涵蓋變動支出（含預存支出）、固定支出、儲蓄三大類。", bullets: [] },
           { id: 14, num: "04", title: "實際分配對比", body: "分配完預算後，系統將「你的實際分配比例」與「系統建議比例」並列對比，幫你看清楚儲蓄空間與固定支出占比。", bullets: [] },
           { id: 16, num: "05", title: "上月支出對比", body: "編列預算時，系統自動帶入上月各項實際支出數據，讓你在分配當下就能看出哪些項目超支、哪些有節餘空間，不必翻找舊紀錄也能快速調整本月預算方向。", bullets: [] },
@@ -1952,7 +2196,7 @@ const DEFAULTS = {
           { id: 22, num: "09", title: "信用卡管理", body: "依卡別設定結帳日、繳費日，系統自動提醒卡費與預留金額，避免惡性循環。", bullets: ["何時繳、繳多少", "下個月卡費預留提醒", "刷卡頻率偵測與建議"] },
           { id: 23, num: "10", title: "帳戶管理", body: "自由設定帳戶名稱、金額、icon，支援帳戶間轉帳（含手續費），並可連動記帳直接用帳戶支付。", bullets: [] },
           { id: 24, num: "11", title: "儲蓄管理", body: "月初編列的儲蓄、投資、預存項目可設定具體目標，透過動態進度條隨時掌握累積進度。", bullets: [] },
-          { id: 25, num: "12", title: "負債追蹤", body: "輸入貸款金額、已還金額、期數，追蹤還款進度，並可一鍵繳款直接完成記帳。", bullets: [] },
+          { id: 25, num: "12", title: "還款進度", body: "輸入貸款金額、已還金額、期數，追蹤還款進度，並可一鍵繳款直接完成記帳。", bullets: [] },
           { id: 26, num: "13", title: "預存管理", body: "建立一個專屬帳戶來存放預存款項，每次存入時用轉帳功能記錄，要動用時再從帳戶扣款，餘額隨時清楚。習慣用現金預存的人，也可以建立「現金預存帳戶」，操作邏輯一樣。", bullets: [] },
         ]},
         { id: 3, label: "月底", sub: "診斷與調整", steps: [
@@ -2322,7 +2566,10 @@ function Reveal({ children, delay = 0 }) {
   return <div ref={ref} style={{ opacity: vis ? 1 : 0, transform: vis ? "none" : "translateY(24px)", transition: `opacity .6s cubic-bezier(.16,1,.3,1) ${delay}ms, transform .6s cubic-bezier(.16,1,.3,1) ${delay}ms` }}>{children}</div>;
 }
 
-function CountUp({ end, duration = 1000 }) {
+// 捲進畫面才從 0 數到 end。prefix／suffix／group 是後加的，預設值維持原行為，
+// 舊的呼叫端（文章瀏覽數、留言數）輸出逐字不變。收尾一定落在 end 本身，
+// 畫面上的數字不會跟資料差一塊錢。
+function CountUp({ end, duration = 1000, prefix = "", suffix = "", group = false }) {
   const ref = useRef();
   const [val, setVal] = useState(0);
   const done = useRef(false);
@@ -2349,7 +2596,28 @@ function CountUp({ end, duration = 1000 }) {
     obs.observe(el);
     return () => obs.disconnect();
   }, [end, duration]);
-  return <span ref={ref}>{val}</span>;
+  return <span ref={ref}>{prefix}{group ? val.toLocaleString("en-US") : val}{suffix}</span>;
+}
+
+// 捲到畫面內就讓 .rv 元素淡入，整頁共用一個觀察器。
+// 掛 .rv-ready 之前畫面是「全部可見」的狀態，所以 JS 失敗或使用者要求減少動態時都不會看到空白。
+function useScrollReveal(ref) {
+  useEffect(() => {
+    const root = ref.current;
+    if (!root) return;
+    if (typeof IntersectionObserver === "undefined") return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const els = root.querySelectorAll(".rv");
+    if (!els.length) return;
+    root.classList.add("rv-ready");
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) { e.target.classList.add("rv-in"); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.25, rootMargin: "0px 0px -6% 0px" });
+    els.forEach(el => io.observe(el));
+    return () => io.disconnect();
+  }, [ref]);
 }
 
 function moveItem(arr, idx, dir) {
@@ -2809,7 +3077,7 @@ function Nav({ page, setPage, isAdmin, navLabels, setNavLabels }) {
             ) : (
               <a className="nx-nav-text" href={APP_URL}>登入</a>
             )}
-            <a className="nx-btn nx-btn-pri nx-btn-sm" {...appCtaProps("nav")}>開始使用</a>
+            <a className="nx-btn nx-btn-pri nx-btn-sm" {...appCtaProps("nav")}>訂閱</a>
           </div>
           <button className="nx-burger" onClick={() => setMob(p => !p)} aria-label={mob ? "關閉選單" : "開啟選單"} aria-expanded={mob}>
             {mob ? (
@@ -2831,7 +3099,7 @@ function Nav({ page, setPage, isAdmin, navLabels, setNavLabels }) {
             </>}
             <div className="nx-mob-foot">
               {!isAdmin && <a className="nx-btn nx-btn-sec nx-btn-sm" href={APP_URL}>登入</a>}
-              <a className="nx-btn nx-btn-pri nx-btn-sm" {...appCtaProps("nav-mobile")}>開始使用</a>
+              <a className="nx-btn nx-btn-pri nx-btn-sm" {...appCtaProps("nav-mobile")}>訂閱</a>
             </div>
           </div>
         )}
@@ -2899,7 +3167,7 @@ function Footer({ links, footerTagline, setFooterTagline, isAdmin, setPage, foot
     ["copyright", "版權宣告文字"],
   ];
   return (
-    <footer style={{ background: CHAR, padding: "56px 32px calc(28px + env(safe-area-inset-bottom, 0px))" }} className="site-footer">
+    <footer style={{ background: SURFACE_DARK, padding: "56px 32px calc(28px + env(safe-area-inset-bottom, 0px))" }} className="site-footer">
       <div style={{ maxWidth: 1100, margin: "0 auto" }}>
         <div style={{ display: "grid", gridTemplateColumns: "1.5fr 1fr 1fr 1fr", gap: 32, marginBottom: 40 }} className="footer-grid4">
           <div>
@@ -3013,30 +3281,73 @@ function PageHero({ title, fields, data, setData, defaults, isAdmin, children })
 //  Home（2026-09 改版 3a：Hero → 月初分配 → 智慧預填 → 月底診斷四段 → 走過三個月 → 兩張功能卡 → 方案 → 免費入口）
 //  痛點只在「你的月底，通常是這樣」講一次；上手三件事與名詞辭典改放 /app 與 /guide，首頁不再重複。
 const HM_SHOT = "/app-shots/";
-// 首頁只留兩張功能卡，其餘功能用一句話帶到 /app（避免與 /app 的完整功能清單重複）
-const HM_FEATURES = [
-  ["信用卡帳期", "每張卡的結帳日、繳費日與本期應還，月初就先預留", "credit-card.webp", "88La財務導航 信用卡帳期管理：三張卡的結帳與繳費日、本期應還 $5,774"],
-  ["帳戶與淨資產", "目標帳戶與活存分開看，錢有沒有往目標走一眼就懂", "accounts.webp", "88La財務導航 帳戶管理：淨資產、總資產與負債、目標帳戶與其他帳戶"],
-];
 // 情境 02 的三個月餐費趨勢：最後一列自動標成「本月」樣式，改資料不用改 JSX
 const HM_TREND = [
   ["6 月", "NT$ 9,100"],
   ["7 月", "NT$ 9,600"],
   ["8 月", "NT$ 10,200"],
 ];
-const HM_TYPICAL = [
-  ["「這個月好像有剩一點，但不知道為什麼」", "好月份沒辦法複製，壞月份也不知道從哪裡開始檢查。"],
-  ["「圖表說吃飯占 32%，那是多還是少？」", "占比只講比例，沒講有沒有問題。"],
-  ["「又超支了，下個月要怎麼改？」", "沒有具體的調整方向，下個月只能重來一次。"],
+// 長條長度依金額比例，改上面的資料就自動跟著變
+const HM_TREND_AMT = HM_TREND.map(([, amt]) => Number(amt.replace(/[^0-9]/g, "")));
+const HM_TREND_MAX = Math.max(...HM_TREND_AMT);
+// 一個月走一圈。小圖都是現做的向量，不裁截圖（截圖縮到 100px 高會看不清楚）。
+// 2026-11-30 起拆成兩組：前兩張是會員自己要做的，後兩張系統自動處理。
+// 這個分組是這一段的重點（讓人一眼看出一個月只要做兩件事），改動前先想清楚。
+const HM_LOOP_YOU = [
+  ["月初，薪水進來先分完", "盤點收入、看分配建議、自己分配、完成本月預算。",
+    <div className="hm-v-steps"><i /><b /><i /><b /><i /><b /><i className="on" /></div>],
+  ["平常，記一筆 3 秒", "記過的類別自動帶出上次的付款方式，金額填完就送出。",
+    <div className="hm-v-rec"><em><span>午餐</span><span>刷卡</span></em><b><CountUp end={120} prefix={"NT$\u00a0"} duration={700} group /></b></div>],
 ];
-const HM_DIAG = [
-  ["① 卡費正在吃下個月薪水", "本期卡費還有 NT$ 7,800 沒有預留。如果不調整，9 月薪水進來後，要先拿 NT$ 7,800 補這期卡費。", "動作：刷卡時同步預留卡費，先停止把消費延後付款。"],
-  ["② 餐費不是偶爾超支", "最近 3 個月餐費都高於 NT$ 8,000，平均約 NT$ 9,600。原本的 NT$ 8,000 已經不太符合你現在的生活。", "動作：下月餐費預算 NT$ 8,000 → NT$ 9,600。"],
+const HM_LOOP_SYS = [
+  ["卡費，不會成為下個月的負擔", "這期刷了多少，記帳後系統立刻幫你算還可以用多少錢，不等帳單來才變成壓力。",
+    <div className="hm-v-card"><i /><b><CountUp end={7800} prefix={"−\u2009NT$\u00a0"} group /></b></div>],
+  ["月底，給你一份診斷", "哪裡超支、為什麼超支、下個月從哪裡調。",
+    <div className="hm-v-bars">{HM_TREND_AMT.map((a, i) => <i key={i} style={{ height: Math.round(a / HM_TREND_MAX * 58) }} />)}</div>],
 ];
-const HM_VALUES = [
-  ["薪水不再先被卡費吃掉", "月初就把卡費預留好，也知道這個月真正能花多少。"],
-  ["預算是照你的生活訂的", "卡費、分期、預存、心情都收在同一個地方，預算才不會偏離現實。"],
-  ["下個月不用重新猜一次", "不評分、不說教，每個月都給你一份下個月能照做的調整。"],
+// 第 5、6 段的示例資料。數字直接取自 App 的示範帳號，彼此可對得起來：
+// 願望清單待決定 2,990 + 8,000 = 10,990，與 App 顯示的「待決定金額」相同。
+const HM_BUDGET_STEPS = [
+  ["1", "盤點收入", "NT$\u00a042,000"],
+  ["2", "看分配建議", "想存 NT$\u00a08,000"],
+  ["3", "你想怎麼分配", "NT$\u00a042,000"],
+  ["4", "完成", "待分配 NT$\u00a00"],
+];
+const HM_WISH = [
+  ["🎧", "藍牙降噪耳機", "NT$\u00a02,990", "已放入 27 天"],
+  ["👜", "質感托特包", "NT$\u00a08,000", "已放入 43 天"],
+];
+// 使用者回饋：四則都是站上既有的真實內容（前三則原本在 /app，第一則原本在首頁痛點段）。
+// 不得自行編造回饋，要加新的請 Barbara 提供原文。
+const HM_VOICES = [
+  ["刷卡習慣", "常常信用卡刷完之後才發現月底要繳的卡費超級多，現在用了 88La財務導航之後，就會習慣先打開 App 看一下，然後就默默地把信用卡收起來了！"],
+  ["卡費預留", "最棒的是信用卡預存這件事，讓我可以馬上知道已經花了多少，而不是每次都無腦刷然後還鴕鳥不敢開 app 看自己花了多少 XDD"],
+  ["操作直覺", "之前其實有用過其他記帳軟體，常常把我自己搞得很混亂……但是在你的 App 裡面操作都非常的直覺，讓我有動力可以繼續持續的記帳，也才可以讓我知道說自己的消費習慣還有問題出在哪裡"],
+  ["月初分配", "月初先把錢領出來分配，帳戶也明確表示使用目的，就不會把錢無意識花掉了"],
+];
+const CK = (
+  <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+    <circle cx="10" cy="10" r="9" fill="currentColor" opacity=".12" />
+    <path d="m6 10.3 2.7 2.7L14.2 7.5" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+// v3 收攏版：整頁共用同一組示例數字（驗算見草稿第二節）
+//   38,000 − 16,800 − 3,400 − 7,800 − 8,000 = 2,000   88La，刷卡先扣
+//   38,000 − 16,800 − 3,400 −     0 − 8,000 = 9,800   一般 App，不扣未繳卡費
+//   兩者差 7,800，剛好是本月已刷未繳的卡費。頁面只顯示 9,800／2,000／7,800 三個數字，
+//   明細不對外（怕同業抄襲，2026-11-30 Barbara 決定）。
+// 痛點五張卡（2026-11-30 Barbara 改寫）。第 4 張排在正中央，版面規則見 .hm-grid5
+const HM_PAIN = [
+  ["刷完卡才發現這個月花超多", "錢還在戶頭，但下個月要繳給銀行。",
+    <><rect x="2.5" y="5" width="19" height="14" rx="2.5" /><path d="M2.5 10h19" /></>],
+  ["薪水一進來，被卡費吃掉大半", "到月底又沒錢，只好繼續刷卡，變成惡性循環。",
+    <><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6" /><path d="M20.5 3.5v4.5H16" /></>],
+  ["預算不知道怎麼分配，才適合自己", "先花再說，月底才發現存不到錢。",
+    <><circle cx="12" cy="12" r="9" /><path d="M12 3v9h9" /></>],
+  ["月初存了一點，但不到月底又總是拿出來花掉", "不知道為什麼錢都存不住，也留不下來。",
+    <><path d="M12 3v10" /><path d="M8.5 9.5 12 13l3.5-3.5" /><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" /></>],
+  ["月底看到紅字，然後呢", "不知道是哪裡出問題，要少吃一點，還是飲料少喝一杯？",
+    <><path d="M3 7l6 6 4-4 8 8" /><path d="M21 12v5h-5" /></>],
 ];
 
 function Home({ setPage, isAdmin, trustStats, setTrustStats }) {
@@ -3045,21 +3356,33 @@ function Home({ setPage, isAdmin, trustStats, setTrustStats }) {
   const [tmpStats, setTmpStats] = useState(ts);
   // 內部連結：保留真實 href（SEO 與新分頁可用），點擊時走前端路由
   const to = p => ({ href: pathForPage(p), onClick: e => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); setPage(p); } });
+  const pageRef = useRef(null);
+  useScrollReveal(pageRef);
+  // 回饋輪播：桌機用左右鍵一次捲一張，手機直接滑。步距用實際卡寬算，改卡寬不用改這裡
+  const voiceRef = useRef(null);
+  const scrollVoices = dir => {
+    const el = voiceRef.current;
+    if (!el) return;
+    const card = el.querySelector(".hm-voice-c");
+    const step = card ? card.getBoundingClientRect().width + 16 : 320;
+    el.scrollBy({ left: dir * step, behavior: "smooth" });
+  };
   return (
-    <div className="nx-page">
+    <div className="nx-page" ref={pageRef}>
       {/* Hero */}
       <div className="nx-in">
         <section className="nx-hero">
           <div>
-            <p className="nx-badge"><b>訂閱制</b><span><span className="nx-hide-mob">88La財務導航 · </span>每月 <Price>{NT_MONTHLY}</Price></span></p>
-            <h1 className="nx-h1">不用再問<br />「記帳了，然後勒？」</h1>
-            <p className="nx-hero-p nx-hide-mob">88La財務導航幫你月初把薪水分配好，平常 5 秒記一筆，月底告訴你哪裡超支、下個月該從哪裡開始調整。</p>
-            <p className="nx-hero-p nx-only-mob">月初分配、平常 5 秒記一筆、月底告訴你下個月該從哪裡開始調整。</p>
-            <p className="nx-hero-p2 nx-hide-mob">不是叫你什麼都別買，是讓想花的錢花得安心。</p>
-            <div className="nx-cta-row">
-              <a className="nx-btn nx-btn-pri nx-btn-lg" {...appCtaProps("home-hero")}>開始使用 88La財務導航 →</a>
-              <a className="nx-btn nx-btn-sec nx-btn-lg" href="#month">先看完一個月 ↓</a>
+            <h1 className="nx-h1">記帳了，然後勒？</h1>
+            <p className="nx-hero-lead">每天，知道真正能花多少。<br />月底，知道下個月改什麼。</p>
+            <p className="nx-hero-p nx-hide-mob">不用再怕卡費刷太多，下個月又被帳單追著跑，系統幫你算好真正可以花的錢。記滿一個月，告訴你哪裡超支、下個月從哪裡調整。</p>
+            <p className="nx-hero-p nx-only-mob">不用再怕卡費刷太多，下個月又被帳單追著跑，系統幫你算好真正可以花的錢。</p>
+            <div className="nx-cta-row nx-cta-row-tight">
+              <a className="nx-btn nx-btn-pri nx-btn-lg nx-btn-ar" {...DEMO_REPORT_LINK}>看一份診斷範例</a>
+              <a className="nx-btn nx-btn-sec nx-btn-lg" {...appCtaProps("home-hero")}>訂閱 88La財務導航</a>
             </div>
+            <p className="nx-hero-note">不用註冊，先看範例，再決定要不要訂閱</p>
+            <p className="nx-hero-price"><span className="nx-hero-price-pill">月 <Price>{NT_MONTHLY}</Price><i /> 年 <Price>{NT_YEARLY}</Price><em className="nx-hide-mob">（約 NT$&nbsp;{APP_YEARLY_MONTHLY_EQUIVALENT} / 月）</em></span></p>
             {editStats ? (
               <div style={{ background: GRAY, padding: 20, border: `1px solid ${BORDER}`, borderRadius: 12 }}>
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(180px,1fr))", gap: 14, marginBottom: 14 }}>
@@ -3073,197 +3396,292 @@ function Home({ setPage, isAdmin, trustStats, setTrustStats }) {
                 <div style={{ display: "flex", gap: 10 }}><button className="pb" onClick={() => { setTrustStats(tmpStats); setEditStats(false); }}>儲存</button><button className="pg" onClick={() => setEditStats(false)}>取消</button></div>
               </div>
             ) : (
-              <p className="nx-proof">
+              <div className="nx-proof nx-proof-grid">
                 {ts.slice(0, 3).map((s, i) => (
-                  <Fragment key={i}>{i > 0 && <i aria-hidden="true">·</i>}<span>{s.num} {s.label}</span></Fragment>
+                  <div key={i}><b>{s.num}</b><span>{s.label}</span></div>
                 ))}
                 {isAdmin && <button onClick={() => { setTmpStats(ts); setEditStats(true); }} style={{ background: "none", border: "none", padding: 0, fontFamily: "inherit", fontSize: 12, color: O, cursor: "pointer", textDecoration: "underline" }}>編輯信任數據</button>}
-              </p>
+              </div>
             )}
           </div>
           <div className="nx-shot-wrap">
-            <img className="nx-shot" src={HM_SHOT + "alert.webp"} width="940" height="1175" alt="88La財務導航 快訊頁：本月可用餘額 $4,729、本期卡費已預留 $4,249、提醒中心" />
+            <a className="hm-try-link" {...DEMO_REPORT_LINK}>
+              <img className="nx-shot" src={HM_SHOT + "alert.webp"} width="940" height="1175" alt="88La財務導航 快訊頁：本月可用餘額 $4,729、本期卡費已預留 $4,249、提醒中心" />
+              <span className="hm-try">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 11.2V5.4a1.5 1.5 0 0 1 3 0v5.2h.6V7.4a1.5 1.5 0 0 1 3 0v3.2h.6V9a1.5 1.5 0 0 1 3 0v6.3A5.7 5.7 0 0 1 13.5 21h-1A6.5 6.5 0 0 1 6 14.5v-2.3a1.5 1.5 0 0 1 3 0z" /></svg>
+                點一下，試試看
+              </span>
+            </a>
           </div>
         </section>
       </div>
 
-      {/* 一個月的故事：月初分配 */}
-      <div className="nx-in">
-        <section className="hm-story nx-anchor" id="month">
-          <div>
-            <p className="nx-eyebrow" style={{ marginBottom: 10 }}>用 88La財務導航過完一個月</p>
-            <span className="nx-mono">8 / 05 &nbsp;月初</span>
-            <h2>薪水入帳了。<br />先分配，再開始花。</h2>
-            <p className="hm-story-p">NT$ 38,000 進來，四個步驟帶你走完：盤點收入、看分配建議、自己分配、完成本月預算。</p>
-            <p className="hm-quote">「依照你的收入，這個月可以存 NT$ 8,000。剩下的 NT$ 26,162 再一起排。」</p>
-          </div>
-          <div className="nx-shot-wrap">
-            <img className="nx-shot" src={HM_SHOT + "budget.webp"} width="940" height="1175" loading="lazy" alt="88La財務導航 預算頁：四步驟流程、盤點收入 $38,000、可存 $8,000、待分配 $26,162" />
-          </div>
-        </section>
-      </div>
-
-      {/* 平常：智慧預填 */}
-      <section className="nx-band">
+      {/* 第 2 段 痛點：四張情境卡，跟後面四段一一對應。不掛 nx-band，卡片才有層次 */}
+      <section className="hm-sec">
         <div className="nx-in">
-          <div className="hm-story hm-story-flip">
-            <div className="nx-shot-wrap">
-              <img className="nx-shot" src={HM_SHOT + "quick-record.webp"} width="940" height="1175" loading="lazy" alt="88La財務導航 快速記帳：金額、類別、支出類型、付款方式、帳目歸屬與需要或想要" />
-            </div>
-            <div>
-              <span className="nx-mono">8 / 05 ~ 8 / 31 &nbsp;平常</span>
-              <h2 className="nx-hide-mob">紀錄使用習慣，<br />智慧預填，5 秒記一筆。</h2>
-              <h2 className="nx-only-mob">智慧預填·5秒記一筆</h2>
-              <p className="hm-story-p nx-hide-mob">每筆花費標好：固定或變動、現金或刷卡、需要或想要，還有你按下去那一刻的心情。</p>
-              <p className="hm-story-p nx-hide-mob" style={{ marginBottom: 0 }}>智慧預填系統，不用每次都重頭選一遍，自動記得你的習慣，預先幫你選好細項！</p>
-              <p className="hm-story-p nx-only-mob" style={{ marginBottom: 0 }}>智慧預填系統，自動記得你的使用習慣，預先幫你選好細項，不用每次都重頭選一遍！簡單 5 秒記一筆！</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 月底診斷：導言 */}
-      <section style={{ paddingBlock: "clamp(32px,5vw,64px) clamp(22px,3.4vw,44px)" }}>
-        <div className="nx-in">
-          <p className="nx-eyebrow" style={{ marginBottom: 12 }}>月底診斷</p>
-          <h2 className="hm-dg-h1">你或許更想知道，<br />超支紅字代表什麼？</h2>
-          <p className="hm-story-p" style={{ maxWidth: 580, marginTop: 14, marginBottom: 0 }}>「除了要改付款方式，也要重新調整預算。」得到這個結果，才是「診斷」跟「圓餅圖」的差異。</p>
-        </div>
-      </section>
-
-      {/* 月底診斷：兩個情境 */}
-      <section className="nx-band">
-        <div className="nx-in hm-sc">
-          <div>
-            <p className="nx-mono hm-sc-lb">情境 01&nbsp; 被卡費追著跑</p>
-            <p className="hm-sc-h nx-hide-mob">8 月刷了 NT$ 12,800，<br />但只預留 NT$ 5,000</p>
-            <p className="hm-sc-h nx-only-mob">8 月刷了 NT$ 12,800，預留 NT$ 5,000</p>
-            <div className="nx-card hm-sc-box">
-              <p className="hm-sc-big">NT$ 7,800</p>
-              <p className="hm-sc-p">要靠 9 月的薪水補！<br />這筆壓力被拖到下個月。</p>
-            </div>
-          </div>
-          <div>
-            <p className="nx-mono hm-sc-lb">情境 02 &nbsp;餐費爆預算</p>
-            <p className="hm-sc-h nx-hide-mob">預算 NT$ 8,000，<br />實際花了 NT$ 10,200</p>
-            <p className="hm-sc-h nx-only-mob">預算 NT$ 8,000，實際花 NT$ 10,200</p>
-            <div className="nx-card hm-sc-box">
-              <p className="hm-sc-p" style={{ marginBottom: 16 }}>只看這個月，很容易得到一句「下個月少吃一點」。但往前看三個月：</p>
-              <div className="hm-tri">
-                {HM_TREND.map(([m, amt], i) => (
-                  <div key={m} className={i === HM_TREND.length - 1 ? "hm-tri-now" : undefined}><span>{m}</span><b>{amt}</b></div>
-                ))}
-              </div>
-              <p className="hm-sc-note">已經不是偶爾超支，是預算本身抓錯了。</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 月底診斷：你的月底通常是這樣（全站只講這一次痛點） */}
-      <section style={{ paddingBlock: "clamp(30px,4.6vw,60px) clamp(28px,4.4vw,56px)" }}>
-        <div className="nx-in">
-          <h2 className="nx-h2" style={{ marginBottom: "clamp(18px,2.4vw,28px)" }}>你的月底，通常是這樣：</h2>
-          <div className="hm-typ">
-            {HM_TYPICAL.map(([q, d]) => (
-              <article key={q} className="nx-card"><p>{q}</p><p>{d}</p></article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 月底診斷：拿到的診斷 ＋ 下個月只改兩件事 */}
-      <section className="nx-dark" style={{ paddingBlock: "clamp(30px,4.6vw,60px)" }}>
-        <div className="nx-in">
-          <div className="hm-dg">
-            <div className="hm-dg-head">
-              <p className="nx-mono nx-eyebrow-dark hm-dg-lb">月底 ｜ 拿到的診斷</p>
-              <h2 className="hm-dg-h2">兩個問題，<br className="nx-hide-mob" />兩種調整方向。</h2>
-            </div>
-            <div className="nx-shot-wrap hm-dg-shot">
-              <picture>
-                <source media="(max-width:900px)" srcSet={HM_SHOT + "diagnosis-mobile.webp"} />
-                <img className="nx-shot" src={HM_SHOT + "diagnosis.webp"} width="940" height="1175" loading="lazy" alt="88La財務導航 診斷頁：本月你的支出發生了什麼，逐項說明缺口與判斷依據" />
-              </picture>
-            </div>
-            <div className="hm-dg-cards">
-              {HM_DIAG.map(([no, body, act]) => (
-                <div key={no} className="hm-dg-card">
-                  <p className="hm-dg-no">{no}</p>
-                  <p className="hm-dg-body">{body}</p>
-                  <p className="hm-dg-act">{act}</p>
+          <p className="nx-eyebrow" style={{ marginBottom: 12 }}>你的月底，通常是這樣</p>
+          <h2 className="nx-h2 hm-h2">花到沒錢就刷卡，卡費繳不完</h2>
+          <div className="hm-grid5">
+            {HM_PAIN.map(([t, d, ic]) => (
+              <article className="hm-c rv" key={t}>
+                <div className="hm-c-vis">
+                  <svg className="hm-c-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ic}</svg>
                 </div>
-              ))}
-              <p className="hm-dg-foot">不是一昧「要你更節省」！<br />同樣都是超支，有些要改預算，有些要改付款方式。</p>
-            </div>
-          </div>
-
-          <div className="hm-next">
-            <p className="nx-mono hm-next-lb">下個月 ｜ <span className="nx-hide-mob">照建議調整，</span>只改兩件事</p>
-            <div className="hm-next-grid">
-              <div>
-                <p className="hm-next-k">餐費預算</p>
-                <div className="hm-next-row">
-                  <span className="hm-next-old">NT$ 8,000</span>
-                  <span className="hm-next-arw">→</span>
-                  <span className="hm-next-new">NT$ 9,600</span>
-                </div>
-                <p className="hm-next-d nx-hide-mob">不再出現一個假裝做得到的預算。</p>
-              </div>
-              <div>
-                <p className="hm-next-k">卡費</p>
-                <p className="hm-next-old2">刷了再想辦法繳</p>
-                <p className="hm-next-new2">刷多少，就先留多少</p>
-                <p className="hm-next-d nx-hide-mob">這期卡費不用再靠下個月的薪水補。</p>
-              </div>
-            </div>
-            <p className="hm-next-d nx-only-mob" style={{ marginTop: 14 }}>這期卡費不用再靠下個月的薪水補，餐費也不再是一個假裝做得到的預算。</p>
-          </div>
-        </div>
-      </section>
-
-      {/* 走過三個月，你訂閱的是這三件事 */}
-      <section style={{ paddingBlock: "clamp(30px,4.6vw,60px) clamp(30px,4.8vw,64px)", borderBottom: "1px solid var(--nx-bd)" }}>
-        <div className="nx-in">
-          <div style={{ maxWidth: 960, margin: "0 auto" }}>
-            <h2 className="nx-h2">走過三個月，<span className="hm-3m-br">你訂閱的是這三件事</span></h2>
-            <p className="nx-lead" style={{ marginTop: 12, marginBottom: "clamp(22px,2.8vw,36px)" }}>不是一個記帳的地方，是一套會跟著你的月份調整的方法。</p>
-            <div className="hm-value">
-              {HM_VALUES.map(([t, d]) => (<div key={t}><h3>{t}</h3><p>{d}</p></div>))}
-            </div>
-            <div className="hm-3m-cta nx-hr" style={{ marginTop: "clamp(26px,3.4vw,36px)" }}>
-              <a className="nx-btn nx-btn-pri nx-btn-lg" {...appCtaProps("home-3m")}>看我的第一份診斷</a>
-              <p>記滿一個月就會產生，不用等半年</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 不只是記帳 */}
-      <section style={{ paddingBlock: "clamp(32px,5vw,64px) clamp(28px,4.5vw,56px)", borderBottom: "1px solid var(--nx-bd)" }}>
-        <div className="nx-in">
-          <div style={{ marginBottom: "clamp(20px,2.8vw,36px)" }}>
-            <p className="nx-eyebrow" style={{ marginBottom: 12 }}>不只是記帳</p>
-            <h2 className="nx-h2">其他財務狀況·輕易掌握</h2>
-          </div>
-          <div className="hm-feat">
-            {HM_FEATURES.map(([t, d, img, alt]) => (
-              <article key={t} className="nx-card">
                 <h3>{t}</h3>
-                <p className="nx-hide-mob">{d}</p>
-                <img src={HM_SHOT + img} width="940" height="1175" loading="lazy" alt={alt} />
+                <p>{d}</p>
               </article>
             ))}
           </div>
-          <p className="nx-lead nx-hr">
-            另外還有負債追蹤、儲蓄目標與預存、願望清單、<span className="nx-hide-mob">個人／公費／家庭</span>三本帳，
-            <a className="hm-feat-more" {...to("app")}>完整功能看這裡 →</a>
+        </div>
+      </section>
+
+      {/* 使用者的話：橫向輪播。原本是整塊暖米色底的單張大引言，太搶眼（Barbara 2026-11-30），
+          改成白卡橫排、不加底色、字級縮小。卡片不各自掛 .rv，捲出畫面的那幾張不會被觀察到，
+          會一直停在透明；改成整條 track 掛 .rv */}
+      <section className="hm-sec-sm">
+        <div className="nx-in">
+          <div className="hm-voice-head">
+            <p className="nx-eyebrow">使用者這樣說</p>
+            <div className="hm-voice-nav">
+              <button type="button" aria-label="看上一則回饋" onClick={() => scrollVoices(-1)}>‹</button>
+              <button type="button" aria-label="看下一則回饋" onClick={() => scrollVoices(1)}>›</button>
+            </div>
+          </div>
+          <div className="hm-voice-track rv" ref={voiceRef}>
+            {HM_VOICES.map(([lb, q]) => (
+              <figure className="nx-card hm-voice-c" key={lb}>
+                <p className="hm-voice-c-lb">{lb}</p>
+                <blockquote>{q}</blockquote>
+                <figcaption>8友</figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 第 3 段 可用餘額：大視覺，整頁的核心 */}
+      <section className="nx-band hm-sec">
+        <div className="nx-in">
+          <p className="nx-eyebrow" style={{ marginBottom: 12 }}>88La 先幫你算一個數字</p>
+          <h2 className="nx-h2 hm-h2">可用餘額，是真的能花的錢。</h2>
+          <div className="hm-vs">
+            <div className="hm-vs-c rv">
+              <p>一般記帳 App 告訴你</p>
+              <b><CountUp end={9800} prefix={"NT$\u00a0"} duration={1100} group /></b>
+              <em>這個月還能花</em>
+            </div>
+            <div className="hm-vs-c on rv">
+              <p>88La財務導航 告訴你</p>
+              <div className="hm-vs-row">
+                <b className="hm-vs-neg"><CountUp end={7800} prefix={"\u2212\u2009NT$\u00a0"} duration={900} group /></b>
+                <em>卡費要記得先留</em>
+              </div>
+              <div className="hm-vs-row">
+                <b><CountUp end={2000} prefix={"NT$\u00a0"} duration={1100} group /></b>
+                <em>這個月還能花</em>
+              </div>
+            </div>
+          </div>
+          <p className="hm-eq-vs">刷卡當下就先把卡費留起來，不用等帳單來才發現。你看到的數字，就是真正可以花的。</p>
+        </div>
+      </section>
+
+      {/* 第 4 段 一個月走一圈：四張流程卡 */}
+      <section className="hm-sec nx-anchor" id="month">
+        <div className="nx-in">
+          <p className="nx-eyebrow" style={{ marginBottom: 12 }}>一個月走一圈</p>
+          <h2 className="nx-h2 hm-h2">系統化管理財務</h2>
+          <div className="hm-loop">
+            <div className="hm-loop-g hm-loop-you">
+              <p className="hm-loop-lb">你只要做這兩件事</p>
+              <div className="hm-loop-cards">
+                {HM_LOOP_YOU.map(([t, d, vis], i) => (
+                  <article className="hm-c rv" key={t}>
+                    <div className="hm-c-vis"><i className="hm-c-n">{i + 1}</i>{vis}</div>
+                    <h3>{t}</h3>
+                    <p>{d}</p>
+                  </article>
+                ))}
+              </div>
+            </div>
+            <div className="hm-loop-g hm-loop-sys">
+              <p className="hm-loop-lb">剩下的，系統自動處理</p>
+              <div className="hm-loop-cards">
+                {HM_LOOP_SYS.map(([t, d, vis]) => (
+                  <article className="hm-c rv" key={t}>
+                    <div className="hm-c-vis"><i className="hm-c-auto">自動</i>{vis}</div>
+                    <h3>{t}</h3>
+                    <p>{d}</p>
+                  </article>
+                ))}
+              </div>
+            </div>
+          </div>
+          <div className="hm-when">
+            <div className="hm-when-c">
+              <p className="hm-when-lb">今天就看得到</p>
+              <ul>
+                <li>可用餘額立刻自動算</li>
+                <li>哪張卡快到期、還差多少，首頁直接列給你</li>
+                <li>想買的放進願望清單，開始幫你算放了幾天</li>
+                <li>每個月要存多少才能達到目標，系統直接幫你算好，定期追蹤</li>
+              </ul>
+            </div>
+            <div className="hm-when-c on">
+              <p className="hm-when-lb">記滿一個月看得到</p>
+              <ul>
+                <li>哪一項超支，被臨時支出影響嗎</li>
+                <li>儲蓄目標是否按時達成</li>
+                <li>沒在預算內的花費有多少</li>
+                {/* Barbara 原文是「刷卡比例是否健康」。引擎算的是「刷卡佔收入 X%」、會說「偏高」，
+                    沒有「健康」這個判準，照原文寫等於承諾產品沒做的判斷 */}
+                <li>刷卡佔收入多少，會不會偏高</li>
+              </ul>
+            </div>
+            <div className="hm-when-c on3">
+              <p className="hm-when-lb">記滿三個月更完整</p>
+              <ul>
+                <li>超支是偶爾花太多，還是預算不符合生活</li>
+                <li>卡費有無連續推遲處理，變成壓力輪迴</li>
+                {/* Barbara 原文是「什麼情緒下最容易花錢失控」。引擎 Phase 4C Q2 的註解寫明
+                    「只陳述記錄到的筆數，不說會員『容易』在某種情緒下衝動消費」，
+                    實際輸出是「你標記為衝動消費的支出中，有 N 筆記錄的心情是『X』」 */}
+                <li>標記為衝動消費時，當下記的是什麼心情</li>
+                <li>哪一天最容易衝動消費</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 第 5 段 錢怎麼分：回答痛點 3「預算不知道怎麼分配才適合自己」。
+          版型沿用參考範例的左文右圖兩欄，右邊是 App 實際畫面的重點，不是裝飾圖 */}
+      <section className="nx-band hm-sec">
+        <div className="nx-in">
+          <div className="hm-feat">
+            <div className="hm-feat-txt">
+              <p className="hm-feat-lb">預算分配</p>
+              <h3>不用硬存 20%，找出你自己的比例</h3>
+              <p>你先填這個月想存多少，導航算出這佔你可分配收入的幾成，再把剩下的錢分給固定支出和生活費。這個目標撐不撐得住，月底會用你自己前幾個月的實際花費告訴你。</p>
+              <ul className="hm-feat-ck">
+                <li>{CK}<span>先寫下你期望存多少，理想與現實差距多遠，分配完就知道</span></li>
+                <li>{CK}<span>上期卡費系統自動幫你編進這個月的預算</span></li>
+                <li>{CK}<span>顯示上個月每一項的實際花費，分配預算要怎麼調更好對照</span></li>
+              </ul>
+            </div>
+            <div className="hm-feat-vis">
+              <div className="hm-scr rv">
+                <p className="hm-scr-t">11 月預算</p>
+                <ol className="hm-scr-steps">
+                  {HM_BUDGET_STEPS.map(([n, t, v]) => (
+                    <li key={n}><i>{n}</i><b>{t}</b><em>{v}</em></li>
+                  ))}
+                </ol>
+                <p className="hm-scr-chip"><span>上月實際</span><b>飲食-食材 NT$&nbsp;2,400</b></p>
+                <p className="hm-scr-pop"><span>你想存的</span><b><CountUp end={8000} prefix={"NT$\u00a0"} duration={1000} group /></b></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 第 6 段 願望清單：回答痛點 4「月初存了一點又拿出來花掉」。
+          暫緩購買金額是第一個月內就看得到的回饋，不用等月底診斷 */}
+      <section className="hm-sec">
+        <div className="nx-in">
+          <div className="hm-feat hm-feat-rev">
+            <div className="hm-feat-txt">
+              <p className="hm-feat-lb">願望清單</p>
+              <h3>想買的先放著，不是不准買</h3>
+              <p>看到想買的東西先記下來，冷靜幾天再決定。沒有買的會累積成一個數字，讓你看見面對「想要」時是怎麼做決定的。</p>
+              <ul className="hm-feat-ck">
+                <li>{CK}<span>每一樣東西都記得放了幾天</span></li>
+                <li>{CK}<span>最後沒買的，累積成暫緩購買金額</span></li>
+                <li>{CK}<span>記帳時標記衝動消費，月底告訴你哪天最容易衝動消費</span></li>
+              </ul>
+            </div>
+            <div className="hm-feat-vis">
+              <div className="hm-scr rv">
+                <p className="hm-scr-t">願望清單</p>
+                <ul className="hm-scr-wish">
+                  {HM_WISH.map(([e, t, a, d]) => (
+                    <li key={t}><i aria-hidden="true">{e}</i><b>{t}</b><u>{a}</u><em>{d}</em></li>
+                  ))}
+                </ul>
+                <p className="hm-scr-chip"><span>標記的衝動消費</span><b>週五 2 筆 NT$&nbsp;1,850</b></p>
+                <p className="hm-scr-pop"><span>暫緩購買金額</span><b><CountUp end={28900} prefix={"NT$\u00a0"} duration={1200} group /></b></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 第 7 段 月底診斷：大視覺，只留餐費一個情境（卡費已經在第 3 段講完） */}
+      <section className="nx-band hm-sec">
+        <div className="nx-in">
+          <p className="nx-eyebrow" style={{ marginBottom: 12 }}>月底診斷</p>
+          <h2 className="nx-h2 hm-h2">不只說你超支，說你為什麼超支。</h2>
+          <div className="hm-two">
+            <article className="nx-card hm-two-card">
+              <div>
+                <p className="hm-two-sc-lb">8 月 · 餐費爆預算</p>
+                <p className="hm-two-sc-h">預算 NT$&nbsp;8,000，實際花了 NT$&nbsp;10,200</p>
+              </div>
+              <div className="hm-two-plain">
+                <p className="hm-two-lb">一般記帳 App 告訴你</p>
+                <div className="hm-pie rv">
+                  <svg width="88" height="88" viewBox="0 0 100 100" role="img" aria-label="圓餅圖：餐費占 32%">
+                    <circle cx="50" cy="50" r="40" fill="none" stroke="#D9D2C5" strokeWidth="18" />
+                    <circle cx="50" cy="50" r="40" fill="none" stroke="var(--nx-warn)" strokeWidth="18" strokeDasharray="80.4 251.3" transform="rotate(-90 50 50)" />
+                  </svg>
+                  <p><b>餐費 <CountUp end={32} suffix="%" duration={800} /></b><em>超支 <CountUp end={2200} prefix={"NT$\u00a0"} group /></em></p>
+                </div>
+              </div>
+              <div className="hm-two-la">
+                <p className="hm-two-la-lb">88La 告訴你</p>
+                <p className="hm-two-la-h">不是偶爾超支，是預算抓錯了</p>
+                <div className="hm-bars rv">
+                  {HM_TREND.map(([m], i) => (
+                    <div key={m} className={i === HM_TREND.length - 1 ? "is-now" : undefined}>
+                      <span>{m}</span>
+                      <i><b style={{ width: `${Math.round(HM_TREND_AMT[i] / HM_TREND_MAX * 100)}%` }} /></i>
+                      <span>{HM_TREND_AMT[i].toLocaleString("en-US")}</span>
+                    </div>
+                  ))}
+                </div>
+                <p className="hm-two-note">連續 3 個月都高於 NT$&nbsp;8,000</p>
+                <p className="hm-two-act">動作：下月餐費預算 NT$&nbsp;8,000 → NT$&nbsp;9,600</p>
+              </div>
+            </article>
+          </div>
+
+          <video className="hm-video" src="/videos/88la-demo-web-720.mp4" poster="/videos/88la-demo-poster.jpg"
+            muted autoPlay loop playsInline preload="metadata" width="720" height="1280" aria-label="88La財務導航操作示範" />
+        </div>
+      </section>
+
+      {/* 範例 CTA */}
+      <section className="hm-sec-sm">
+        <div className="nx-in">
+          <div className="hm-demo-cta">
+            <div>
+              <h3>想看一份完整的診斷長什麼樣子？</h3>
+              <p>用範例資料走一次，不用註冊。</p>
+            </div>
+            <div className="hm-demo-cta-act">
+              <a className="nx-btn nx-btn-pri nx-btn-lg nx-btn-ar" {...DEMO_REPORT_LINK}>看完整診斷範例</a>
+              <a className="hm-demo-cta-link" {...appCtaProps("home-demo-cta")}>或直接訂閱</a>
+            </div>
+          </div>
+          <p className="hm-bridge">
+            另外還有信用卡帳期、帳戶與淨資產、還款進度、存錢計畫、願望清單、<span className="nx-hide-mob">個人／公費／家庭</span>三本帳，
+            <a {...to("app")}>完整功能看這裡 →</a>
           </p>
         </div>
       </section>
 
       {/* 方案 */}
-      <section style={{ paddingBottom: "clamp(32px,5vw,64px)" }}>
+      <section className="hm-sec-sm">
         <div className="nx-in">
           <div className="hm-price">
             <div className="hm-price-top">
@@ -3273,14 +3691,15 @@ function Home({ setPage, isAdmin, trustStats, setTrustStats }) {
                 <p className="hm-price-num"><Price>{NT_YEARLY}</Price><span> /年</span></p>
                 <p className="hm-price-save"><Price>{`相當於 NT$ ${APP_YEARLY_MONTHLY_EQUIVALENT} / 月，省下約 ${APP_YEARLY_DISCOUNT}%`}</Price></p>
               </div>
-              <a className="nx-btn nx-btn-pri nx-btn-lg" {...appCtaProps("home-price")}>開始使用 →</a>
+              <a className="nx-btn nx-btn-pri nx-btn-lg" {...appCtaProps("home-price")}>訂閱年方案</a>
             </div>
+            <p className="hm-price-trust">你的記帳資料存在你自己的 Google 試算表，88La 不會儲存，也不會存取。</p>
             <div className="hm-price-bot">
               <div>
                 <strong>想先試一個月？月訂閱 <Price>{NT_MONTHLY}</Price> / 月</strong>
                 <em>下次扣款日前都可以取消，資料留著</em>
               </div>
-              <a className="nx-btn nx-btn-sec nx-btn-sm" {...appCtaProps("home-price-monthly")}>選月訂閱</a>
+              <a className="nx-btn nx-btn-sec nx-btn-sm" {...appCtaProps("home-price-monthly")}>訂閱月方案</a>
             </div>
           </div>
         </div>
@@ -3291,7 +3710,7 @@ function Home({ setPage, isAdmin, trustStats, setTrustStats }) {
         <div className="nx-in nx-inline-cta">
           <p>還不確定？先從免費的開始也可以</p>
           <div>
-            <a className="nx-btn nx-btn-sec nx-btn-sec-strong nx-btn-sm" {...to("tool-quiz")}>60 秒找到我的起點 →</a>
+            <a className="nx-btn nx-btn-sec nx-btn-sec-strong nx-btn-sm nx-btn-ar" {...to("tool-quiz")}>60 秒找到我的起點</a>
             <a className="nx-btn nx-btn-sec nx-btn-sm" {...to("resources")}>免費工具與文章</a>
             <a className="nx-btn nx-btn-sec nx-btn-sm" {...to("envelope")}>實體存錢袋</a>
           </div>
@@ -3301,10 +3720,10 @@ function Home({ setPage, isAdmin, trustStats, setTrustStats }) {
       {/* 手機置底 CTA */}
       <div className="nx-sticky">
         <div>
-          <b>88La財務導航</b>
-          <span>{isAppLaunched() ? `${NT_MONTHLY} / 月起` : `${APP_LAUNCH_LABEL} 正式上線`}</span>
+          <b>記滿一個月</b>
+          <span>{isAppLaunched() ? "拿到第一份診斷" : `${APP_LAUNCH_LABEL} 正式上線`}</span>
         </div>
-        <a className="nx-btn nx-btn-pri nx-btn-sm" {...appCtaProps("home-sticky")}>開始使用</a>
+        <a className="nx-btn nx-btn-pri nx-btn-sm" {...appCtaProps("home-sticky")}>訂閱</a>
       </div>
     </div>
   );
@@ -3835,7 +4254,7 @@ const AB_TOOLS = [
 ];
 const AB_BELIEFS = [
   ["不是叫你什麼都別買", "省到不像自己的生活，撐不了三個月！\n88La 的目標是讓想花的錢花得安心，不是為了存錢讓自己吃土。"],
-  ["數字要你自己輸入", "不介接任何金融機構！\n手動記那 5 秒是刻意留下的，就是要讓你意識到花費的那一秒。"],
+  ["數字要你自己輸入", "不介接任何金融機構！\n手動記那 3 秒是刻意留下的，就是要讓你意識到花費的那一秒。"],
   ["不評分、不說教", "月底的診斷不會給你一個分數讓你難過，只會告訴你發生什麼、問題在哪、下個月從哪開始調整。"],
   ["不是每個人都需要付費", "有些人用一張免費分配表就能開始，有些人喜歡自己改模板，有些人需要系統每個月陪著走，所以免費範本跟文章，我也會認真做。"],
 ];
@@ -3979,7 +4398,7 @@ function About({ isAdmin, links, setLinks, setPage, trustStats, about, setAbout 
         <h2>從哪裡開始都可以</h2>
         <p>不確定自己適合哪一種？花 60 秒回答幾個問題，我告訴你先從哪個開始。</p>
         <div className="ab-cta-row">
-          <a className="nx-btn nx-btn-pri nx-btn-lg" {...to("tool-quiz")}>60 秒找到我的起點 →</a>
+          <a className="nx-btn nx-btn-pri nx-btn-lg nx-btn-ar" {...to("tool-quiz")}>60 秒找到我的起點</a>
           <a className="nx-btn nx-btn-sec nx-btn-sec-strong nx-btn-md" {...to("app")}>看 88La財務導航</a>
           <a className="nx-btn nx-btn-sec nx-btn-md" {...to("resources")}>下載免費範本</a>
         </div>
@@ -4449,7 +4868,7 @@ function Community({ igPosts, links, setPage, isAdmin, communityHero, setCommuni
           </div>
         )}
       </div>
-      <div style={{ background: CHAR, padding: "64px 32px", textAlign: "center" }}>
+      <div style={{ background: SURFACE_DARK, padding: "64px 32px", textAlign: "center" }}>
         <div style={{ maxWidth: 480, margin: "0 auto" }}>
           <p style={{ fontSize: 12, color: CORAL, letterSpacing: "1px", fontWeight: 600, marginBottom: 14 }}>{cc.ctaLabel}</p>
           <h2 style={{ fontSize: 24, fontWeight: 700, color: WHITE, marginBottom: 14 }}>{cc.ctaHeading}</h2>
@@ -4546,7 +4965,7 @@ function Envelope({ products, setPage, isAdmin }) {
           <h2>不確定哪一種工具適合你？</h2>
           <p>3 到 5 題，從你最想解決的事情開始，結果只給一個第一推薦</p>
         </div>
-        <a className="nx-btn nx-btn-pri nx-btn-sm" href={QUIZ_URL} {...ext}>開始測驗 →</a>
+        <a className="nx-btn nx-btn-pri nx-btn-sm nx-btn-ar" href={QUIZ_URL} {...ext}>開始測驗</a>
       </section>
 
       {/* 為什麼是紙袋 */}
@@ -4786,16 +5205,16 @@ const GD_SETUP = [
     "不知道日期？看帳單第一頁，或致電客服問「結帳日幾號」。",
     "credit-card.webp", "88La財務導航 信用卡帳期管理：三張卡的結帳與繳費日、本期應還 $5,774"],
   ["寫下一個想存的目標", "一個就好，可以是腦海中第一個想到的。\n有目標，你才知道還有多遠！",
-    "三個月內、或有明確預計達成日期，目標建議設成「時效性儲蓄」，時間到就結束，不會長期綁著你。",
-    "goals.webp", "88La財務導航 儲蓄目標頁：儲蓄目標進度、預存管理與短期衝刺目標"],
+    "三個月內、或有明確預計達成日期，目標建議設成「期限儲蓄」，時間到就結束，不會長期綁著你。",
+    "goals.webp", "88La財務導航 存錢計畫頁：持續儲蓄、定期預存與期限儲蓄的進度"],
 ];
 const GD_MONTH = [
   ["月初 · 薪水入帳那天", "排這個月的預算",
     ["盤點這個月的收入", "先預設你可以存到的金額", "把剩下的分到固定與變動", "確認「待分配」歸零，完成"],
     "排不平也沒關係，先送出，月中隨時可以改。", false],
-  ["平常 · 每天 5 秒", "花完就記一筆",
+  ["平常 · 每天 3 秒", "花完就記一筆",
     ["輸入金額、選類別", "固定或變動、現金或刷卡", "需要還是想要", "按下去那一刻的心情"],
-    "「桌面快速記帳」搭配「智慧預填」系統，記一筆只要 5 秒。", false],
+    "「桌面快速記帳」搭配「智慧預填」系統，記一筆只要 3 秒。", false],
   ["月底 · 最後一兩天", "看診斷，下月改善計劃",
     ["看「本月發生了什麼」", "回答問題補充資料", "看下個月的調整建議", "寫進月度筆記"],
     "一次改一件事就好，你慢慢會看見成長的軌跡！", true],
@@ -4814,7 +5233,7 @@ const GD_TERMS = [
   ["固定 / 變動", "每月幾乎不變的（房租、保險）是固定；會浮動的（吃飯、交通）是變動。"],
   ["儲蓄", "存起來不打算動的錢，是往目標走的那一筆。不算支出。"],
   ["未來預存", "為了以後某筆一定會來的支出先放的錢，例如半年繳的保險、年繳的稅。錢還是會花掉，只是提前準備。"],
-  ["時效性儲蓄", "短期內想達成的目標，例如三個月後的旅行。時間到就結束，不長期綁著。"],
+  ["期限儲蓄", "短期內想達成的目標，例如三個月後的旅行。時間到就結束，不長期綁著。"],
   ["卡費預留", "這個月刷掉、下個月要付的錢。導航會先扣下來，所以你看到的餘額是真的可以花的。"],
   ["需要 / 想要", "沒有它日子會出問題的是需要，其他是想要。想要不是壞事，是月底診斷用來看比例的。"],
 ];
@@ -5553,7 +5972,7 @@ function AppLegacyAdmin({ appContent, setAppContent, isAdmin, setPage, demoStory
                 onMouseEnter={e => { e.currentTarget.style.boxShadow = "0 20px 40px rgba(0,0,0,.1)"; e.currentTarget.style.transform = "translateY(-6px)"; }}
                 onMouseLeave={e => { e.currentTarget.style.boxShadow = "0 2px 10px rgba(0,0,0,.06)"; e.currentTarget.style.transform = "translateY(0)"; }}
               >
-                {p.badge && <span style={{ position: "absolute", top: -11, right: 18, background: CHAR, color: WHITE, fontSize: 10, padding: "3px 10px", letterSpacing: ".5px" }}>{p.badge}</span>}
+                {p.badge && <span style={{ position: "absolute", top: -11, right: 18, background: SURFACE_DARK, color: WHITE, fontSize: 10, padding: "3px 10px", letterSpacing: ".5px" }}>{p.badge}</span>}
                 {isAdmin && <div style={{ position: "absolute", top: p.badge ? 18 : 10, left: 10, display: "flex", gap: 4 }}>
                   <button className="pg" style={{ fontSize: 10, padding: "3px 8px" }} onClick={() => { setPlanForm({ name: p.name, price: p.price, period: p.period, highlight: p.highlight, badge: p.badge || "", features: [...p.features], detailTitle: p.detailTitle || "", detailImg: p.detailImg || "", detailContent: p.detailContent || "" }); setEditingPlan(p.id); }}>編輯</button>
                   <button className="pg" style={{ fontSize: 10, padding: "3px 8px", color: "#E74C3C", borderColor: "#E74C3C" }} onClick={() => delPlan(p.id)}>✕</button>
@@ -5640,120 +6059,81 @@ const TEMPLATE_20_FALLBACK = {
 };
 const findTemplateProduct = products => (products || []).find(p => p.type === "digital") || null;
 
-const IcBudget = () => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--nx-o)" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5" /><circle cx="16.5" cy="13" r="1.2" />
-  </svg>
-);
-const IcPen = () => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--nx-o)" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
-  </svg>
-);
-const IcCompass = () => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--nx-o)" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <circle cx="12" cy="12" r="9" /><polygon points="15.5 8.5 10.5 10.5 8.5 15.5 13.5 13.5" />
-  </svg>
-);
-
-const AP_FEATURES_MAIN = [
-  [IcBudget, "預算編排", "四步驟走完月初分配，一路帶你分配完整", "budget.webp", "88La財務導航 預算頁：四步驟流程、盤點收入 $38,000、可存 $8,000、待分配 $26,162"],
-  [IcPen, "快速記帳", "智慧記憶你的記帳習慣，不用每次重選細項，自動幫你選好！5 秒快速記一筆", "quick-record.webp", "88La財務導航 快速記帳：類別、支出類型、付款方式、帳目歸屬、需要或想要"],
-  [IcCompass, "月底診斷", "依據你的情況，偵測當月問題，給下個月的具體調整", "diagnosis.webp", "88La財務導航 診斷頁：本月你的支出發生了什麼，逐項說明缺口與判斷依據"],
-];
-const AP_FEATURES_SUB = [
-  ["信用卡帳期", "結帳日、繳費日、本期應還，預留多少，一目瞭然", "credit-card.webp", "88La財務導航 信用卡帳期管理：三張卡的結帳與繳費日、本期應還 $5,774"],
-  ["負債追蹤", "學貸、分期還了多少、還剩多少，不漏繳", "debt.webp", "88La財務導航 負債追蹤：大學學貸已還 $28,896、本月還款提醒"],
-  ["帳戶與淨資產", "目標帳戶與活存分開看，錢有沒有往目標走", "accounts.webp", "88La財務導航 帳戶管理：淨資產、總資產與負債、目標帳戶與其他帳戶"],
-  ["儲蓄目標與預存", "長期目標、短期衝刺、半年繳的保險都算進來", "goals.webp", "88La財務導航 儲蓄目標頁：儲蓄目標進度、預存管理與短期衝刺目標"],
-];
-const AP_FEATURES_TEXT = [
-  ["願望清單", "想買的先記下來，冷靜幾天再決定"],
-  ["個人 / 公費 / 家庭", "三本各自獨立帳本，個人使用、情侶各自拿一筆公積金、雙薪家庭混用，三種模式互不混在一起"],
-  ["桌面快速記帳", "在電腦前工作時，也能兩秒記一筆"],
-  ["月度筆記", "寫下自己的心得，明年回看會很有感"],
-];
-// 三方比較。desktop 為完整敘述，mobile 為精簡版；first=true 的四項在手機預設展開
+// 三方比較。desktop 為完整敘述，mobile 為精簡版；first=true 的四項桌機與手機都預設露出
 const AP_COMPARE = [
   { key: "月初分配", first: true,
     app: "大多只能設類別上限，不幫你把整筆薪水分完", tpl: "五種分配模式可選，填完就看到比例與紅字示警", la: "四步驟帶著走，分完整筆薪水",
     mApp: "只設類別上限", mTpl: "五種模式，自己填", mLa: "四步驟帶著走，分完整筆薪水" },
   { key: "平常記一筆", first: false,
-    app: "很快，這是記帳 App 最擅長的事", tpl: "在表格裡填寫，適合每天固定坐下來記的人", la: "手機 5 秒，還能記下需要／想要與心情",
-    mApp: "很快，它最擅長", mTpl: "表格裡填一列", mLa: "5 秒，含需要／想要與心情" },
+    app: "很快，這是記帳 App 最擅長的事", tpl: "在表格裡填寫，適合每天固定坐下來記的人", la: "手機 3 秒，還能記下需要／想要與心情",
+    mApp: "很快，它最擅長", mTpl: "表格裡填一列", mLa: "3 秒，含需要／想要與心情" },
   { key: "卡費預留", first: true,
     app: "刷卡算當月支出，下個月要付多少看不到", tpl: "有信用卡待還款預警欄位，自己填", la: "自動計算你現在真正能花的有多少",
     mApp: "看不到下月要付多少", mTpl: "自己填預留金額", mLa: "自動算出真正能花多少" },
   { key: "月底分析", first: true,
     app: "圖表與類別佔比，要自己解讀", tpl: "診斷報告是我事先寫好的規則：符合哪個條件，就給哪一段建議，偏穩定、可預期", la: "讀你這個月的每一筆之後才寫，所以每個月分析狀況不一樣，給你的建議也會不同",
     mApp: "只說錢花去哪", mTpl: "固定規則給建議", mLa: "照實際狀況，說下月先改什麼" },
-  { key: "設備同步", first: true,
+  { key: "設備同步", first: false,
     app: "通常只能在手機，或要另外付費才有雲端", tpl: "手機、平板、電腦都可以，你的 Google 雲端", la: "手機、平板、電腦即時同步",
     mApp: "多半只有手機", mTpl: "你的 Google 雲端", mLa: "手機、平板、電腦即時同步" },
   { key: "會不會改版", first: false,
     app: "看各家更新", tpl: "買到的版本就是那個版本，表格完全屬於你的，可以自己改公式", la: "持續更新、優化，新功能自動出現，開放許願池",
     mApp: "看各家更新", mTpl: "版本固定，可改公式", mLa: "持續更新，開放許願池" },
-  { key: "資料在哪", first: false,
-    app: "各家的伺服器，能不能匯出看它們", tpl: "你的 Google 雲端", la: "保存在你自己的 Google Sheets，隱私安全、還可以匯出歷史資料保存",
-    mApp: "各家伺服器", mTpl: "你的 Google 雲端", mLa: "你的 Google Sheets，可匯出" },
+  { key: "資料在哪", first: true,
+    app: "各家的伺服器，能不能匯出看它們", tpl: "你的 Google 雲端", la: "你的 Google Sheets，可匯出帶走",
+    mApp: "各家伺服器", mTpl: "你的 Google 雲端", mLa: "你的 Google Sheets，可匯出帶走" },
   { key: "適合誰", first: false,
     app: "只想知道花了多少的人", tpl: "喜歡用表格整理資料、想自己掌控欄位填寫方式", la: "記帳容易斷掉、不知道記了之後要如何調整、想脫離被卡費追著跑的人",
     mApp: "只想知道花了多少", mTpl: "喜歡表格、想自己掌控", mLa: "記帳容易斷、被卡費追著跑" },
 ];
-// 第一個月只用兩個功能。第一格用主色淺底標成「現在做這個」。
-// 註：設計稿寫「只用快訊 ＋ 快速記帳」，這裡沿用 2026-09 已定案的「預算」，
-// 首頁與這頁一致；要改回快訊請兩頁一起改。
-const AP_RAMP = [
-  ["第一個月", "只用預算 ＋ 快速記帳", "每天 5 秒記一筆，看一眼餘額。月底就有一份診斷可以看。"],
-  ["第二個月", "打開預算與卡費預留", "看過一次真實花費再排預算，會準得多。"],
-  ["之後", "目標、負債、願望清單", "有需要再開，隨時都在為你準備好。"],
-];
-const AP_DEVICES = [
-  ["支援裝置與同步", "Web App 不用下載，放到桌面體感接近原生 App。手機、平板、電腦登入同一組帳號即時同步。"],
-  ["登入方式", "Google 一鍵登入，或用 Email 註冊。"],
-  ["你的資料", "不介接銀行、不讀取交易紀錄，資料存在你自己的 Google 帳號。"],
-  ["取消之後", "資料保留，隨時可以回來，也能匯出成試算表帶走。"],
-];
 // 退費與續約的說法必須跟 /terms 的服務條款一致，改這裡前先看 DEFAULTS.termsContent 第三、四節
+// 這一題的答案下方會接一則存錢袋使用者回饋，所以題目獨立成常數，改字不會讓回饋消失
+const AP_FAQ_BAG_Q = "我買過實體存錢袋，還需要訂閱嗎？";
 const AP_FAQ = [
   ["可以退費嗎？", "數位商品恕無試用期，月訂閱在下次扣款日前取消即可，不會再扣款，當期還能用到結束。"],
   ["我完全沒記過帳，適合用嗎？", "可以，而且可能比記過帳的人更順，因為你沒有舊習慣要改，建議照上面的「第一個月只用兩個功能」開始。"],
-  ["手機記的帳，電腦看得到嗎？", "看得到。財務導航 Web App 支援跨裝置使用，手機、平板、電腦只要登入同一組帳號，看到的就是同一份資料，不用匯入匯出。在外面用手機 5 秒記一筆，回到電腦前排預算或看診斷，都是接得上的。"],
-  ["需要連接我的銀行帳戶嗎？", "不用。88La 不介接任何金融機構，所有數字都是你自己輸入的，這是刻意的選擇，手動記那 5 秒，本身就是讓你意識到花費的一部分。"],
+  ["手機記的帳，電腦看得到嗎？", "看得到。財務導航 Web App 支援跨裝置使用，手機、平板、電腦只要登入同一組帳號，看到的就是同一份資料，不用匯入匯出。在外面用手機 3 秒記一筆，回到電腦前排預算或看診斷，都是接得上的。"],
+  ["需要連接我的銀行帳戶嗎？", "不用。88La 不介接任何金融機構，所有數字都是你自己輸入的，這是刻意的選擇，手動記那 3 秒，本身就是讓你意識到花費的一部分。"],
   ["跟另一半一起用可以嗎？", "目前一組帳號一個人使用，裡面有「公費」、「家庭」帳本可以記共同開銷，多人共用同一本帳的功能還在規劃中。"],
-  ["我買過實體存錢袋，還需要訂閱嗎？", "兩者可以搭著用：存錢袋負責現金的儀式感，導航負責整月的分配與診斷，想只用存錢袋也完全沒問題。"],
+  [AP_FAQ_BAG_Q, "兩者可以搭著用：存錢袋負責現金的儀式感，導航負責整月的分配與診斷，想只用存錢袋也完全沒問題。"],
   ["中間停用幾個月，資料還在嗎？", "在。取消訂閱只是暫停使用，資料留著，回來就接得上，也可以匯出成試算表。"],
+  ["需要下載 App 嗎？", "Web App 不用下載，放到桌面體感接近原生 App。手機、平板、電腦登入同一組帳號即時同步。"],
+  ["要怎麼登入？", "Google 一鍵登入，或用 Email 註冊。"],
 ];
 
 function AppPage({ appContent, setAppContent, isAdmin, setPage, demoStory, setDemoStory, products }) {
+  // 跟首頁共用同一支捲動淡入，不另外寫一套
+  const pageRef = useRef(null);
+  useScrollReveal(pageRef);
   const tpl = findTemplateProduct(products) || TEMPLATE_20_FALLBACK;
   const [moreOpen, setMoreOpen] = useState(false);
-  // 完整功能的漸進揭露：桌機預設露 7 項（3 大 + 4 小），手機只露 3 大，其餘收在按鈕後面
-  const [featOpen, setFeatOpen] = useState(false);
   const [showLegacyAdmin, setShowLegacyAdmin] = useState(false);
   const to = p => ({ href: pathForPage(p), onClick: e => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); setPage(p); } });
   const rows = [...AP_COMPARE.filter(r => r.first), ...AP_COMPARE.filter(r => !r.first)];
   return (
-    <div className="nx-page">
+    <div className="nx-page" ref={pageRef}>
       {/* Hero */}
       <div className="nx-in">
         <section className="nx-hero">
           <div>
-            <p className="nx-badge">
-              <b>訂閱制</b>
-              <span className="nx-hide-mob"><Price>{NT_MONTHLY}</Price> / 月，或年方案 <Price>{NT_YEARLY}</Price></span>
-              <span className="nx-only-mob"><Price>{NT_MONTHLY}</Price> / 月起</span>
-            </p>
+            <p className="nx-eyebrow" style={{ marginBottom: 14 }}>分配 → 記錄 → 診斷</p>
             <h1 className="nx-h1">88La財務導航</h1>
-            <p className="nx-hero-p" style={{ color: "var(--nx-t1)", maxWidth: 480, fontSize: "clamp(17px,1.9vw,19px)", lineHeight: 1.78 }}>月初把錢安排好，平常 5 秒記一筆，月底告訴你下個月該從哪裡調整。</p>
+            <p className="nx-hero-lead">每天，知道真正能花多少。<br />月底，知道下個月改什麼。</p>
+            <p className="nx-hero-p">不是又一個記帳 App，是陪你每個月走完一圈的導航。</p>
             <div className="nx-cta-row">
-              <a className="nx-btn nx-btn-pri nx-btn-lg" {...appCtaProps("app-hero")}>開始使用 →</a>
-              <a className="nx-btn nx-btn-sec nx-btn-lg" href="#demo">先免費體驗 ↓</a>
+              <a className="nx-btn nx-btn-pri nx-btn-lg nx-btn-ar" href="#demo">試玩完整版</a>
+              <a className="nx-btn nx-btn-sec nx-btn-lg" href="#plans">訂閱</a>
             </div>
-            <p className="nx-hero-p2" style={{ marginTop: 18, marginBottom: 0 }}>不是又一個記帳 App。是一整套「分配 → 記錄 → 診斷」的循環<span className="nx-hide-mob">，陪你把每個月走完</span>。</p>
           </div>
           <div className="nx-shot-wrap">
-            <img className="nx-shot" src={HM_SHOT + "alert.webp"} width="940" height="1175" alt="88La財務導航 快訊頁：本月可用餘額 $4,729、本期卡費已預留 $4,249、提醒中心" />
+            {/* 原本是純圖片點不下去。這裡是訪客決定要不要訂閱的頁面，手機圖要能直接進試玩 */}
+            <a className="hm-try-link" {...DEMO_REPORT_LINK}>
+              <img className="nx-shot" src={HM_SHOT + "alert.webp"} width="940" height="1175" alt="88La財務導航 快訊頁：本月可用餘額 $4,729、本期卡費已預留 $4,249、提醒中心" />
+              <span className="hm-try">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 11.2V5.4a1.5 1.5 0 0 1 3 0v5.2h.6V7.4a1.5 1.5 0 0 1 3 0v3.2h.6V9a1.5 1.5 0 0 1 3 0v6.3A5.7 5.7 0 0 1 13.5 21h-1A6.5 6.5 0 0 1 6 14.5v-2.3a1.5 1.5 0 0 1 3 0z" /></svg>
+                點一下，試試看
+              </span>
+            </a>
           </div>
         </section>
       </div>
@@ -5763,10 +6143,11 @@ function AppPage({ appContent, setAppContent, isAdmin, setPage, demoStory, setDe
         <div className="nx-in ap-demo">
           <div>
             <p className="nx-eyebrow" style={{ marginBottom: 14 }}>先試，再決定</p>
-            <h2 className="nx-h2" style={{ marginBottom: 16 }}>免訂閱·搶先體驗！</h2>
-            <p className="ap-demo-p" style={{ marginBottom: 26 }}>這是完整的 88La財務導航，載入了一個月的示範資料。你可以真的按下去、切分頁、體驗看看。</p>
+            <h2 className="nx-h2" style={{ marginBottom: 16 }}>不用註冊，直接試玩完整版</h2>
+            <p className="ap-demo-p" style={{ marginBottom: 0 }}>已經載入一個月的示範資料，可以真的按、切分頁、看診斷。</p>
+            <p className="ap-tip"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M12 11v6" /><path d="M12 7h.01" /></svg></i><span>建議先點下方的「<b>診斷</b>」分頁，看一份完整的月底診斷</span></p>
             <div className="ap-demo-actions">
-              <a className="nx-btn nx-btn-dark nx-btn-md" href="/app-demo/index.html" target="_blank" rel="noopener noreferrer">開新分頁試玩 →</a>
+              <a className="nx-btn nx-btn-pri nx-btn-md nx-btn-ar" {...DEMO_LINK}>開新分頁試玩</a>
             </div>
           </div>
           <div>
@@ -5778,58 +6159,72 @@ function AppPage({ appContent, setAppContent, isAdmin, setPage, demoStory, setDe
             {/* 指到 index.html 而不是目錄：vercel.json 的 catch-all rewrite
                 會把取不到檔案的路徑導向官網首頁，官網就會嵌進自己。 */}
             <div className="ap-phone">
-              <div className="ap-phone-notch nx-hide-mob"><i /></div>
+              <div className="ap-phone-notch"><i /></div>
               <div className="ap-phone-screen">
                 <iframe src="/app-demo/index.html" title="88La財務導航示範" loading="lazy" />
               </div>
-              <div className="ap-phone-bar nx-hide-mob"><i /></div>
+              <div className="ap-phone-bar"><i /></div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 完整功能 */}
-      <section style={{ paddingBlock: "clamp(32px,5vw,64px) clamp(28px,4.5vw,56px)" }}>
+      {/* 一個月怎麼用：每個月走一圈 */}
+      <section className="nx-band" style={{ paddingBlock: "clamp(32px,5vw,64px) clamp(28px,4.5vw,56px)" }}>
         <div className="nx-in">
           <div style={{ marginBottom: "clamp(20px,2.8vw,36px)" }}>
-            <p className="nx-eyebrow" style={{ marginBottom: 12 }}>完整功能</p>
-            <h2 className="nx-h2" style={{ marginBottom: 12 }}>11 種強大功能·全方位照顧</h2>
-            <p className="nx-lead" style={{ maxWidth: 520 }}>讓你在花錢之前，就知道這筆錢屬於哪裡。</p>
+            <p className="nx-eyebrow" style={{ marginBottom: 12 }}>一個月怎麼用</p>
+            <h2 className="nx-h2">每個月都是新的理財機會，系統化帶你走完</h2>
           </div>
-          <div className="ap-grid ap-grid-3" style={{ marginBottom: 20 }}>
-            {AP_FEATURES_MAIN.map(([Icon, t, d, img, alt]) => (
-              <article key={t} className="nx-card ap-card">
-                <div className="ap-card-head"><Icon /><h3>{t}</h3></div>
-                <p>{d}</p>
-                <img src={HM_SHOT + img} width="940" height="1175" loading="lazy" alt={alt} />
-              </article>
-            ))}
-          </div>
-          {/* 四張小卡：桌機屬於預設露出的 7 項，手機才收進「看其他功能」裡 */}
-          <div className={"ap-grid ap-grid-4 ap-feat-sub" + (featOpen ? " is-open" : "")} style={{ marginBottom: 20 }}>
-            {AP_FEATURES_SUB.map(([t, d, img, alt]) => (
-              <article key={t} className="nx-card ap-card ap-card-sm">
-                <h3>{t}</h3>
-                <p className="nx-hide-mob">{d}</p>
-                <img src={HM_SHOT + img} width="940" height="1175" loading="lazy" alt={alt} />
-              </article>
-            ))}
-          </div>
-          {featOpen && (
-            <>
-              <div className="ap-grid ap-grid-4 nx-hide-mob">
-                {AP_FEATURES_TEXT.map(([t, d]) => (
-                  <article key={t} className="ap-card-plain"><h3>{t}</h3><p>{d}</p></article>
-                ))}
+          <div className="ap-month">
+            <article className="rv">
+              <p className="ap-month-when">月初</p>
+              <h3>預算分配</h3>
+              <p>四步驟走完月初分配，一路帶你分配完整。</p>
+              <ol className="ap-month-steps">
+                <li><i>1</i>盤點收入</li>
+                <li><i>2</i>看分配建議</li>
+                <li><i>3</i>自己分配</li>
+                <li><i>4</i>完成本月預算</li>
+              </ol>
+            </article>
+            <article className="ap-month-hi rv">
+              <p className="ap-month-when">每天 · 用戶最有感的</p>
+              <h3>可用餘額 · 卡費預留</h3>
+              <p>刷卡的錢先幫你扣掉，剩下的才是你真正能花的。每張卡的結帳日、本期應還、預留多少，一目瞭然。</p>
+              <div className="ap-month-box">
+                <p className="ap-box-row"><span>一般記帳 App</span><u>$8,978</u></p>
+                <p className="ap-box-row ap-box-cut"><span>卡費先預留</span><u>−$4,249</u></p>
+                <p className="ap-box-ans">這個月真正能花</p>
+                <b><CountUp end={4729} prefix="$" duration={1100} group /></b>
               </div>
-              <div className="ap-chips nx-only-mob">
-                {AP_FEATURES_TEXT.map(([t]) => <span key={t}>{t}</span>)}
-              </div>
-            </>
-          )}
-          <button className="ap-toggle" onClick={() => setFeatOpen(v => !v)} aria-expanded={featOpen}>
-            {featOpen ? "收起其他功能 ↑" : "看其他功能 ↓"}
-          </button>
+            </article>
+            <article className="rv">
+              <p className="ap-month-when">記帳</p>
+              <h3>桌面快速記帳</h3>
+              <p>加到手機桌面，一秒打開，只有記帳。按鈕更大，還記得你每個類別上次用哪種方式付款，不用重選。</p>
+              <video className="ap-month-video" src="/videos/88la-shortcut-web-720.mp4" poster="/videos/88la-shortcut-poster.jpg"
+                muted autoPlay loop playsInline preload="metadata" width="720" height="1280" aria-label="88La財務導航桌面快速記帳示範" />
+            </article>
+            <article className="ap-month-dark rv">
+              <p className="ap-month-when">月底 · 付費的核心</p>
+              <h3>月底診斷</h3>
+              <p>讀完你這個月的每一筆，偵測當月問題，給下個月的具體調整。每個月狀況不一樣，建議也不一樣。</p>
+              <video className="ap-month-video" src="/videos/88la-diagnosis-web-720.mp4" poster="/videos/88la-diagnosis-poster.jpg"
+                muted autoPlay loop playsInline preload="metadata" width="720" height="1280" aria-label="88La財務導航月底診斷示範" />
+              <a className="ap-month-link" href="#demo">在試玩版看診斷 →</a>
+            </article>
+          </div>
+          <div className="nx-card ap-opt">
+            <b>有需要再用</b>
+            <div>
+              <span>存錢計畫</span>
+              <span>還款進度</span>
+              <span>帳戶與淨資產</span>
+              <span>願望清單</span>
+              <span>個人／公費／家庭，三種模式</span>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -5844,7 +6239,7 @@ function AppPage({ appContent, setAppContent, isAdmin, setPage, demoStory, setDe
           {/* 一張真表格跑兩種寬度：桌機吃 app/tpl/la 的完整敘述並列出全部八列，
               手機吃 mApp/mTpl/mLa 的精簡版、先給四列再展開。欄寬 20/26/24/30 是
               設計稿為 390px 算好的，桌機放寬第二、三欄讓長句少斷行。 */}
-          <div className="ap-tbl-wrap">
+          <div className="ap-tbl-wrap rv">
             <table className="ap-tbl">
               <colgroup><col /><col /><col /><col /></colgroup>
               <thead>
@@ -5866,120 +6261,118 @@ function AppPage({ appContent, setAppContent, isAdmin, setPage, demoStory, setDe
                 ))}
               </tbody>
             </table>
-            <button className="ap-more nx-only-mob" onClick={() => setMoreOpen(v => !v)} aria-expanded={moreOpen}>
+            <button className="ap-more" onClick={() => setMoreOpen(v => !v)} aria-expanded={moreOpen}>
               {moreOpen ? "收起其他 " + (rows.length - 4) + " 項 ↑" : "看其他 " + (rows.length - 4) + " 項差異 ↓"}
             </button>
           </div>
 
           <p className="ap-buy">看完覺得自己適合表格？{tpl.name} {tpl.price} 一次買斷，<a href={tpl.url || TEMPLATE_20_FALLBACK.url} target="_blank" rel="noopener noreferrer">到賣場看看 →</a></p>
-          <p className="ap-note-weak">另外還有免費的分配計劃（Google Sheets 範本），下載超過 4,700 次，先從免費的開始也完全可以。</p>
+          <p className="ap-note-weak">另外還有免費的分配計劃（<a className="nx-link" href="https://portaly.cc/everydollars" target="_blank" rel="noopener noreferrer">Google Sheets 範本</a>），下載超過 4,700 次，先從免費的開始也完全可以。</p>
         </div>
       </section>
 
-      {/* 不用一次全用 */}
+      {/* 使用者回饋 */}
       <section className="nx-band" style={{ paddingBlock: "clamp(32px,5vw,64px) clamp(28px,4.5vw,56px)" }}>
         <div className="nx-in">
           <div style={{ marginBottom: "clamp(20px,2.6vw,32px)" }}>
-            <p className="nx-eyebrow" style={{ marginBottom: 12 }}>不用一次全用</p>
-            <h2 className="nx-h2">第一個月，你只需要用兩個功能</h2>
-          </div>
-          <div className="ap-ramp">
-            {AP_RAMP.map(([when, t, d], i) => (
-              <article key={when} className={i === 0 ? "ap-ramp-now" : undefined}>
-                <p className="ap-ramp-when">{when}</p>
-                <h3>{t}</h3>
-                <p className="ap-ramp-d">{d}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* beta 回饋 */}
-      <section style={{ paddingBlock: "clamp(32px,5vw,64px) clamp(28px,4.5vw,56px)", borderBottom: "1px solid var(--nx-bd)" }}>
-        <div className="nx-in">
-          <div style={{ marginBottom: "clamp(20px,2.6vw,32px)" }}>
-            <p className="nx-eyebrow" style={{ marginBottom: 12 }}>beta 使用者說</p>
+            <p className="nx-eyebrow" style={{ marginBottom: 12 }}>使用者說</p>
             <h2 className="nx-h2">體驗真實回饋</h2>
           </div>
           <div className="ap-quotes">
-            <article className="nx-card">
-              <blockquote>好用的記帳理財工具，會讓我每天主動想打開記帳、看看自己的財務狀況，完全是對每個人量身打造的工具！</blockquote>
-              <cite>beta 使用者 · Ｙ先生</cite>
+            <article className="nx-card rv">
+              <p className="ap-quote-lb">卡費預留</p>
+              <blockquote>最棒的是信用卡預存這件事，讓我可以馬上知道已經花了多少，而不是每次都無腦刷然後還鴕鳥不敢開 app 看自己花了多少 XDD</blockquote>
+              <cite>8友</cite>
             </article>
-            <article className="nx-card">
-              <blockquote>這款理財工具是我用過最棒的，而且持之以恆的邁入第二個月了！</blockquote>
-              <cite>beta 使用者 · Ｌ小姐</cite>
+            <article className="nx-card rv">
+              <p className="ap-quote-lb">操作直覺</p>
+              <blockquote>之前其實有用過其他記帳軟體，常常把我自己搞得很混亂……但是在你的 App 裡面操作都非常的直覺，讓我有動力可以繼續持續的記帳，也才可以讓我知道說自己的消費習慣還有問題出在哪裡</blockquote>
+              <cite>8友</cite>
             </article>
-            <article className="nx-card ap-crit">
+            <article className="nx-card rv">
+              <p className="ap-quote-lb">月初分配</p>
+              <blockquote>月初先把錢領出來分配，帳戶也明確表示使用目的，就不會把錢無意識花掉了</blockquote>
+              <cite>8友</cite>
+            </article>
+            <article className="nx-card ap-crit rv">
               <p className="ap-crit-tag">批評，以及我們怎麼改</p>
               <blockquote style={{ marginBottom: 14 }}>「功能說明不清，第一次使用阻力比較大。」</blockquote>
-              <p className="ap-crit-fix">所以有了上面的「三件事」，名詞說明移到使用指南，App 內也加了第一次使用的欄位說明。</p>
+              <p className="ap-crit-fix">新增完整的使用指南，App 內也加了小精靈引導你每個功能的操作方法。</p>
             </article>
           </div>
         </div>
       </section>
 
-      {/* 開始之前想知道的 */}
-      <section className="nx-band" style={{ paddingBlock: "clamp(28px,4vw,52px)" }}>
+      {/* 開始之前想知道的 ＋ 常見問題（左右兩欄，手機上下） */}
+      <section className="nx-band" style={{ paddingBlock: "clamp(32px,5vw,64px) clamp(28px,4.5vw,56px)" }}>
         <div className="nx-in">
-          <p className="nx-eyebrow" style={{ marginBottom: "clamp(14px,1.8vw,22px)" }}>開始之前想知道的</p>
-          <dl className="ap-devices">
-            {AP_DEVICES.map(([t, d]) => <div key={t} className="nx-card"><dt>{t}</dt><dd>{d}</dd></div>)}
-          </dl>
+          <div className="ap-know">
+            <div>
+              <p className="nx-eyebrow">開始之前想知道的</p>
+              <h2 className="ap-know-h">資料存在你自己的 Google 帳號</h2>
+              <p className="ap-know-p">不介接銀行、不讀取交易紀錄，資料只保留在你的 Google 雲端，隨時能匯出成試算表帶走。</p>
+              <div className="ap-warn" role="note">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M12 3 2 20h20L12 3z" /><line x1="12" y1="10" x2="12" y2="14" /><line x1="12" y1="17" x2="12" y2="17" />
+                </svg>
+                <p><b>請勿刪除 Google 雲端裡的 88La 試算表。</b>刪除後 App 會讀不到你的資料。不小心刪了，30 天內可以從雲端硬碟的垃圾桶還原。</p>
+              </div>
+            </div>
+            <div className="ap-faq">
+              {AP_FAQ.map(([q, a]) => (
+                <details className="rv" key={q}>
+                  <summary>{q}</summary>
+                  <p>{a}</p>
+                  {q === AP_FAQ_BAG_Q && (
+                    <figure className="ap-faq-voice">
+                      <p>存錢袋 + App 一起用</p>
+                      <blockquote>「之前有買了每週預算和闖關存錢袋……加上 app 的預算控制、記帳，我真的擺脫每個月月光的窘境，現在也有穩定的現金流了！」</blockquote>
+                      <figcaption>8友</figcaption>
+                    </figure>
+                  )}
+                </details>
+              ))}
+            </div>
+          </div>
+          <div className="ap-ask">
+            <div>
+              <strong>還有其他問題？</strong>
+              <em>來信或在社群提問，通常三天內回覆</em>
+            </div>
+            <div>
+              <a className="nx-btn nx-btn-sec nx-btn-sec-strong nx-btn-sm" href={`mailto:${PUBLIC_CONTACT_EMAIL}`}>聯絡我們</a>
+              <a className="nx-btn nx-btn-pri nx-btn-sm" {...appCtaProps("app-faq")}>訂閱</a>
+            </div>
+          </div>
         </div>
       </section>
 
       {/* 方案 */}
-      <section style={{ paddingBlock: "clamp(32px,5vw,64px) clamp(28px,4.5vw,56px)" }}>
+      <section className="nx-anchor" id="plans" style={{ paddingBlock: "clamp(32px,5vw,64px) clamp(28px,4.5vw,56px)" }}>
         <div className="nx-in">
-          <div style={{ textAlign: "center", marginBottom: "clamp(24px,3.4vw,36px)" }}>
+          <div style={{ marginBottom: "clamp(24px,3.4vw,36px)" }}>
             <p className="nx-eyebrow" style={{ marginBottom: 12 }}>方案</p>
-            <h2 className="nx-h2">每月一頓飯的錢，換來不焦慮</h2>
+            <h2 className="nx-h2">每月一頓飯的錢，換來金錢掌控感。</h2>
             <PriceNote style={{ marginTop: 18 }} />
           </div>
           <div className="ap-plans">
-            <div className="ap-plan">
+            <div className="ap-plan rv">
               <p className="ap-plan-name">月訂閱</p>
               <p className="ap-plan-price"><Price>{NT_MONTHLY}</Price><span> /月</span></p>
-              <p className="ap-plan-sub">隨時可取消</p>
+              <p className="ap-plan-sub">下次扣款前可取消</p>
               <ul><li>完整功能</li><li>桌面快速記帳</li><li>下次扣款前可取消</li></ul>
-              <a className="nx-btn nx-btn-sec nx-btn-sec-strong nx-btn-block nx-btn-md" {...appCtaProps("app-plan-monthly")}>選這個方案</a>
+              <a className="nx-btn nx-btn-sec nx-btn-sec-strong nx-btn-block nx-btn-md" {...appCtaProps("app-plan-monthly")}>訂閱月方案</a>
             </div>
-            <div className="ap-plan ap-plan-dark">
+            <div className="ap-plan ap-plan-dark rv">
               <span className="ap-plan-badge">最多人選擇</span>
               <p className="ap-plan-name">年方案</p>
               <p className="ap-plan-price"><Price>{NT_YEARLY}</Price><span> /年</span></p>
-              <p className="ap-plan-sub"><Price>{`相當於 NT$ ${APP_YEARLY_MONTHLY_EQUIVALENT} / 月，省下約 ${APP_YEARLY_DISCOUNT}%`}</Price></p>
+              <p className="ap-plan-sub"><Price>{`相當於 NT$ ${APP_YEARLY_MONTHLY_EQUIVALENT} / 月，單筆付款，不自動續約`}</Price></p>
               <ul><li>完整功能</li><li>桌面快速記帳</li><li>單筆付款，不自動續約</li></ul>
-              <a className="nx-btn nx-btn-pri nx-btn-block nx-btn-md" {...appCtaProps("app-plan-yearly")}>開始使用 →</a>
+              <a className="nx-btn nx-btn-pri nx-btn-block nx-btn-md" {...appCtaProps("app-plan-yearly")}>訂閱年方案</a>
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* FAQ */}
-      <section style={{ paddingBottom: "clamp(32px,5vw,64px)" }}>
-        <div className="nx-in">
-          <div className="ap-faq">
-            <h2>常見問題</h2>
-            {AP_FAQ.map(([q, a]) => (
-              <details key={q}>
-                <summary>{q}</summary>
-                <p>{a}</p>
-              </details>
-            ))}
-            <div className="ap-ask">
-              <div>
-                <strong>還有其他問題？</strong>
-                <em>來信或在社群提問，通常三天內回覆</em>
-              </div>
-              <div>
-                <a className="nx-btn nx-btn-sec nx-btn-sec-strong nx-btn-sm" href={`mailto:${PUBLIC_CONTACT_EMAIL}`}>聯絡我們</a>
-                <a className="nx-btn nx-btn-pri nx-btn-sm" {...appCtaProps("app-faq")}>開始使用 →</a>
-              </div>
-            </div>
-          </div>
+          <a className="ap-plans-more" href="#demo">還想再看看？先試玩完整版 →</a>
         </div>
       </section>
 
@@ -5990,12 +6383,9 @@ function AppPage({ appContent, setAppContent, isAdmin, setPage, demoStory, setDe
       </section>
 
       {/* 手機置底 CTA */}
-      <div className="nx-sticky">
-        <div>
-          <b>88La財務導航</b>
-          <span>{isAppLaunched() ? `${NT_MONTHLY} / 月起` : `${APP_LAUNCH_LABEL} 正式上線`}</span>
-        </div>
-        <a className="nx-btn nx-btn-pri nx-btn-sm" {...appCtaProps("app-sticky")}>開始使用</a>
+      <div className="nx-sticky nx-sticky-2">
+        <a className="nx-btn nx-btn-sec nx-btn-sec-strong nx-btn-sm" href="#demo">試玩</a>
+        <a className="nx-btn nx-btn-pri nx-btn-sm" {...appCtaProps("app-sticky")}>訂閱</a>
       </div>
 
       {/* 後台：舊版 /app 頁只是保留下來當編輯器，方案與使用說明資料還是從這裡改。
@@ -6314,7 +6704,7 @@ function Resources({ resources, setResources, isAdmin, setPage }) {
               <h2>不確定的話，先花 60 秒找起點</h2>
               <p>三個問題，找出目前最值得先處理的卡點</p>
             </div>
-            <a className="nx-btn nx-btn-pri nx-btn-sm" {...to("tool-quiz")}>開始測驗 →</a>
+            <a className="nx-btn nx-btn-pri nx-btn-sm nx-btn-ar" {...to("tool-quiz")}>開始測驗</a>
           </div>
           <div className="rs-blocks">
             {RS_BLOCKERS.map(([t, d, anchor]) => (
@@ -6996,7 +7386,7 @@ function PricingPage({ appContent, setPage }) {
                 onMouseEnter={e => { e.currentTarget.style.transform = "translateY(-6px)"; e.currentTarget.style.boxShadow = plan.highlight ? "0 16px 48px rgba(200,90,20,.32)" : "0 20px 40px rgba(0,0,0,.1)"; }}
                 onMouseLeave={e => { e.currentTarget.style.transform = "translateY(0)"; e.currentTarget.style.boxShadow = plan.highlight ? "0 8px 40px rgba(200,90,20,.22)" : "0 2px 16px rgba(0,0,0,.06)"; }}
               >
-                {plan.badge && <span style={{ position: "absolute", top: -12, left: "50%", transform: "translateX(-50%)", background: CHAR, color: WHITE, fontSize: 11, padding: "4px 14px", borderRadius: 20, letterSpacing: ".5px", fontWeight: 500, whiteSpace: "nowrap" }}>{plan.badge}</span>}
+                {plan.badge && <span style={{ position: "absolute", top: -12, left: "50%", transform: "translateX(-50%)", background: SURFACE_DARK, color: WHITE, fontSize: 11, padding: "4px 14px", borderRadius: 20, letterSpacing: ".5px", fontWeight: 500, whiteSpace: "nowrap" }}>{plan.badge}</span>}
                 <p style={{ fontSize: 12, letterSpacing: "1.5px", color: plan.highlight ? "rgba(255,255,255,.6)" : MID, marginBottom: 12, fontWeight: 500 }}>{(plan.name || "").toUpperCase()}</p>
                 <div style={{ display: "flex", alignItems: "baseline", gap: 4, marginBottom: 32, flexWrap: "nowrap" }}>
                   <span style={{ fontSize: 28, fontWeight: 700, color: plan.highlight ? WHITE : CHAR, whiteSpace: "nowrap" }}><Price>{plan.price}</Price></span>
@@ -7013,7 +7403,7 @@ function PricingPage({ appContent, setPage }) {
                 <a {...appCtaProps("plans-page")}>
                   <button style={{ width: "100%", background: plan.highlight ? WHITE : O, color: plan.highlight ? O : WHITE, border: "none", padding: "14px 24px", fontSize: 14, fontWeight: 500, cursor: "pointer", fontFamily: "inherit", borderRadius: 8, transition: "opacity .18s" }}
                     onMouseEnter={e => e.currentTarget.style.opacity = ".85"} onMouseLeave={e => e.currentTarget.style.opacity = "1"}>
-                    立即開始使用 →
+                    立即訂閱 →
                   </button>
                 </a>
               </div>
@@ -7163,15 +7553,6 @@ function SubscriptionPage({ setPage, isAdmin, appContent, subscriptionCopy, setS
       {/* 月度智慧解讀：價值先於價格，所以擺在方案卡片上方。
           底色沿用同頁 hero 的 O2，不另開色票；B 句保留「診斷」，那是 App 裡的功能名稱，
           不跟標題的「解讀」統一。同一段內容在 PricingPage（/plans）也有一份。 */}
-      <div style={{ padding: "56px 32px 8px" }}>
-        <div style={{ maxWidth: 920, margin: "0 auto" }}>
-          <div style={{ background: O2, border: `1px solid ${BORDER}`, borderRadius: 20, padding: "clamp(28px,4vw,40px) clamp(24px,3.4vw,36px)" }}>
-            <h2 style={{ fontSize: 26, fontWeight: 700, color: CHAR, marginBottom: 16 }}>月度智慧解讀</h2>
-            <p style={{ fontSize: 15, color: CHAR, lineHeight: 1.9, marginBottom: 4 }}>不想再被卡費追著跑，看見「真正可用餘額」剩多少。</p>
-            <p style={{ fontSize: 15, color: CHAR, lineHeight: 1.9 }}>預算一直超支？診斷幫你揪出真相。</p>
-          </div>
-        </div>
-      </div>
 
       <div style={{ background: GRAY, padding: "64px 32px 48px" }}>
         <div style={{ maxWidth: 920, margin: "0 auto" }}>
@@ -7190,7 +7571,7 @@ function SubscriptionPage({ setPage, isAdmin, appContent, subscriptionCopy, setS
                 onMouseLeave={e => { e.currentTarget.style.transform = "translateY(0)"; e.currentTarget.style.boxShadow = plan.highlight ? "0 8px 32px rgba(200,90,20,.2)" : "0 2px 10px rgba(0,0,0,.05)"; }}
               >
                 {plan.badge && (
-                  <span style={{ position: "absolute", top: -11, left: "50%", transform: "translateX(-50%)", background: CHAR, color: WHITE, fontSize: 11, padding: "3px 14px", borderRadius: 20, letterSpacing: ".5px", fontWeight: 500, whiteSpace: "nowrap" }}>{plan.badge}</span>
+                  <span style={{ position: "absolute", top: -11, left: "50%", transform: "translateX(-50%)", background: SURFACE_DARK, color: WHITE, fontSize: 11, padding: "3px 14px", borderRadius: 20, letterSpacing: ".5px", fontWeight: 500, whiteSpace: "nowrap" }}>{plan.badge}</span>
                 )}
                 <p style={{ fontSize: 11, letterSpacing: "1.5px", color: plan.highlight ? "rgba(255,255,255,.6)" : MID, marginBottom: 10, fontWeight: 500 }}>{plan.name.toUpperCase()}</p>
                 <div style={{ display: "flex", alignItems: "baseline", gap: 3, marginBottom: 28, flexWrap: "nowrap" }}>
@@ -7208,7 +7589,7 @@ function SubscriptionPage({ setPage, isAdmin, appContent, subscriptionCopy, setS
                 <a {...appCtaProps("pricing-page")} style={{ display: "block" }}>
                   <button style={{ width: "100%", background: plan.highlight ? WHITE : O, color: plan.highlight ? O : WHITE, border: "none", padding: "13px 20px", fontSize: 13, fontWeight: 500, cursor: "pointer", fontFamily: "inherit", borderRadius: 8, transition: "opacity .18s" }}
                     onMouseEnter={e => e.currentTarget.style.opacity = ".85"} onMouseLeave={e => e.currentTarget.style.opacity = "1"}>
-                    立即開始使用 →
+                    立即訂閱 →
                   </button>
                 </a>
               </div>
@@ -7235,8 +7616,11 @@ function SubscriptionPage({ setPage, isAdmin, appContent, subscriptionCopy, setS
 
       <div style={{ padding: "32px 32px 48px" }}>
         <div style={{ maxWidth: 920, margin: "0 auto" }}>
-          <div style={{ padding: "20px 24px", background: GRAY, border: `1px solid ${BORDER}` }}>
-            <p style={{ fontSize: 12, color: LIGHT, lineHeight: 2.1 }}>{sc.foundingNote}</p>
+          {/* 創始會員：原本 12px 灰字小方框太容易被略過（Barbara 2026-11-30 要顯眼）。
+              只改外觀，文字仍然來自後台 sc.foundingNote，價格內容不在這裡寫死 */}
+          <div style={{ background: O2, border: `1.5px solid ${O}`, borderRadius: 20, padding: "clamp(22px,3vw,28px) clamp(22px,3vw,30px)" }}>
+            <span style={{ display: "inline-flex", alignItems: "center", padding: "5px 14px", borderRadius: 999, background: O, color: WHITE, fontSize: 12, fontWeight: 700, letterSpacing: ".06em" }}>創始會員</span>
+            <p style={{ marginTop: 14, fontSize: 14, color: CHAR, lineHeight: 1.95 }}>{sc.foundingNote}</p>
           </div>
         </div>
       </div>
