@@ -1137,6 +1137,18 @@ button:focus-visible{border-radius:4px;}
 .hm-scr-wish b{font-size:14px;font-weight:600;color:var(--nx-t1);}
 .hm-scr-wish u{text-decoration:none;font-size:14px;font-weight:700;color:var(--nx-t1);font-variant-numeric:tabular-nums;}
 .hm-scr-wish em{grid-column:2/4;font-style:normal;font-size:12px;color:var(--nx-t3);}
+/* 月中試算卡：上面三格數字、中間推估、下面可以挪的項目 */
+.hm-scr-fig{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
+.hm-scr-fig li{padding:9px 10px;border-radius:11px;background:var(--nx-bg);text-align:center;}
+.hm-scr-fig span{display:block;font-size:11px;color:var(--nx-t3);}
+.hm-scr-fig b{display:block;margin-top:3px;font-size:13px;font-weight:700;color:var(--nx-t1);white-space:nowrap;font-variant-numeric:tabular-nums;}
+.hm-scr-warn{margin-top:13px;padding:9px 12px;border-radius:11px;background:var(--nx-os);font-size:13px;line-height:1.6;color:var(--nx-ost);font-weight:600;}
+.hm-scr-sub{margin-top:14px;font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--nx-t3);}
+.hm-scr-move{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:7px;}
+.hm-scr-move li{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:9px 12px;border:1px solid var(--nx-bd);border-radius:11px;}
+.hm-scr-move b{font-size:14px;font-weight:600;color:var(--nx-t1);}
+.hm-scr-move u{flex:none;white-space:nowrap;text-decoration:none;font-size:13px;font-weight:700;color:var(--nx-t2);font-variant-numeric:tabular-nums;}
+@media(min-width:561px){.hm-scr{padding-bottom:84px;}}
 /* 拉出來的那個數字，疊在卡片右下角 */
 .hm-scr-pop{position:absolute;right:clamp(-4px,1vw,10px);bottom:0;display:flex;flex-direction:column;gap:3px;padding:12px 18px;border-radius:14px;background:var(--nx-dark);box-shadow:0 16px 34px -16px rgba(46,42,33,.6);}
 .hm-scr-pop span{font-size:11px;font-weight:600;letter-spacing:.04em;color:var(--nx-os);}
@@ -3325,6 +3337,10 @@ const HM_VOICES = [
   ["操作直覺", "之前其實有用過其他記帳軟體，常常把我自己搞得很混亂……但是在你的 App 裡面操作都非常的直覺，讓我有動力可以繼續持續的記帳，也才可以讓我知道說自己的消費習慣還有問題出在哪裡"],
   ["月初分配", "月初先把錢領出來分配，帳戶也明確表示使用目的，就不會把錢無意識花掉了"],
 ];
+// 月中試算（App D16）的示意數字。驗算：7,000 ÷ 已過 20 天 ＝ 每天 350；
+// 剩 6 天 × 350 ＝ 2,100；8,000 − 7,000 ＝ 1,000；2,100 − 1,000 ＝ 還差 1,100。
+const HM_MIDMONTH_FIG = [["預算", "NT$\u00a08,000"], ["已使用", "NT$\u00a07,000"], ["剩", "NT$\u00a01,000"]];
+const HM_MIDMONTH_MOVE = [["娛樂", "剩 NT$\u00a01,800"], ["交通", "剩 NT$\u00a0900"]];
 const CK = (
   <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
     <circle cx="10" cy="10" r="9" fill="currentColor" opacity=".12" />
@@ -3463,7 +3479,7 @@ function Home({ setPage, isAdmin, trustStats, setTrustStats }) {
       <section className="nx-band hm-sec">
         <div className="nx-in">
           <p className="nx-eyebrow" style={{ marginBottom: 12 }}>88La 先幫你算一個數字</p>
-          <h2 className="nx-h2 hm-h2">可用餘額，是真的能花的錢。</h2>
+          <h2 className="nx-h2 hm-h2">可用餘額，已經先扣掉卡費。</h2>
           <div className="hm-vs">
             <div className="hm-vs-c rv">
               <p>一般記帳 App 告訴你</p>
@@ -3482,7 +3498,7 @@ function Home({ setPage, isAdmin, trustStats, setTrustStats }) {
               </div>
             </div>
           </div>
-          <p className="hm-eq-vs">刷卡當下就先把卡費留起來，不用等帳單來才發現。你看到的數字，就是真正可以花的。</p>
+          <p className="hm-eq-vs">刷卡當下就先把卡費留起來，不用等帳單來才發現。這是你還沒用掉的錢，還沒付的固定支出也要從這裡出。</p>
         </div>
       </section>
 
@@ -3616,8 +3632,42 @@ function Home({ setPage, isAdmin, trustStats, setTrustStats }) {
         </div>
       </section>
 
-      {/* 第 7 段 月底診斷：大視覺，只留餐費一個情境（卡費已經在第 3 段講完） */}
+      {/* 第 7 段 月中試算：回答「月中發現快超支，當下能做什麼」。順序刻意是 今天 → 月中 → 月底。
+          對應 App 的 D16。右邊先用 HTML 卡片示意，等 App 上線後換成真截圖 */}
       <section className="nx-band hm-sec">
+        <div className="nx-in">
+          <div className="hm-feat">
+            <div className="hm-feat-txt">
+              <p className="hm-feat-lb">月中試算</p>
+              <h3>快超支的時候，先看能從哪裡挪</h3>
+              <p>點開任何一項變動支出，導航用你已經花的錢推估這個月大概會花到多少、還差多少，再列出哪些項目還有剩。</p>
+              <ul className="hm-feat-ck">
+                <li>{CK}<span>最多列三個還有剩的項目，剩最多的排前面</span></li>
+                <li>{CK}<span>挪完之後兩邊各剩多少，先算給你看</span></li>
+                <li>{CK}<span>只是試算，預算和帳戶都不會被改</span></li>
+              </ul>
+            </div>
+            <div className="hm-feat-vis">
+              <div className="hm-scr rv">
+                <p className="hm-scr-t">伙食</p>
+                <ul className="hm-scr-fig">
+                  {HM_MIDMONTH_FIG.map(([k, v]) => (<li key={k}><span>{k}</span><b>{v}</b></li>))}
+                </ul>
+                <p className="hm-scr-warn">推估到發薪日還會花 NT$&nbsp;2,100</p>
+                <p className="hm-scr-sub">可以挪的</p>
+                <ul className="hm-scr-move">
+                  {HM_MIDMONTH_MOVE.map(([n, v]) => (<li key={n}><b>{n}</b><u>{v}</u></li>))}
+                </ul>
+                <p className="hm-scr-pop"><span>還差</span><b><CountUp end={1100} prefix={"NT$\u00a0"} duration={1000} group /></b></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 第 8 段 月底診斷：大視覺，只留餐費一個情境（卡費已經在第 3 段講完）。
+          前一段改成有底色，這段跟著翻成無底色，維持整頁交錯 */}
+      <section className="hm-sec">
         <div className="nx-in">
           <p className="nx-eyebrow" style={{ marginBottom: 12 }}>月底診斷</p>
           <h2 className="nx-h2 hm-h2">不只說你超支，說你為什麼超支。</h2>
