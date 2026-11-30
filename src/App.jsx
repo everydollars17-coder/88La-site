@@ -6231,7 +6231,7 @@ function AppPage({ appContent, setAppContent, isAdmin, setPage, demoStory, setDe
             <p className="nx-hero-lead">每天，知道真正能花多少。<br />月底，知道下個月改什麼。</p>
             <p className="nx-hero-p">不是又一個記帳 App，是陪你每個月走完一圈的導航。</p>
             <div className="nx-cta-row">
-              <a className="nx-btn nx-btn-pri nx-btn-lg nx-btn-ar" href="#demo">試玩完整版</a>
+              <a className="nx-btn nx-btn-pri nx-btn-lg nx-btn-ar" {...DEMO_LINK}>試玩完整版</a>
               <a className="nx-btn nx-btn-sec nx-btn-lg" href="#plans">訂閱</a>
             </div>
           </div>
@@ -6247,37 +6247,6 @@ function AppPage({ appContent, setAppContent, isAdmin, setPage, demoStory, setDe
           </div>
         </section>
       </div>
-
-      {/* demo：官網現成的可滑示範 */}
-      <section className="nx-band nx-anchor" id="demo" style={{ paddingBlock: "clamp(32px,5vw,64px)" }}>
-        <div className="nx-in ap-demo">
-          <div>
-            <p className="nx-eyebrow" style={{ marginBottom: 14 }}>先試，再決定</p>
-            <h2 className="nx-h2" style={{ marginBottom: 16 }}>不用註冊，直接試玩完整版</h2>
-            <p className="ap-demo-p" style={{ marginBottom: 0 }}>已經載入一個月的示範資料，可以真的按、切分頁、看診斷。</p>
-            <p className="ap-tip"><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M12 11v6" /><path d="M12 7h.01" /></svg></i><span>建議先點下方的「<b>診斷</b>」分頁，看一份完整的月底診斷</span></p>
-            <div className="ap-demo-actions">
-              <a className="nx-btn nx-btn-pri nx-btn-md nx-btn-ar" {...DEMO_LINK}>開新分頁試玩</a>
-            </div>
-          </div>
-          <div>
-            {/* 示範畫面是 public/app-demo/ 的靜態頁，不是正式 App 的 iframe。
-                正式 App 的 ?demo=true 靠十幾處鎖點遮住建議層，訪客滑完只看得到
-                「待補充答案」與一堆 🔒，看不出系統要他改什麼；每次 App 改版
-                還要重補鎖點。靜態頁改放診斷「完成後」的樣子，數字寫死、
-                不需鎖點，也不會被 App 改版打壞（2026-08-22）。 */}
-            {/* 指到 index.html 而不是目錄：vercel.json 的 catch-all rewrite
-                會把取不到檔案的路徑導向官網首頁，官網就會嵌進自己。 */}
-            <div className="ap-phone">
-              <div className="ap-phone-notch"><i /></div>
-              <div className="ap-phone-screen">
-                <iframe src="/app-demo/index.html" title="88La財務導航示範" loading="lazy" />
-              </div>
-              <div className="ap-phone-bar"><i /></div>
-            </div>
-          </div>
-        </div>
-      </section>
 
       {/* 一個月怎麼用：每個月走一圈 */}
       <section className="nx-band" style={{ paddingBlock: "clamp(32px,5vw,64px) clamp(28px,4.5vw,56px)" }}>
@@ -6322,7 +6291,7 @@ function AppPage({ appContent, setAppContent, isAdmin, setPage, demoStory, setDe
               <p>讀完你這個月的每一筆，偵測當月問題，給下個月的具體調整。每個月狀況不一樣，建議也不一樣。</p>
               <video className="ap-month-video" src="/videos/88la-diagnosis-web-720.mp4" poster="/videos/88la-diagnosis-poster.jpg"
                 muted autoPlay loop playsInline preload="metadata" width="720" height="1280" aria-label="88La財務導航月底診斷示範" />
-              <a className="ap-month-link" href="#demo">在試玩版看診斷 →</a>
+              <a className="ap-month-link" {...DEMO_REPORT_LINK}>在試玩版看診斷 →</a>
             </article>
           </div>
           <div className="nx-card ap-opt">
@@ -6344,7 +6313,7 @@ function AppPage({ appContent, setAppContent, isAdmin, setPage, demoStory, setDe
           <div style={{ marginBottom: "clamp(20px,2.6vw,32px)" }}>
             <p className="nx-eyebrow" style={{ marginBottom: 14 }}>實際畫面</p>
             <h2 className="nx-h2">App 真正長這樣</h2>
-            <p className="nx-lead" style={{ marginTop: 10 }}>以下都是示範帳號的真實截圖，不是示意圖。想自己按按看，上面的試玩版可以直接操作。</p>
+            <p className="nx-lead" style={{ marginTop: 10 }}>以下都是示範帳號的真實截圖，不是示意圖。想自己按按看，點頁面上方的手機畫面就能進試玩版。</p>
           </div>
           <div className="ap-gal">
             {AP_GALLERY.map(([img, title, body, alt]) => (
@@ -6504,7 +6473,7 @@ function AppPage({ appContent, setAppContent, isAdmin, setPage, demoStory, setDe
               <a className="nx-btn nx-btn-pri nx-btn-block nx-btn-md" {...appCtaProps("app-plan-yearly")}>訂閱年方案</a>
             </div>
           </div>
-          <a className="ap-plans-more" href="#demo">還想再看看？先試玩完整版 →</a>
+          <a className="ap-plans-more" {...DEMO_LINK}>還想再看看？先試玩完整版 →</a>
         </div>
       </section>
 
@@ -6516,7 +6485,7 @@ function AppPage({ appContent, setAppContent, isAdmin, setPage, demoStory, setDe
 
       {/* 手機置底 CTA */}
       <div className="nx-sticky nx-sticky-2">
-        <a className="nx-btn nx-btn-sec nx-btn-sec-strong nx-btn-sm" href="#demo">試玩</a>
+        <a className="nx-btn nx-btn-sec nx-btn-sec-strong nx-btn-sm" {...DEMO_LINK}>試玩</a>
         <a className="nx-btn nx-btn-pri nx-btn-sm" {...appCtaProps("app-sticky")}>訂閱</a>
       </div>
 
