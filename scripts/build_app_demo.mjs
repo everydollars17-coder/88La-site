@@ -228,7 +228,7 @@ if (monthStatus !== 'CLOSED' || diagnosisStatus !== 'FINALIZED' || pending.lengt
    這裡另外開一個頁面，把示範資料基準與畫面今天都放在示範月份 15 號中午，取那一刻的快照，
    交給同一支正式引擎算月中的本月重點。只算資料，不另外寫任何金額或文字。 */
 const midDate = new Date(demoBase.getFullYear(), demoBase.getMonth(), 15, 12, 0, 0);
-const midContext = await browser.newContext({ viewport: { width: 390, height: 800 }, serviceWorkers: 'block' });
+const midContext = await browser.newContext({ viewport: { width: 390, height: 800 }, deviceScaleFactor: 2, serviceWorkers: 'block' });
 const midPage = await midContext.newPage();
 await midPage.clock.install({ time: midDate });
 await midPage.route('**/demoData.js*', async route => {
@@ -241,7 +241,6 @@ await midPage.route('**/demoData.js*', async route => {
 await midPage.goto(SRC_URL, { waitUntil: 'networkidle' });
 await midPage.waitForTimeout(6000);
 const midSnapshot = await midPage.evaluate(() => window.__88laBuildDeepReportSnapshot?.());
-await midContext.close();
 if (!midSnapshot?.context || midSnapshot.month !== snapshot.month) throw new Error(`月中快照月份不對：${midSnapshot?.month}，應為 ${snapshot.month}`);
 const midResponse = buildDeepReportEngineResponse(structuredClone(midSnapshot));
 if (midResponse?.diagnosisModel?.monthState?.status !== 'OPEN') throw new Error(`月中快照應為進行中，實際 ${midResponse?.diagnosisModel?.monthState?.status}`);
@@ -342,7 +341,7 @@ await page.waitForTimeout(6000);
 console.log('診斷完成態    答完 ' + Object.keys(answers).length + ' 題，月份 ' + monthStatus + '，診斷 ' + diagnosisStatus);
 
 /** 每次抓之前都要跑：拔掉 demo 鎖點、把圖表轉成圖片、讓延遲揭露的區塊固定可見。 */
-const prepare = () => page.evaluate(() => {
+const prepareOn = target => target.evaluate(() => {
   document.querySelectorAll('[data-demo-overlay]').forEach(e => e.remove());
   document.querySelectorAll('[data-demo-blurred]').forEach(e => {
     e.style.filter = ''; e.style.pointerEvents = ''; e.style.userSelect = '';
@@ -397,6 +396,44 @@ const prepare = () => page.evaluate(() => {
     c.replaceWith(img);
   });
 });
+const prepare = () => prepareOn(page);
+
+/* 2026-12-01 Barbara：官網 App 頁月中介紹要放真的月中診斷畫面。用上面那個 15 號的頁面打開消費診斷，
+   畫面由 App 與正式引擎自己畫（開發伺服器 /__demo/deep-report 即時算），這裡只拔 demo 鎖點、截「本月重點」。 */
+{
+  const MID_SHOT = join(ROOT, 'public', 'app-shots', 'mid-diagnosis.png'); // 產生後轉成 mid-diagnosis.webp（PIL，quality 88），官網用 webp
+  await midPage.setViewportSize({ width: 390, height: 844 });
+  await midPage.evaluate(() => { window.go('report'); window.setReportTab?.('overview'); });
+  await midPage.waitForFunction(() => document.querySelector('#diag-month-focus [data-mf-section="hero"]'), null, { timeout: 30000 });
+  await midPage.waitForTimeout(2500);
+  await prepareOn(midPage);
+  // 截圖只要本月重點本身：月結流程卡（示範沒有整理紀錄）、底部導覽、更多選單、快速記帳鈕都不放進圖
+  await midPage.evaluate(() => {
+    document.querySelector('#diag-month-focus [data-mf-section="month-close"]')?.remove();
+    for (const el of document.querySelectorAll('body *')) {
+      const cs = getComputedStyle(el);
+      if ((cs.position === 'fixed' || cs.position === 'sticky') && !el.closest('#diag-month-focus')) el.style.visibility = 'hidden';
+    }
+  });
+  const midText = await midPage.evaluate(() => document.getElementById('diag-month-focus')?.innerText || '');
+  if (!/可用餘額/.test(midText) || /月底開放/.test(midText.slice(0, 40))) throw new Error('月中診斷畫面沒有畫出本月重點');
+  // 鎖點會在畫面重畫時再加回來：截圖前再拔一次，並確認畫面上沒有鎖點文字
+  // 示範模式會定時重套鎖點（依 id 找 #diag-month-focus）：拔完鎖點後把這塊改名，鎖點程式找不到就不會再蓋上去
+  await midPage.waitForTimeout(800);
+  await prepareOn(midPage);
+  await midPage.evaluate(() => { const el = document.getElementById('diag-month-focus'); if (el) el.id = 'diag-month-focus-shot'; });
+  await prepareOn(midPage);
+  await midPage.waitForTimeout(1500);
+  const locked = await midPage.evaluate(() => /開始使用後解鎖/.test(document.getElementById('diag-month-focus-shot')?.innerText || ''));
+  if (locked) throw new Error('月中診斷截圖仍有 demo 鎖點');
+  await midPage.locator('#diag-month-focus-shot').screenshot({ path: MID_SHOT });
+  try {
+    execFileSync('python3', ['-c', `from PIL import Image\nimport os\nsrc=${JSON.stringify(MID_SHOT)}\nImage.open(src).save(src[:-4]+'.webp','WEBP',quality=88,method=6)\nos.remove(src)`]);
+  } catch (error) { throw new Error(`月中診斷截圖轉 webp 失敗（需要 python3 與 PIL）：${error.message}`); }
+  console.log('月中診斷截圖  public/app-shots/mid-diagnosis.webp');
+}
+await midContext.close();
+
 
 const grabbed = {};
 for (const p of PAGES) {

@@ -1513,13 +1513,16 @@ button:focus-visible{border-radius:4px;}
 .ap-mid-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-bottom:14px;}
 .ap-mid-head h3{font-size:clamp(17px,1.9vw,20px);font-weight:700;line-height:1.4;}
 .ap-mid-head p{font-size:clamp(13px,1.5vw,15px);line-height:1.8;color:var(--nx-t2);}
-.ap-mid-list{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(10px,1.4vw,14px);list-style:none;margin:0;padding:0;}
+.ap-mid-body{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(16px,2.6vw,32px);align-items:start;}
+.ap-mid-shot{margin:0;}
+.ap-mid-shot img{display:block;width:100%;height:auto;border-radius:20px;border:1px solid var(--nx-bd);background:#F3EEE9;box-shadow:0 12px 28px -14px rgba(61,26,10,.25);}
+.ap-mid-shot figcaption{margin-top:10px;text-align:center;font-size:12.5px;color:var(--nx-t3);}
+.ap-mid-list{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(10px,1.4vw,14px);list-style:none;margin:0;padding:0;}
 .ap-mid-list li{padding:14px;border-radius:14px;background:var(--nx-bg2);}
 .ap-mid-list b{display:block;margin-bottom:4px;font-size:clamp(14px,1.5vw,15px);font-weight:700;color:var(--nx-t1);}
 .ap-mid-list span{font-size:13px;line-height:1.7;color:var(--nx-t2);}
 .ap-mid-note{margin-top:12px;font-size:13px;line-height:1.8;color:var(--nx-t3);}
-@media(max-width:1024px){.ap-mid-list{grid-template-columns:repeat(2,minmax(0,1fr));}}
-@media(max-width:700px){.ap-mid-list{grid-template-columns:minmax(0,1fr);}}
+@media(max-width:700px){.ap-mid-body{grid-template-columns:minmax(0,1fr);}.ap-mid-shot{max-width:320px;margin-inline:auto;}}
 .ap-opt{display:flex;flex-wrap:wrap;align-items:center;gap:clamp(12px,2vw,24px);margin-top:clamp(14px,2vw,20px);padding:clamp(18px,2.2vw,24px);}
 .ap-opt>b{font-size:clamp(15px,1.7vw,17px);font-weight:700;}
 .ap-opt>div{display:flex;flex-wrap:wrap;gap:10px;}
@@ -6362,11 +6365,19 @@ function AppPage({ appContent, setAppContent, isAdmin, setPage, demoStory, setDe
               <p className="ap-month-when" style={{ margin: 0 }}>月中 · 隨時看現在</p>
               <h3>月中打開消費診斷，會看到這些</h3>
             </div>
-            <ul className="ap-mid-list">
-              {AP_MID_ITEMS.map(([label, body]) => (
-                <li key={label}><b>{label}</b><span>{body}</span></li>
-              ))}
-            </ul>
+            <div className="ap-mid-body">
+              {/* 示範帳號在示範月份 15 號真的打開消費診斷的畫面，由 scripts/build_app_demo.mjs 產生，不是示意圖 */}
+              <figure className="ap-mid-shot">
+                <img src={HM_SHOT + "mid-diagnosis.webp"} width="676" height="1792" loading="lazy"
+                  alt="月中打開消費診斷的畫面：可用餘額 $8,346、含今天剩 16 天，需要你決定兩張信用卡的卡費怎麼準備，月底前要付的娛樂 $500，預算提醒保險與購物已超支，儲蓄目標還差 $4,000" />
+                <figcaption>示範帳號小琳，月中 15 號的畫面</figcaption>
+              </figure>
+              <ul className="ap-mid-list">
+                {AP_MID_ITEMS.map(([label, body]) => (
+                  <li key={label}><b>{label}</b><span>{body}</span></li>
+                ))}
+              </ul>
+            </div>
             <p className="ap-mid-note">月中只看現在要顧的事，不先下結論。月份結束後，才會整理成完整診斷和下個月的安排。</p>
           </div>
           <div className="nx-card ap-opt">
