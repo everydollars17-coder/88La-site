@@ -1080,7 +1080,7 @@ button:focus-visible{border-radius:4px;}
 .rv-ready .hm-grid5 .rv:nth-child(3){transition-delay:.16s;}
 .rv-ready .hm-grid5 .rv:nth-child(4){transition-delay:.24s;}
 .rv-ready .hm-grid5 .rv:nth-child(5){transition-delay:.32s;}
-.rv-ready .hm-loop-cards .rv:nth-child(2){transition-delay:.1s;}
+.rv-ready .hm-loop-cards .rv:nth-child(2),.rv-ready .hm-bento .rv:nth-child(3){transition-delay:.1s;}
 .rv-ready .ap-month>.rv:nth-child(2){transition-delay:.08s;}
 .rv-ready .ap-month>.rv:nth-child(3){transition-delay:.16s;}
 .rv-ready .ap-month>.rv:nth-child(4){transition-delay:.24s;}
@@ -1100,9 +1100,9 @@ button:focus-visible{border-radius:4px;}
 .rv-ready .hm-bars.rv-in>div:nth-child(2) b{transition-delay:.1s;}
 .rv-ready .hm-bars.rv-in>div:nth-child(3) b{transition-delay:.2s;}
 .rv-ready .hm-v-bars i{transform:scaleY(0);transform-origin:bottom;transition:transform .6s var(--nx-ease);}
-.rv-ready .hm-c.rv-in .hm-v-bars i{transform:scaleY(1);}
-.rv-ready .hm-c.rv-in .hm-v-bars i:nth-child(2){transition-delay:.09s;}
-.rv-ready .hm-c.rv-in .hm-v-bars i:nth-child(3){transition-delay:.18s;}
+.rv-ready .hm-c.rv-in .hm-v-bars i,.rv-ready .hm-b.rv-in .hm-v-bars i{transform:scaleY(1);}
+.rv-ready .hm-c.rv-in .hm-v-bars i:nth-child(2),.rv-ready .hm-b.rv-in .hm-v-bars i:nth-child(2){transition-delay:.09s;}
+.rv-ready .hm-c.rv-in .hm-v-bars i:nth-child(3),.rv-ready .hm-b.rv-in .hm-v-bars i:nth-child(3){transition-delay:.18s;}
 /* 圓餅用 dashoffset 畫出來，起始 offset 等於弧長 80.4 就是完全沒畫 */
 .rv-ready .hm-pie circle:last-of-type{stroke-dashoffset:80.4;transition:stroke-dashoffset .9s var(--nx-ease);}
 .rv-ready .hm-pie.rv-in circle:last-of-type{stroke-dashoffset:0;}
@@ -1128,7 +1128,7 @@ button:focus-visible{border-radius:4px;}
 .hm-when-c.on3 .hm-when-lb{color:var(--nx-os);}
 .hm-when-c.on3 li{color:var(--nx-dt);}
 .hm-when-c.on3 li::before{background:var(--nx-dl);}
-.hm-when-c{padding:clamp(18px,2.2vw,24px);border-radius:18px;background:#fff;border:1px solid var(--nx-bd);}
+.hm-when-c{padding:clamp(18px,2.2vw,24px);border-radius:16px;background:#fff;border:1px solid var(--nx-bd);}
 .hm-when-c.on{background:var(--nx-os);border-color:transparent;}
 .hm-when-lb{font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--nx-t3);}
 .hm-when-c.on .hm-when-lb{color:var(--nx-ost);}
@@ -1157,7 +1157,7 @@ button:focus-visible{border-radius:4px;}
 .hm-feat-rev .hm-feat-vis::before{left:-5%;right:14%;}
 .hm-feat-vis>*{position:relative;z-index:1;}
 @media(max-width:560px){.hm-feat-vis::before{left:6%;right:-4%;top:12%;bottom:-3%;}}
-.hm-scr{background:#fff;border:1px solid var(--nx-bd);border-radius:20px;box-shadow:0 20px 44px -26px rgba(73,73,73,.42);padding:clamp(18px,2.4vw,26px);padding-bottom:52px;}
+.hm-scr{background:#fff;border:1px solid var(--nx-bd);border-radius:16px;box-shadow:0 20px 44px -26px rgba(73,73,73,.42);padding:clamp(18px,2.4vw,26px);padding-bottom:52px;}
 .hm-scr-t{font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--nx-t3);}
 .hm-scr-steps{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:2px;}
 .hm-scr-steps li{display:grid;grid-template-columns:24px 1fr auto;align-items:center;gap:10px;padding:11px 2px;border-bottom:1px dashed var(--nx-bd);}
@@ -1201,7 +1201,7 @@ button:focus-visible{border-radius:4px;}
   .hm-scr-pop{position:static;margin-top:12px;align-items:center;text-align:center;padding:14px 18px;}
 }
 .hm-sec-sm{padding-block:clamp(32px,5vw,64px);}
-.hm-h2{margin-bottom:clamp(24px,3.2vw,40px);max-width:20em;}
+.hm-h2{margin-bottom:clamp(24px,3.2vw,40px);max-width:20em;font-size:clamp(28px,4.4vw,46px);letter-spacing:-.03em;line-height:1.2;}
 /* 五張卡：用六軌，每張佔兩軌，第二列兩張往中間推，五張寬度完全一樣，
    不會出現「四張加一張落單」。改卡片張數時這裡要一起改。 */
 .hm-grid5{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(12px,1.6vw,18px);}
@@ -1232,8 +1232,8 @@ button:focus-visible{border-radius:4px;}
 .hm-c-n,.hm-c-auto{position:absolute;top:10px;left:10px;font-style:normal;font-weight:700;}
 .hm-c-n{display:flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:999px;background:var(--nx-o);color:#fff;font-size:12px;}
 .hm-c-auto{padding:3px 8px;border-radius:999px;background:var(--nx-bg2);color:var(--nx-t3);font-size:11px;}
-.hm-c{display:flex;flex-direction:column;padding:clamp(16px,1.8vw,20px);border-radius:20px;background:var(--nx-bg2);}
-.hm-c-vis{position:relative;display:flex;align-items:center;justify-content:center;height:104px;margin-bottom:16px;border-radius:14px;background:#fff;}
+.hm-c{display:flex;flex-direction:column;padding:clamp(18px,2vw,24px);border:1px solid var(--nx-bd);border-radius:16px;background:#fff;}
+.hm-c-vis{position:relative;display:flex;align-items:center;justify-content:center;height:104px;margin-top:auto;padding-top:18px;border-radius:14px;}
 .hm-c h3{margin-bottom:8px;font-size:clamp(15px,1.6vw,16px);font-weight:700;line-height:1.5;letter-spacing:-.01em;text-wrap:pretty;}
 .hm-c p{font-size:clamp(13px,1.4vw,14px);line-height:1.8;color:var(--nx-t2);text-wrap:pretty;}
 /* 痛點卡的兩邊對比。右邊是會痛的那個數字，用警示色；#B84A3E 對白底 5.14:1，過 AA */
@@ -1260,6 +1260,30 @@ button:focus-visible{border-radius:4px;}
 .hm-v-bars i{width:16px;border-radius:4px 4px 0 0;background:var(--nx-os);}
 .hm-v-bars i:last-child{background:var(--nx-warn);}
 .hm-loop-foot{margin-top:clamp(20px,2.6vw,30px);font-size:clamp(15px,1.6vw,17px);line-height:1.8;color:var(--nx-t2);text-wrap:pretty;}
+/* 卡牆（2026-12-01）：一張通欄大卡＋三張小卡。白底、細邊、視覺切齊卡片下緣。
+   大卡的手機圖是刻意切掉下半部的，靠 overflow hidden，不是圖本身被裁。 */
+.hm-h2-sub{margin-bottom:10px;}
+.hm-bento-lead{margin-bottom:clamp(20px,2.6vw,30px);font-size:clamp(14px,1.5vw,16px);line-height:1.8;color:var(--nx-t2);}
+.hm-bento{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.6vw,18px);}
+.hm-b{position:relative;display:flex;flex-direction:column;padding:clamp(18px,2vw,24px);border:1px solid var(--nx-bd);border-radius:16px;background:#fff;overflow:hidden;}
+.hm-b h3{margin-bottom:8px;padding-right:46px;font-size:clamp(15px,1.6vw,17px);font-weight:700;line-height:1.5;letter-spacing:-.01em;text-wrap:pretty;}
+.hm-b p{font-size:clamp(13px,1.4vw,14px);line-height:1.8;color:var(--nx-t2);text-wrap:pretty;}
+.hm-b-badge{position:absolute;top:clamp(18px,2vw,24px);right:clamp(18px,2vw,24px);left:auto;}
+.hm-b-vis{display:flex;align-items:flex-end;justify-content:center;margin-top:auto;padding-top:22px;min-height:96px;}
+.hm-b-wide{grid-column:1 / -1;flex-direction:row;align-items:flex-start;gap:clamp(18px,3vw,40px);padding-bottom:0;}
+.hm-b-wide .hm-b-txt{flex:1 1 auto;min-width:0;padding-bottom:clamp(18px,2vw,24px);}
+.hm-b-wide h3{padding-right:0;font-size:clamp(17px,2vw,21px);}
+.hm-b-wide p{max-width:30em;}
+.hm-b-mini{margin-top:18px;}
+.hm-b-shot{flex:0 0 auto;align-self:flex-end;width:clamp(230px,28vw,320px);max-height:clamp(185px,23vw,250px);overflow:hidden;}
+.hm-b-shot img{display:block;width:100%;height:auto;}
+@media(max-width:860px){.hm-bento{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:620px){
+  .hm-bento{grid-template-columns:minmax(0,1fr);}
+  .hm-b-wide{flex-direction:column;gap:0;padding-bottom:0;}
+  .hm-b-wide .hm-b-txt{padding-bottom:0;}
+  .hm-b-shot{align-self:center;width:min(300px,86%);max-height:200px;margin-top:18px;}
+}
 
 /* 可用餘額算式卡。放在 .nx-band 上，所以卡片用白底才有層次 */
 /* 兩個數字對照。只給結論不給算式：公式本身不是商業機密，但攤成五行明細讀起來像報表，
@@ -3498,13 +3522,13 @@ function Home({ setPage, isAdmin, trustStats, setTrustStats }) {
           <div className="hm-grid5">
             {HM_PAIN.map(([t, d, a, b]) => (
               <article className="hm-c rv" key={t}>
+                <h3>{t}</h3>
+                <p>{d}</p>
                 <div className="hm-c-vis hm-c-vs">
                   <div><span>{a[0]}</span><b>{a[1]}</b></div>
                   <i aria-hidden="true" />
                   <div className="hm-c-vs-bad"><span>{b[0]}</span><b>{b[1]}</b></div>
                 </div>
-                <h3>{t}</h3>
-                <p>{d}</p>
               </article>
             ))}
           </div>
@@ -3566,32 +3590,38 @@ function Home({ setPage, isAdmin, trustStats, setTrustStats }) {
       <section className="hm-sec nx-anchor" id="month">
         <div className="nx-in">
           <p className="nx-eyebrow" style={{ marginBottom: 12 }}>一個月走一圈</p>
-          <h2 className="nx-h2 hm-h2">系統化管理財務</h2>
-          <div className="hm-loop">
-            <div className="hm-loop-g hm-loop-you">
-              <p className="hm-loop-lb">你只要做這兩件事</p>
-              <div className="hm-loop-cards">
-                {HM_LOOP_YOU.map(([t, d, vis], i) => (
-                  <article className="hm-c rv" key={t}>
-                    <div className="hm-c-vis"><i className="hm-c-n">{i + 1}</i>{vis}</div>
-                    <h3>{t}</h3>
-                    <p>{d}</p>
-                  </article>
-                ))}
+          <h2 className="nx-h2 hm-h2 hm-h2-sub">系統化管理財務</h2>
+          {/* 2026-12-01 改成卡牆排版：一張通欄大卡放真截圖，下面三張小卡。
+              原本的兩組（你做／系統做）靠卡片上的徽章保留：橘色數字＝你要做，灰色「自動」＝系統做，
+              分組的意思也寫進 h2 下面那一句。改回兩欄分組版的話，徽章與 hm-bento 這組樣式要一起拿掉。 */}
+          <p className="hm-bento-lead">你只要做兩件事，其餘系統自動處理。</p>
+          <div className="hm-bento">
+            <article className="hm-b hm-b-wide rv">
+              <div className="hm-b-txt">
+                <i className="hm-c-n hm-b-badge">1</i>
+                <h3>{HM_LOOP_YOU[0][0]}</h3>
+                <p>{HM_LOOP_YOU[0][1]}</p>
+                <div className="hm-b-mini">{HM_LOOP_YOU[0][2]}</div>
               </div>
-            </div>
-            <div className="hm-loop-g hm-loop-sys">
-              <p className="hm-loop-lb">剩下的，系統自動處理</p>
-              <div className="hm-loop-cards">
-                {HM_LOOP_SYS.map(([t, d, vis]) => (
-                  <article className="hm-c rv" key={t}>
-                    <div className="hm-c-vis"><i className="hm-c-auto">自動</i>{vis}</div>
-                    <h3>{t}</h3>
-                    <p>{d}</p>
-                  </article>
-                ))}
+              <div className="hm-b-shot">
+                <img src={HM_SHOT + "budget.webp"} width="940" height="1175" loading="lazy"
+                  alt="88La財務導航 預算頁：四步驟分配，步驟一盤點收入總額 $35,500，步驟三你想怎麼分配 $31,500，待分配 $4,000" />
               </div>
-            </div>
+            </article>
+            <article className="hm-b rv">
+              <i className="hm-c-n hm-b-badge">2</i>
+              <h3>{HM_LOOP_YOU[1][0]}</h3>
+              <p>{HM_LOOP_YOU[1][1]}</p>
+              <div className="hm-b-vis">{HM_LOOP_YOU[1][2]}</div>
+            </article>
+            {HM_LOOP_SYS.map(([t, d, vis]) => (
+              <article className="hm-b rv" key={t}>
+                <i className="hm-c-auto hm-b-badge">自動</i>
+                <h3>{t}</h3>
+                <p>{d}</p>
+                <div className="hm-b-vis">{vis}</div>
+              </article>
+            ))}
           </div>
           <div className="hm-when">
             <div className="hm-when-c">
@@ -3632,7 +3662,7 @@ function Home({ setPage, isAdmin, trustStats, setTrustStats }) {
 
       {/* 第 5 段 錢怎麼分：回答痛點 3「預算不知道怎麼分配才適合自己」。
           版型沿用參考範例的左文右圖兩欄，右邊是 App 實際畫面的重點，不是裝飾圖 */}
-      <section className="nx-band hm-sec">
+      <section className="hm-sec">
         <div className="nx-in">
           <div className="hm-feat">
             <div className="hm-feat-txt">
