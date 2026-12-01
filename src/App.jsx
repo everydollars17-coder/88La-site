@@ -1508,21 +1508,6 @@ button:focus-visible{border-radius:4px;}
 .ap-month-dark p{color:rgba(252,250,246,.78);}
 .ap-month-link{margin-top:auto;padding-top:14px;font-size:15px;font-weight:700;color:var(--nx-dt);text-decoration:underline;text-underline-offset:3px;}
 .ap-month-link:hover{color:var(--nx-dl);}
-/* 月中診斷（2026-12-01 Barbara）：項目名稱照 App 月中「本月重點」的區塊，不另外發明功能 */
-.ap-mid{margin-top:clamp(14px,2vw,20px);padding:clamp(20px,2.4vw,26px);border:1px solid var(--nx-bd);border-radius:20px;background:var(--nx-card);}
-.ap-mid-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-bottom:14px;}
-.ap-mid-head h3{font-size:clamp(17px,1.9vw,20px);font-weight:700;line-height:1.4;}
-.ap-mid-head p{font-size:clamp(13px,1.5vw,15px);line-height:1.8;color:var(--nx-t2);}
-.ap-mid-body{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(16px,2.6vw,32px);align-items:start;}
-.ap-mid-shot{margin:0;}
-.ap-mid-shot img{display:block;width:100%;height:auto;border-radius:20px;border:1px solid var(--nx-bd);background:#F3EEE9;box-shadow:0 12px 28px -14px rgba(61,26,10,.25);}
-.ap-mid-shot figcaption{margin-top:10px;text-align:center;font-size:12.5px;color:var(--nx-t3);}
-.ap-mid-list{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(10px,1.4vw,14px);list-style:none;margin:0;padding:0;}
-.ap-mid-list li{padding:14px;border-radius:14px;background:var(--nx-bg2);}
-.ap-mid-list b{display:block;margin-bottom:4px;font-size:clamp(14px,1.5vw,15px);font-weight:700;color:var(--nx-t1);}
-.ap-mid-list span{font-size:13px;line-height:1.7;color:var(--nx-t2);}
-.ap-mid-note{margin-top:12px;font-size:13px;line-height:1.8;color:var(--nx-t3);}
-@media(max-width:700px){.ap-mid-body{grid-template-columns:minmax(0,1fr);}.ap-mid-shot{max-width:320px;margin-inline:auto;}}
 .ap-opt{display:flex;flex-wrap:wrap;align-items:center;gap:clamp(12px,2vw,24px);margin-top:clamp(14px,2vw,20px);padding:clamp(18px,2.2vw,24px);}
 .ap-opt>b{font-size:clamp(15px,1.7vw,17px);font-weight:700;}
 .ap-opt>div{display:flex;flex-wrap:wrap;gap:10px;}
@@ -5363,6 +5348,9 @@ const AP_GALLERY = [
     "88La財務導航 信用卡帳期管理：三張卡的結帳日、繳費日與還款方式"],
   ["accounts.webp", "帳戶與淨資產", "帳戶依用途分組，淨資產、總資產與負債放在同一頁看。",
     "88La財務導航 帳戶管理：淨資產 $52,000、總資產與負債、帳戶群組與各帳戶餘額"],
+  // 2026-12-01 Barbara：月中會看到哪些診斷。示範帳號在示範月份 15 號的消費診斷畫面，scripts/build_app_demo.mjs 產生、套同款外框
+  ["mid-diagnosis.webp", "月中消費診斷", "月中打開消費診斷，先看可用餘額、需要你決定的事、月底前要付的、預算提醒和本月目標，不先下結論。",
+    "88La財務導航 月中消費診斷：可用餘額 $8,346、含今天剩 16 天，需要你決定兩張信用卡的卡費怎麼準備，月底前要付的娛樂 $500"],
 ];
 const GD_SETUP = [
   ["填入你手上有多少錢", "到「帳戶」新增你的帳戶，依照「專款專用」概念，將每個帳戶賦予一個角色、用途。金額之後靠記帳自己更新。",
@@ -6268,15 +6256,6 @@ const AP_FAQ = [
   ["要怎麼登入？", "Google 一鍵登入，或用 Email 註冊。"],
 ];
 
-// 月中診斷項目（2026-12-01 Barbara 要求新增介紹）：名稱照 88la-finance 月中「本月重點」的區塊名稱
-const AP_MID_ITEMS = [
-  ["可用餘額", "扣掉已花的錢、卡費預留和儲蓄，這個月還能花多少，平均每天可以用多少。"],
-  ["需要你決定", "像是這期卡費打算怎麼準備，先處理最急的一件。"],
-  ["月底前要付的", "已經安排好、還沒看到付款紀錄的固定支出。"],
-  ["預算提醒", "哪一類已經花超過預算。"],
-  ["本月目標", "儲蓄目標已經存多少、還差多少。"],
-];
-
 function AppPage({ appContent, setAppContent, isAdmin, setPage, demoStory, setDemoStory, products }) {
   // 跟首頁共用同一支捲動淡入，不另外寫一套
   const pageRef = useRef(null);
@@ -6359,26 +6338,6 @@ function AppPage({ appContent, setAppContent, isAdmin, setPage, demoStory, setDe
                 muted autoPlay loop playsInline preload="metadata" width="720" height="1280" aria-label="88La財務導航月底診斷示範" />
               <a className="ap-month-link" {...DEMO_REPORT_LINK}>在試玩版看診斷 →</a>
             </article>
-          </div>
-          <div className="ap-mid rv">
-            <div className="ap-mid-head">
-              <p className="ap-month-when" style={{ margin: 0 }}>月中 · 隨時看現在</p>
-              <h3>月中打開消費診斷，會看到這些</h3>
-            </div>
-            <div className="ap-mid-body">
-              {/* 示範帳號在示範月份 15 號真的打開消費診斷的畫面，由 scripts/build_app_demo.mjs 產生，不是示意圖 */}
-              <figure className="ap-mid-shot">
-                <img src={HM_SHOT + "mid-diagnosis.webp"} width="676" height="1792" loading="lazy"
-                  alt="月中打開消費診斷的畫面：可用餘額 $8,346、含今天剩 16 天，需要你決定兩張信用卡的卡費怎麼準備，月底前要付的娛樂 $500，預算提醒保險與購物已超支，儲蓄目標還差 $4,000" />
-                <figcaption>示範帳號小琳，月中 15 號的畫面</figcaption>
-              </figure>
-              <ul className="ap-mid-list">
-                {AP_MID_ITEMS.map(([label, body]) => (
-                  <li key={label}><b>{label}</b><span>{body}</span></li>
-                ))}
-              </ul>
-            </div>
-            <p className="ap-mid-note">月中只看現在要顧的事，不先下結論。月份結束後，才會整理成完整診斷和下個月的安排。</p>
           </div>
           <div className="nx-card ap-opt">
             <b>有需要再用</b>

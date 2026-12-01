@@ -401,8 +401,9 @@ const prepare = () => prepareOn(page);
 /* 2026-12-01 Barbara：官網 App 頁月中介紹要放真的月中診斷畫面。用上面那個 15 號的頁面打開消費診斷，
    畫面由 App 與正式引擎自己畫（開發伺服器 /__demo/deep-report 即時算），這裡只拔 demo 鎖點、截「本月重點」。 */
 {
-  const MID_SHOT = join(ROOT, 'public', 'app-shots', 'mid-diagnosis.png'); // 產生後轉成 mid-diagnosis.webp（PIL，quality 88），官網用 webp
-  await midPage.setViewportSize({ width: 390, height: 844 });
+  const MID_SHOT = join(ROOT, 'public', 'app-shots', 'mid-diagnosis.png'); // 套上「App 真正長這樣」同款外框後存成 mid-diagnosis.webp
+  // 高度 783＝外框螢幕在狀態列以下的比例（437×877，見 scripts/app_shot_frame.py），整個 App 畫面含底部導覽剛好放得下
+  await midPage.setViewportSize({ width: 390, height: 783 });
   await midPage.evaluate(() => { window.go('report'); window.setReportTab?.('overview'); });
   await midPage.waitForFunction(() => document.querySelector('#diag-month-focus [data-mf-section="hero"]'), null, { timeout: 30000 });
   await midPage.waitForTimeout(2500);
@@ -426,10 +427,17 @@ const prepare = () => prepareOn(page);
   await midPage.waitForTimeout(1500);
   const locked = await midPage.evaluate(() => /開始使用後解鎖/.test(document.getElementById('diag-month-focus-shot')?.innerText || ''));
   if (locked) throw new Error('月中診斷截圖仍有 demo 鎖點');
-  await midPage.locator('#diag-month-focus-shot').screenshot({ path: MID_SHOT });
+  // 官網「App 真正長這樣」那幾張是整個手機畫面（含 App 頂端與底部導覽），這裡也截整個畫面再套外框
+  await midPage.evaluate(() => {
+    document.querySelectorAll('[style*="visibility: hidden"]').forEach(el => { el.style.visibility = ''; });
+    window.scrollTo(0, 0);
+  });
+  await midPage.waitForTimeout(500);
+  await midPage.screenshot({ path: MID_SHOT });
   try {
-    execFileSync('python3', ['-c', `from PIL import Image\nimport os\nsrc=${JSON.stringify(MID_SHOT)}\nImage.open(src).save(src[:-4]+'.webp','WEBP',quality=88,method=6)\nos.remove(src)`]);
-  } catch (error) { throw new Error(`月中診斷截圖轉 webp 失敗（需要 python3 與 PIL）：${error.message}`); }
+    execFileSync('python3', [join(ROOT, 'scripts', 'app_shot_frame.py'), MID_SHOT, MID_SHOT.replace(/\.png$/, '.webp')], { cwd: ROOT });
+    execFileSync('rm', ['-f', MID_SHOT]);
+  } catch (error) { throw new Error(`月中診斷截圖套外框失敗（需要 python3 與 PIL）：${error.message}`); }
   console.log('月中診斷截圖  public/app-shots/mid-diagnosis.webp');
 }
 await midContext.close();
