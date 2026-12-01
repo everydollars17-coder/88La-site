@@ -135,7 +135,10 @@ const page = await context.newPage();
 /* 假時鐘照真實時間走（install 不凍結時間）。示範資料在載入時依「今天」產生；只有抓診斷頁那一刻
    才把時鐘調到月份結束隔天，因為 App 的月份狀態只看今天日期（main.js _monthStatusLocal，MC-5）。 */
 const realNow = new Date();
-await page.clock.install({ time: realNow });
+/* 2026-12-01：畫面的「今天」也要落在示範月份的最後一天（中午）。原本用真實今天，示範資料是上個月，
+   月初跑就變成「上個月的繳費日已經過了」，首頁出現學生貸款、信用卡已逾期（線上版就是這樣）。 */
+const demoScreenNow = new Date(realNow.getFullYear(), realNow.getMonth(), 0, 12, 0, 0);
+await page.clock.install({ time: demoScreenNow });
 
 /* 2026-12-01 Barbara 裁決：示範頁顯示上個月。
    示範資料以「今天」為基準生成，當月交易還會等比壓縮到今天為止（demoData.js 的 _now／_ym），
@@ -220,7 +223,29 @@ if (monthStatus !== 'CLOSED' || diagnosisStatus !== 'FINALIZED' || pending.lengt
   throw new Error(`注入答案後診斷仍未完成（month=${monthStatus}，diagnosis=${diagnosisStatus}，未答 ${pending.length} 題：`
     + pending.map(q => q.key).join('、') + '）。App 的題目可能改過，請對照 diagnosisModel.questions 更新 DIAG_ANSWERS');
 }
-const openFocus = openResponse.appCurrentMonthFocus;
+/* 2026-12-01 Barbara：官網要說明「月中會看到哪些診斷」。原本「月中」預覽拿的是月底那份資料
+   （剩 1 天、可用餘額就是月底數字），不是真的月中。示範資料 2026-12-01 起照日期產生，
+   這裡另外開一個頁面，把示範資料基準與畫面今天都放在示範月份 15 號中午，取那一刻的快照，
+   交給同一支正式引擎算月中的本月重點。只算資料，不另外寫任何金額或文字。 */
+const midDate = new Date(demoBase.getFullYear(), demoBase.getMonth(), 15, 12, 0, 0);
+const midContext = await browser.newContext({ viewport: { width: 390, height: 800 }, serviceWorkers: 'block' });
+const midPage = await midContext.newPage();
+await midPage.clock.install({ time: midDate });
+await midPage.route('**/demoData.js*', async route => {
+  const response = await route.fetch();
+  const body = await response.text();
+  if (!body.includes(DEMO_NOW_NEEDLE)) throw new Error('月中快照攔不到示範資料的時間基準');
+  await route.fulfill({ status: 200, contentType: 'application/javascript; charset=utf-8',
+    body: body.replace(DEMO_NOW_NEEDLE, `const _now = new Date(${midDate.getFullYear()}, ${midDate.getMonth()}, ${midDate.getDate()});`) });
+});
+await midPage.goto(SRC_URL, { waitUntil: 'networkidle' });
+await midPage.waitForTimeout(6000);
+const midSnapshot = await midPage.evaluate(() => window.__88laBuildDeepReportSnapshot?.());
+await midContext.close();
+if (!midSnapshot?.context || midSnapshot.month !== snapshot.month) throw new Error(`月中快照月份不對：${midSnapshot?.month}，應為 ${snapshot.month}`);
+const midResponse = buildDeepReportEngineResponse(structuredClone(midSnapshot));
+if (midResponse?.diagnosisModel?.monthState?.status !== 'OPEN') throw new Error(`月中快照應為進行中，實際 ${midResponse?.diagnosisModel?.monthState?.status}`);
+const openFocus = midResponse.appCurrentMonthFocus;
 const closedFocus = answered.appCurrentMonthFocus;
 const closedTopDiagnosis = answered.appTopDiagnoses?.[0] || closedFocus?.mainImpact || null;
 const closedGoal = closedFocus?.unfinishedGoals?.[0] || null;
@@ -252,7 +277,7 @@ const demoPhonePreview = {
       planned: Number(item.planned) || 0,
       actual: Number(item.actual) || 0,
     })),
-    nextMonthCardDue: Number(openResponse?.diagnosisModel?.metrics?.cards?.nextMonthDueAmount) || 0,
+    nextMonthCardDue: Number(midResponse?.diagnosisModel?.metrics?.cards?.nextMonthDueAmount) || 0,
   },
   complete: {
     stateLabel: '本月已結束',
@@ -298,6 +323,20 @@ await page.route('**/demoReportPayload.js*', route => route.fulfill({
   contentType: 'application/javascript; charset=utf-8',
   body: 'export const DEMO_REPORT_PAYLOAD = ' + JSON.stringify(frozen) + ';',
 }));
+/* 2026-12-01 起 88la-finance 的示範診斷不再讀 demoReportPayload.js，改成把快照 POST 到開發伺服器
+   /__demo/deep-report 由正式引擎即時算（dev/demoLiveReport.mjs，回 {data} 或 kind=html 時回 {html}）。
+   這裡攔同一個路徑，回答完題、月份已結束的那份結果；上面舊路徑的攔截留著給舊版 App。 */
+let liveReportIntercepted = 0;
+await page.route('**/__demo/deep-report', route => {
+  liveReportIntercepted += 1;
+  let kind = '';
+  try { kind = JSON.parse(route.request().postData() || '{}').kind || ''; } catch {}
+  return route.fulfill({
+    status: 200,
+    contentType: 'application/json; charset=utf-8',
+    body: JSON.stringify(kind === 'html' ? { html: frozen.userReportHtml || '' } : { data: frozen }),
+  });
+});
 await page.reload({ waitUntil: 'networkidle' });
 await page.waitForTimeout(6000);
 console.log('診斷完成態    答完 ' + Object.keys(answers).length + ' 題，月份 ' + monthStatus + '，診斷 ' + diagnosisStatus);
@@ -387,7 +426,7 @@ for (const p of PAGES) {
   }
   await prepare();
   grabbed[p] = await page.evaluate(pg => document.getElementById('pg-' + pg)?.innerHTML || '', p);
-  if (p === 'report') await page.clock.setSystemTime(new Date());
+  if (p === 'report') await page.clock.setSystemTime(demoScreenNow);
   console.log(String(p).padEnd(14), String(grabbed[p].length).padStart(7), 'bytes');
 }
 
@@ -804,7 +843,7 @@ const SHELL_JS = `
 `;
 
 const PAGE_LABEL = {
-  dashboard: '快訊', budget: '預算', ledger: '記帳明細', monthly: '月度檢視',
+  dashboard: '快訊', budget: '預算', ledger: '記帳明細', monthly: '消費地圖',
   credit: '信用卡', report: '診斷', notes: '筆記', accounts: '帳戶管理',
   'savings-mgr': '目標追蹤', wishlist: '願望清單', debts: '負債追蹤',
 };

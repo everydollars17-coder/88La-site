@@ -1,16 +1,35 @@
 // 自動產生，請勿手改。來源由 scripts/build_app_demo.mjs 鎖定。
 export const DEMO_PHONE_PREVIEW_GENERATED = Object.freeze({
-  "sourceId": "99ac5c25528086df6d4de12eaec9c16e66d0adc8",
+  "sourceId": "6526235b7ff0ac3cf1e672ef55bad38d6cc44470",
   "progress": {
-    "stateLabel": "本月最後結果",
+    "stateLabel": "本月目前",
     "balanceLabel": "可用餘額",
-    "balance": 0,
-    "daysRemaining": 0,
-    "activityHeading": "目前沒有待繳款項",
-    "activityItems": [],
-    "budgetAlertCount": 0,
-    "budgetAlerts": [],
-    "goals": [],
+    "balance": 8346,
+    "daysRemaining": 16,
+    "activityHeading": "月底前還有 1 項待處理",
+    "activityItems": [
+      {
+        "label": "娛樂",
+        "amount": 500,
+        "body": "這是本月已經安排好的固定支出，目前還沒看到付款紀錄。",
+        "completed": false
+      }
+    ],
+    "budgetAlertCount": 2,
+    "budgetAlerts": [
+      {
+        "label": "保險",
+        "budget": 1200,
+        "actual": 4800
+      }
+    ],
+    "goals": [
+      {
+        "label": "儲蓄目標",
+        "planned": 8000,
+        "actual": 4000
+      }
+    ],
     "nextMonthCardDue": 0
   },
   "complete": {

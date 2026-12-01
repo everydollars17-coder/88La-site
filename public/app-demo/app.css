@@ -2389,3 +2389,138 @@ body.card-shortfall-page-open{overflow:hidden}
 .rn-item.rn-old{padding:7px 14px;margin-bottom:4px}
 .rn-item.rn-old .rn-title{font-weight:500;font-size:13px}
 .rn-divider{font-size:12px;color:#767676;margin:14px 4px 6px}
+/* 月度檢視「支出類別統計」長條排行（2026-11-30 Barbara 選丙） */
+.monthly-cat-card{padding:14px 16px}
+.monthly-cat-summary{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid #FFE0CC}
+.monthly-cat-summary-total{font-size:22px;font-weight:700;color:#1A1A1A}
+.monthly-cat-summary-meta{font-size:12px;color:#767676}
+.monthly-cat-row{padding:10px 0;border-bottom:1px solid #FFE0CC}
+.monthly-cat-row:last-child{border-bottom:none;padding-bottom:2px}
+.monthly-cat-line1{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px}
+.monthly-cat-name{font-weight:600;min-width:0;overflow-wrap:anywhere}
+.monthly-cat-amount{font-weight:700;white-space:nowrap}
+.monthly-cat-track{height:10px;background:#F0EDE9;border-radius:6px;overflow:hidden;margin-top:6px}
+.monthly-cat-fill{height:100%;border-radius:6px}
+.monthly-cat-line2{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:#767676;margin-top:4px}
+/* 月度檢視「哪一天花最多？」三格重點（2026-11-30 Barbara 選甲） */
+.monthly-peak-facts{display:grid;gap:8px}
+.monthly-peak-fact{display:grid;grid-template-columns:auto 1fr auto;align-items:baseline;column-gap:10px;row-gap:4px;padding:10px 12px;background:#F0EDE9;border-radius:8px}
+.monthly-peak-k{font-size:12px;color:#767676;white-space:nowrap}
+.monthly-peak-d{font-size:14px;font-weight:600;min-width:0}
+.monthly-peak-v{font-size:15px;font-weight:700;white-space:nowrap;color:#1A1A1A}
+.monthly-peak-sub{grid-column:2 / 4;font-size:11px;color:#767676;overflow-wrap:anywhere}
+.monthly-peak-tip{border-top:1px solid #F0EDE9;margin-top:12px;padding-top:10px;font-size:12px;line-height:1.6;color:#1A1A1A}
+/* 月度檢視月曆熱度＋三格重點搬進月曆卡片（2026-11-30 Barbara 選乙，版面照消費地圖示意圖）：顏色只算日常花費，跟「花最多的一天」同一份 */
+.monthly-calendar-title{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid #FFE0CC;color:#C85A14;font-size:16px;font-weight:700;letter-spacing:0}
+.monthly-calendar-title small{color:#767676;font-size:11px;font-weight:400}
+.monthly-calendar-grid{gap:4px}
+.monthly-calendar-weekday{font-size:10px;font-weight:400}
+.monthly-calendar-day{min-height:54px;align-items:flex-start;justify-content:flex-start;padding:4px 5px;border-radius:6px;background:#F3EEE9;text-align:left}
+.monthly-calendar-day:hover{background:#ECE5DE}
+.monthly-calendar-date{min-height:0;font-size:11px;font-weight:500;justify-content:flex-start}
+.monthly-calendar-amounts{margin-top:4px;font-size:9px;letter-spacing:-.02em}
+.monthly-calendar-day.heat-1,.monthly-heat-scale i.heat-1{background:#F6D4BD}
+.monthly-calendar-day.heat-2,.monthly-heat-scale i.heat-2{background:#EBA878}
+.monthly-calendar-day.heat-3,.monthly-heat-scale i.heat-3{background:#D9783C}
+.monthly-calendar-day.heat-4,.monthly-heat-scale i.heat-4{background:#C85A14}
+.monthly-heat-scale i.heat-0{background:#F3EEE9}
+.monthly-calendar-day.heat-1 .monthly-calendar-expense,.monthly-calendar-day.heat-2 .monthly-calendar-expense{color:#3D3030}
+.monthly-calendar-day.heat-1 .monthly-calendar-income,.monthly-calendar-day.heat-2 .monthly-calendar-income{color:#2A6040}
+.monthly-calendar-day.heat-3 .monthly-calendar-date,.monthly-calendar-day.heat-4 .monthly-calendar-date,.monthly-calendar-day.heat-3 .monthly-calendar-expense,.monthly-calendar-day.heat-4 .monthly-calendar-expense,.monthly-calendar-day.heat-3 .monthly-calendar-income,.monthly-calendar-day.heat-4 .monthly-calendar-income{color:#FFFFFF}
+.monthly-calendar-day.is-selected{box-shadow:inset 0 0 0 2px #A84810}
+.monthly-calendar-fixed{position:absolute;right:5px;bottom:5px;width:4px;height:4px;border-radius:50%;background:#767676}
+.monthly-calendar-fixed.is-legend{position:static;display:inline-block;margin-right:5px;vertical-align:middle}
+.monthly-calendar-day.heat-3 .monthly-calendar-fixed,.monthly-calendar-day.heat-4 .monthly-calendar-fixed{background:#FFFFFF}
+.monthly-heat-legend{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:10px;color:#767676}
+.monthly-heat-scale{display:inline-flex;align-items:center;gap:4px}
+.monthly-heat-scale i{display:inline-block;width:14px;height:10px;border-radius:4px}
+.monthly-peak-wrap{margin-top:14px;padding-top:14px;border-top:1px solid #F0EDE9}
+/* 類別格子圖（2026-11-30 照消費地圖示意圖） */
+.monthly-cat-card{margin-bottom:16px}
+.monthly-cat-treemap{position:relative;width:100%;aspect-ratio:1.25/1;max-width:100%;margin:12px 0 4px;border-radius:6px;overflow:hidden}
+.monthly-cat-cell{position:absolute;box-sizing:border-box;border:2px solid #FFFFFF;border-radius:6px;padding:6px 7px;overflow:hidden;color:#FFFFFF}
+.monthly-cat-cell-name{display:block;font-size:13px;font-weight:700;white-space:nowrap}
+.monthly-cat-cell-amount{display:block;font-size:11px;white-space:nowrap;opacity:.92}
+/* 窄螢幕金額完整顯示（格子左右留白縮小、字縮一級）；格子圖金額可換行 */
+.monthly-calendar-day{padding:4px 3px}
+.monthly-calendar-amounts{font-size:8px;letter-spacing:-.04em}
+.monthly-calendar-amounts>span{overflow:visible;text-overflow:clip}
+.monthly-cat-cell-amount{white-space:normal;line-height:1.3}
+/* 2026-11-30 Barbara：月曆下方收入／支出／收支差額改成三格小方塊（文字不變）；月度檢視標題跟內容分開 */
+.monthly-calendar-totals{gap:6px;margin-top:14px;padding-top:14px;font-size:11px}
+.monthly-calendar-totals>span{display:block;padding:9px 4px;border-radius:8px;background:#F5F0EB;text-align:center;white-space:nowrap}
+.monthly-calendar-totals>span:nth-child(2),.monthly-calendar-totals>span:last-child{text-align:center}
+.monthly-calendar-total-note{margin:8px 0 0;font-size:11px;font-weight:400;text-align:left}
+#pg-monthly>.bar-o{border-radius:8px;border-bottom:none;margin-bottom:12px;box-shadow:0 2px 12px rgba(0,0,0,0.05)}
+/* 本月收支總覽（2026-11-30 搬到頁面最上面） */
+.monthly-overview-card{margin-bottom:16px;padding:16px 18px}
+.monthly-overview-card .monthly-calendar-totals{margin-top:0;padding-top:0;border-top:none}
+.monthly-overview-diff{margin:6px 0 0;color:#767676;font-size:11px;line-height:1.5}
+.monthly-overview-card .monthly-calendar-totals{grid-template-columns:1fr 1fr}
+/* 類別清單前 5 名、其他收起來（2026-11-30） */
+.monthly-cat-more{border-top:1px solid #FFE0CC}
+.monthly-cat-more>summary{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 0 4px;color:#C85A14;font-size:13px;font-weight:600;cursor:pointer;list-style:none}
+.monthly-cat-more>summary::-webkit-details-marker{display:none}
+.monthly-cat-more>summary::after{content:"▾";margin-left:4px;font-size:11px}
+.monthly-cat-more[open]>summary::after{content:"▴"}
+.monthly-cat-more-amt{margin-left:auto;color:#767676;font-weight:400}
+.monthly-cat-more .monthly-cat-more-close,.monthly-cat-more[open] .monthly-cat-more-open,.monthly-cat-more[open] .monthly-cat-more-amt{display:none}
+.monthly-cat-more[open] .monthly-cat-more-close{display:inline}
+.monthly-cat-more[open]>summary{padding-bottom:8px}
+/* 需要和想要、花錢時的心情（2026-11-30 Barbara 選甲） */
+.monthly-nw-card{margin-bottom:16px;padding:16px 18px}
+.monthly-nw-split{display:flex;height:14px;border-radius:6px;overflow:hidden;gap:2px;margin:2px 0 10px}
+.monthly-nw-split i{display:block;height:100%;min-width:4px}
+.monthly-nw-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #F0EDE9;font-size:13px}
+.monthly-nw-row:last-child{border-bottom:none}
+.monthly-nw-row>span:first-child{display:flex;align-items:center;gap:6px}
+.monthly-nw-dot{display:inline-block;width:9px;height:9px;border-radius:4px}
+.monthly-nw-count{color:#767676;font-size:11px;margin-left:2px}
+.monthly-mood-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.monthly-mood-tile{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:8px;background:#F5F0EB}
+.monthly-mood-label,.monthly-mood-count{color:#767676;font-size:11px}
+.monthly-mood-tile b{font-size:16px;color:#1A1A1A}
+.monthly-mood-other,.monthly-mood-empty{margin:10px 0 0;color:#767676;font-size:11px;line-height:1.5}
+/* 乙：三格重點收起來；丙：需要想要與心情合成一張（2026-11-30 試看） */
+.monthly-peak-more>summary{display:flex;justify-content:space-between;align-items:center;color:#C85A14;font-size:13px;font-weight:600;cursor:pointer;list-style:none}
+.monthly-peak-more>summary::-webkit-details-marker{display:none}
+.monthly-peak-more>summary::after{content:"▾";font-size:11px}
+.monthly-peak-more[open]>summary::after{content:"▴"}
+.monthly-peak-more .monthly-peak-more-close,.monthly-peak-more[open] .monthly-peak-more-open{display:none}
+.monthly-peak-more[open] .monthly-peak-more-close{display:inline}
+.monthly-peak-more[open]>summary{margin-bottom:12px}
+.monthly-mood-section{margin-top:16px;padding-top:14px;border-top:1px solid #FFE0CC}
+.monthly-section-title{margin-bottom:10px;color:#C85A14;font-size:15px;font-weight:700}
+/* 每頁最上面一列：左邊頁名（快訊頁是問候＋信箱），右邊帳本切換下拉（2026-11-30 Barbara 核准；填色、不要框線） */
+.page-top-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
+.page-top-left{min-width:0}
+.page-top-title,.page-top-greeting{color:#3D3030;font-size:15px;font-weight:700;line-height:1.5;font-family:var(--font-ui)}
+.page-top-email{margin-top:2px;color:#AAAAAA;font-size:10px}
+.view-chip{position:relative;z-index:30;flex-shrink:0}
+.view-chip-btn{display:flex;align-items:center;gap:3px;height:28px;padding:0 8px;border:0;border-radius:8px;background:#EFE9E3;color:#5A5050;font:600 12px/1 var(--font-ui);white-space:nowrap;cursor:pointer}
+.view-chip-btn svg{width:11px;height:11px;color:#767676}
+.view-chip.is-shared .view-chip-btn{background:#FBE3D1;color:#C85A14}
+.view-chip.is-shared .view-chip-btn svg{color:#C85A14}
+.view-chip-btn:focus-visible,.view-chip-opt:focus-visible{outline:2px solid #C85A14;outline-offset:2px}
+.view-chip-pop{position:absolute;top:calc(100% + 6px);right:0;width:160px;padding:6px;border:1px solid #E8E0D8;border-radius:8px;background:#FFFFFF;box-shadow:0 8px 24px rgba(0,0,0,.1)}
+.view-chip-pop p{margin:4px 8px 6px;color:#767676;font-size:11px}
+.view-chip-opt{display:flex;align-items:center;justify-content:space-between;width:100%;padding:12px 10px;border:0;border-radius:6px;background:transparent;color:#3D3030;font:500 14px/1 var(--font-ui);text-align:left;cursor:pointer}
+.view-chip-opt.on{background:#F6F1EC;font-weight:700}
+.view-chip-opt svg{width:14px;height:14px;color:#C85A14}
+/* 公費預算頁排版（2026-11-30 Barbara 選甲） */
+.jf-contrib-card{padding:12px;border-radius:8px;background:#F8F8F4;margin-bottom:10px}
+.jf-contrib-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.jf-contrib-name{flex:1;min-width:0;font-weight:600}
+.jf-contrib-del{display:flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border:0;border-radius:6px;background:transparent;color:#767676;cursor:pointer}
+.jf-contrib-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:8px}
+.jf-contrib-grid label{display:block;min-width:0}
+.jf-contrib-grid .inp{width:100%;box-sizing:border-box;min-width:0}
+.jf-contrib-note{width:100%;box-sizing:border-box;color:#767676}
+.jf-add-form{display:grid;gap:10px;margin-bottom:14px}
+.jf-add-row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.jf-add-row2 .inp{width:100%;box-sizing:border-box;min-width:0}
+.jf-add-btn{width:100%}
+.jf-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid #EBEBEB}
+.jf-allocation-state{font-size:12px;color:#767676}
+.jf-actions-btns{display:flex;gap:8px;margin-left:auto}
+.jf-actions-btns button{white-space:nowrap}
