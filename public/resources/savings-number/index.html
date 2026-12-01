@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>找到你的存錢數字｜88La</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --o1: #8f4519;
+    --o2: #b0581f;
+    --o3: #c96b2f;
+    --o4: #d98a55;
+    --o5: #e6aa82;
+    --o6: #f0c9ad;
+    --ink: #2b2420;
+    --sub: #6f625a;
+    --line: #e8ddd5;
+    --bg: #fbf7f3;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    font-size: 16px;
+    line-height: 1.7;
+  }
+  .topbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 10;
+    background: rgba(251, 247, 243, 0.95);
+    border-bottom: 1px solid var(--line);
+    padding: 10px 16px;
+    display: flex; justify-content: center;
+  }
+  .topbar button {
+    background: var(--o3); color: #fff; border: 0;
+    border-radius: 4px; padding: 10px 22px;
+    font: inherit; font-weight: 700; cursor: pointer;
+  }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 76px 16px 48px; }
+  header { margin-bottom: 24px; }
+  .brand { color: var(--o3); font-weight: 700; font-size: 14px; letter-spacing: 1px; }
+  h1 { font-size: 28px; margin: 4px 0 8px; line-height: 1.35; }
+  .lead { color: var(--sub); margin: 0; }
+  .prep {
+    margin-top: 14px; padding: 12px 14px;
+    background: #fff; border: 1px solid var(--line); border-radius: 4px;
+    font-size: 15px; color: var(--sub);
+  }
+  .block {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-top: 3px solid var(--bar);
+    border-radius: 4px;
+    padding: 18px 16px 16px;
+    margin-bottom: 18px;
+  }
+  .step { color: var(--bar); font-weight: 700; font-size: 14px; }
+  h2 { font-size: 20px; margin: 2px 0 6px; }
+  .hint { color: var(--sub); font-size: 14px; margin: 0 0 12px; }
+  .row {
+    display: grid; grid-template-columns: 1fr 130px; gap: 8px;
+    margin-bottom: 8px;
+  }
+  .row input {
+    width: 100%; font: inherit; color: var(--ink);
+    border: 1px solid var(--line); border-radius: 4px;
+    padding: 8px 10px; background: #fff;
+  }
+  .row input.amt { text-align: right; }
+  .row input:focus { outline: 2px solid var(--o5); border-color: var(--o4); }
+  .add {
+    background: none; border: 1px dashed var(--o4); color: var(--o3);
+    border-radius: 4px; padding: 6px 12px; font: inherit; font-size: 14px;
+    cursor: pointer; margin-top: 2px;
+  }
+  .subtotal {
+    display: flex; justify-content: space-between;
+    border-top: 1px solid var(--line); margin-top: 12px; padding-top: 10px;
+    font-weight: 700;
+  }
+  .subtotal span:last-child { color: var(--bar); }
+  .treat {
+    margin-top: 10px; padding: 10px 12px;
+    background: #fdf3ec; border-radius: 4px; font-size: 14px; color: var(--sub);
+  }
+  .calc { font-size: 15px; }
+  .calc div { display: flex; justify-content: space-between; padding: 4px 0; }
+  .calc .minus span:first-child::before { content: "－ "; color: var(--sub); }
+  .result {
+    margin-top: 12px; padding: 16px; text-align: center;
+    background: #fdf3ec; border-radius: 4px;
+  }
+  .result .label { font-size: 15px; color: var(--sub); }
+  .result .num { font-size: 34px; font-weight: 700; color: var(--o3); line-height: 1.3; }
+  .msg { margin: 12px 0 0; font-size: 15px; }
+  .extra-row { display: grid; grid-template-columns: 1fr 130px; gap: 8px; align-items: center; }
+  .extra-row input {
+    width: 100%; font: inherit; text-align: right;
+    border: 1px solid var(--line); border-radius: 4px; padding: 8px 10px;
+  }
+  .cta { display: block; text-decoration: none; text-align: center;
+    border-radius: 4px; padding: 12px; font-weight: 700; margin-top: 10px; }
+  .cta.primary { background: var(--o3); color: #fff; }
+  .cta.secondary { border: 1px solid var(--o3); color: var(--o3); background: #fff; }
+  .cta small { display: block; font-weight: 400; font-size: 13px; opacity: .85; }
+  .print-url { display: none; }
+
+  .site-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; }
+  .site-header .logo { font-size:21px; font-weight:900; color:var(--ink); text-decoration:none; }
+  .site-header .logo .accent { color:var(--o3); }
+  .site-header .tag-pill { font-size:12.5px; color:var(--o2); background:#fdf3ec; border-radius:999px; padding:8px 16px; text-decoration:none; }
+  .more { text-align:center; margin-top:8px; }
+  .more p { color:var(--sub); font-size:14px; margin:0 0 12px; }
+  .more .btns { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+  .more a { padding:10px 20px; border-radius:999px; text-decoration:none; font-weight:700; font-size:14px; }
+  .more .fill { background:var(--o2); color:#fff; }
+  .more .ghost { border:1px solid var(--line); color:var(--ink); background:#fff; }
+  footer { text-align: center; color: var(--sub); font-size: 13px; margin-top: 24px; }
+
+  @media print {
+    @page { size: A4; margin: 14mm; }
+    body { background: #fff; font-size: 13px; }
+    .topbar, .add, .no-print, .site-header, .more { display: none !important; }
+    .wrap { padding: 0; max-width: none; }
+    .block { break-inside: avoid; margin-bottom: 10px; }
+    .row input, .extra-row input { border-color: #ccc; }
+    .cta { border: 1px solid var(--o3) !important; background: #fff !important; color: var(--o3) !important; }
+    .print-url { display: block; font-size: 12px; color: var(--sub); margin-top: 4px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar"><button type="button" onclick="window.print()">填好了存成PDF</button></div>
+
+<main class="wrap">
+  <header class="site-header">
+    <a class="logo" data-la-cta="home" href="https://site.88lamoney.com/?utm_source=resource&amp;utm_medium=brand&amp;utm_campaign=savings-number">88<span class="accent">La</span></a>
+    <a class="tag-pill" data-la-cta="resources" href="https://site.88lamoney.com/resources?utm_source=resource&amp;utm_medium=header&amp;utm_campaign=savings-number">資源工具</a>
+  </header>
+  <header>
+    <h1>找到你的存錢數字</h1>
+    <p class="lead">存了又領出來花，常常不是你不夠努力，而是一開始就訂了一個不適合自己的數字。先算出生活真正需要多少，剩下的，才是你能舒服存下來的錢。</p>
+    <div class="prep">⏱ 大約 10 分鐘<br>📄 建議先打開上個月的帳單、刷卡紀錄或記帳資料，用實際數字填，不要憑感覺估。</div>
+  </header>
+
+  <!-- 1 收入 -->
+  <section class="block" style="--bar: var(--o1)">
+    <div class="step">STEP 1</div>
+    <h2>每月收入</h2>
+    <p class="hint">填每個月實際入帳的金額（扣掉勞健保、稅之後）。收入不固定的話，先填最近三個月裡最低的那個月。</p>
+    <div class="row">
+      <input type="text" value="每月實際入帳" aria-label="項目">
+      <input type="number" inputmode="numeric" min="0" class="amt" id="income" placeholder="0" aria-label="金額">
+    </div>
+  </section>
+
+  <!-- 2 必要固定 -->
+  <section class="block" style="--bar: var(--o2)">
+    <div class="step">STEP 2</div>
+    <h2>必要的固定支出</h2>
+    <p class="hint">每個月一定要付、金額也固定的錢。項目名稱可以直接改。</p>
+    <div class="rows" data-group="fixed"></div>
+    <button type="button" class="add" data-add="fixed">＋ 新增一列</button>
+    <div class="subtotal"><span>小計</span><span id="sum-fixed">0</span></div>
+  </section>
+
+  <!-- 3 必要變動 -->
+  <section class="block" style="--bar: var(--o3)">
+    <div class="step">STEP 3</div>
+    <h2>必要的變動支出</h2>
+    <p class="hint">一定要花，但會跟著生活習慣變動的錢。這一區最容易低估，請以上個月實際花的金額為準。</p>
+    <div class="rows" data-group="variable"></div>
+    <button type="button" class="add" data-add="variable">＋ 新增一列</button>
+    <div class="subtotal"><span>小計</span><span id="sum-variable">0</span></div>
+  </section>
+
+  <!-- 4 非必要 -->
+  <section class="block" style="--bar: var(--o4)">
+    <div class="step">STEP 4</div>
+    <h2>非必要支出</h2>
+    <p class="hint">不一定要花，但能維持生活品質的錢。</p>
+    <div class="rows" data-group="optional"></div>
+    <button type="button" class="add" data-add="optional">＋ 新增一列</button>
+    <div class="row" style="margin-top:12px">
+      <input type="text" value="每月犒賞金" aria-label="項目">
+      <input type="number" inputmode="numeric" min="0" class="amt" id="treat" placeholder="300～500" aria-label="金額">
+    </div>
+    <div class="treat">🎁 犒賞金是留給自己自由花的錢，買杯飲料、買個喜歡的小東西都不用有罪惡感。存錢計畫要能長久，就不能把生活壓到最低。</div>
+    <div class="subtotal"><span>小計（含犒賞金）</span><span id="sum-optional">0</span></div>
+  </section>
+
+  <!-- 5 結果 -->
+  <section class="block" style="--bar: var(--o5)">
+    <div class="step">STEP 5</div>
+    <h2>你的存錢數字</h2>
+    <div class="calc">
+      <div><span>每月收入</span><span id="c-income">0</span></div>
+      <div class="minus"><span>必要固定支出</span><span id="c-fixed">0</span></div>
+      <div class="minus"><span>必要變動支出</span><span id="c-variable">0</span></div>
+      <div class="minus"><span>非必要支出（含犒賞金）</span><span id="c-optional">0</span></div>
+    </div>
+    <div class="result">
+      <div class="label">你目前可以舒服存下的金額</div>
+      <div class="num" id="save">0</div>
+    </div>
+    <p class="msg" id="msg">先從 STEP 1 開始填，這裡會自動算出結果。</p>
+
+    <h2 style="margin-top:20px; font-size:17px">想再多存一點？</h2>
+    <p class="hint">輸入想多存的金額，看看非必要支出要調整成多少。建議只調整非必要支出，犒賞金和必要支出先不要動。</p>
+    <div class="extra-row">
+      <span>每月想多存</span>
+      <input type="number" inputmode="numeric" min="0" id="extra" placeholder="例如 500" aria-label="想多存的金額">
+    </div>
+    <p class="msg" id="extra-msg"></p>
+  </section>
+
+  <!-- 6 下一步 -->
+  <section class="block" style="--bar: var(--o6)">
+    <div class="step">NEXT</div>
+    <h2>數字算出來，只是第一步</h2>
+    <p class="hint" style="font-size:15px; color:var(--ink)">真正難的，是月中超支的時候，怎麼守住這個數字。</p>
+
+    <!-- PDF 搶先名單：Brevo 表單「PDF 搶先名單 2027-01」 -->
+    <a class="cta primary" href="https://62d5c2b3.sibforms.com/serve/MUIFAOgjN9eQrfrvgyskNpRitjfmex9pwxT6EsXx0pBrSP62_b_noaka6iPJwvaUb0lbzNEWBtZknahjAtxk-70S08Me3eZWLNKVQHaQRzzgHN1O4rPr-ovgSfSKMP0J2rBLdWTTgFlx_hgxapRH2RLbWA40GCL5hpzvtGhxwfXaJLa0Ck3fq1tMA4ttKyk8XDdVDsCfuouXLfzm4w==" target="_blank" rel="noopener" data-la-cta="pdf-waitlist" id="cta-pdf">想自己動手練習<small>1 月推出的預算練習手冊，加入搶先名單</small></a>
+    <span class="print-url">搶先名單：請回到線上版頁面點按鈕加入</span>
+
+    <a class="cta secondary" data-la-cta="app" href="https://site.88lamoney.com/app">想讓系統幫你算<small>88La財務導航器</small></a>
+    <span class="print-url">site.88lamoney.com/app</span>
+  </section>
+
+  <div class="more">
+    <p>官網還有更多免費工具和文章，都可以直接使用。</p>
+    <div class="btns">
+      <a class="fill" data-la-cta="resources" href="https://site.88lamoney.com/resources?utm_source=resource&amp;utm_medium=footer&amp;utm_campaign=savings-number">看更多免費資源</a>
+      <a class="ghost" data-la-cta="home" href="https://site.88lamoney.com/?utm_source=resource&amp;utm_medium=footer&amp;utm_campaign=savings-number">回 88La 官網</a>
+    </div>
+  </div>
+  <footer>© 88La｜@every_dollars</footer>
+</main>
+
+<script>
+  var DEFAULTS = {
+    fixed: ["房租／房貸", "電信網路", "訂閱服務", "保險"],
+    variable: ["伙食", "交通", "日用品"],
+    optional: ["娛樂", "治裝", "社交聚餐"]
+  };
+  var STORE_KEY = "88la-savings-number-v1";
+
+  function fmt(n) {
+    var sign = n < 0 ? "-" : "";
+    return sign + Math.abs(Math.round(n)).toLocaleString("zh-TW");
+  }
+  function val(el) {
+    var n = parseFloat(el.value);
+    return isNaN(n) ? 0 : n;
+  }
+
+  function addRow(group, label, amount) {
+    var box = document.querySelector('.rows[data-group="' + group + '"]');
+    var row = document.createElement("div");
+    row.className = "row";
+    row.innerHTML =
+      '<input type="text" aria-label="項目">' +
+      '<input type="number" inputmode="numeric" min="0" class="amt" placeholder="0" aria-label="金額">';
+    row.children[0].value = label || "";
+    if (amount !== undefined && amount !== "") row.children[1].value = amount;
+    box.appendChild(row);
+    row.querySelectorAll("input").forEach(function (i) { i.addEventListener("input", update); });
+  }
+
+  function groupSum(group) {
+    var total = 0;
+    document.querySelectorAll('.rows[data-group="' + group + '"] .amt').forEach(function (i) { total += val(i); });
+    return total;
+  }
+
+  function update() {
+    var income = val(document.getElementById("income"));
+    var fixed = groupSum("fixed");
+    var variable = groupSum("variable");
+    var optionalOnly = groupSum("optional");
+    var treat = val(document.getElementById("treat"));
+    var optional = optionalOnly + treat;
+    var save = income - fixed - variable - optional;
+
+    document.getElementById("sum-fixed").textContent = fmt(fixed);
+    document.getElementById("sum-variable").textContent = fmt(variable);
+    document.getElementById("sum-optional").textContent = fmt(optional);
+    document.getElementById("c-income").textContent = fmt(income);
+    document.getElementById("c-fixed").textContent = fmt(fixed);
+    document.getElementById("c-variable").textContent = fmt(variable);
+    document.getElementById("c-optional").textContent = fmt(optional);
+    document.getElementById("save").textContent = fmt(save);
+
+    var msg = document.getElementById("msg");
+    if (income <= 0) {
+      msg.textContent = "先從 STEP 1 開始填，這裡會自動算出結果。";
+    } else if (save > 0) {
+      msg.textContent = "這就是你現在的起點。如果你覺得這個金額可以接受，就先從這個數字開始存，不用一開始就硬訂一個存不到的目標。";
+    } else if (save === 0) {
+      msg.textContent = "目前剛好打平。可以到下方試算，看看非必要支出調整多少，就能開始存一點。";
+    } else {
+      msg.textContent = "目前的支出超過收入 " + fmt(-save) + " 元。先回頭檢查 STEP 3 有沒有估太高或太低，再看 STEP 4 的非必要支出有哪些可以調整。";
+    }
+
+    var extra = val(document.getElementById("extra"));
+    var em = document.getElementById("extra-msg");
+    if (extra <= 0) {
+      em.textContent = "";
+    } else if (extra > optionalOnly) {
+      em.textContent = "想多存的 " + fmt(extra) + " 元，已經超過非必要支出（不含犒賞金）的 " + fmt(optionalOnly) + " 元。建議先把目標調低一點，不要動到必要支出和犒賞金。";
+    } else {
+      em.textContent = "非必要支出（不含犒賞金）從 " + fmt(optionalOnly) + " 元調整到 " + fmt(optionalOnly - extra) + " 元，每月就能存 " + fmt(save + extra) + " 元。例如少買一件衣服、少去一次聚餐。";
+    }
+
+    save_();
+  }
+
+  function snapshot() {
+    var data = { income: document.getElementById("income").value, treat: document.getElementById("treat").value,
+                 extra: document.getElementById("extra").value, groups: {} };
+    Object.keys(DEFAULTS).forEach(function (g) {
+      data.groups[g] = [];
+      document.querySelectorAll('.rows[data-group="' + g + '"] .row').forEach(function (r) {
+        data.groups[g].push([r.children[0].value, r.children[1].value]);
+      });
+    });
+    return data;
+  }
+  function save_() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(snapshot())); } catch (e) {}
+  }
+  function load_() {
+    try { var raw = localStorage.getItem(STORE_KEY); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
+  }
+
+  (function init() {
+    var saved = load_();
+    Object.keys(DEFAULTS).forEach(function (g) {
+      var rows = saved && saved.groups && saved.groups[g] && saved.groups[g].length
+        ? saved.groups[g] : DEFAULTS[g].map(function (l) { return [l, ""]; });
+      rows.forEach(function (r) { addRow(g, r[0], r[1]); });
+    });
+    if (saved) {
+      document.getElementById("income").value = saved.income || "";
+      document.getElementById("treat").value = saved.treat || "";
+      document.getElementById("extra").value = saved.extra || "";
+    }
+    ["income", "treat", "extra"].forEach(function (id) {
+      document.getElementById(id).addEventListener("input", update);
+    });
+    document.querySelectorAll("[data-add]").forEach(function (b) {
+      b.addEventListener("click", function () { addRow(b.getAttribute("data-add"), "", ""); save_(); });
+    });
+    update();
+  })();
+</script>
+<script src="/resources/_shared/la-kit.js" data-resource="savings-number"></script>
+</body>
+</html>
