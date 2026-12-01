@@ -1905,7 +1905,9 @@ button:focus-visible{border-radius:4px;}
 .ap-gal-item figcaption{margin-top:14px;text-align:center;}
 .ap-gal-item figcaption b{display:block;margin-bottom:6px;font-size:16px;font-weight:700;color:var(--nx-t1);}
 .ap-gal-item figcaption span{display:block;font-size:13.5px;line-height:1.85;color:var(--nx-t2);}
-@media(max-width:760px){.ap-gal{grid-template-columns:1fr;gap:28px;}.ap-gal-item img{max-width:300px;margin:0 auto;}}
+/* 2026-12-01 Barbara：手機改成橫向滑動，寫法照首頁用戶回饋 .hm-voice-track（scroll-snap、隱藏捲軸、卡寬 clamp(256px,76vw,328px)）。
+   橫向藏在右邊的卡不會觸發捲動淡入，手機版每張直接顯示（用戶回饋也是整條軌道一起淡入、卡片本身不淡入） */
+@media(max-width:760px){.ap-gal{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:6px;}.ap-gal::-webkit-scrollbar{display:none;}.ap-gal-item{flex:0 0 clamp(256px,76vw,328px);scroll-snap-align:start;}.ap-gal-item img{max-width:300px;margin:0 auto;}.rv-ready .ap-gal .ap-gal-item.rv{opacity:1;transform:none;}}
 @media(max-width:900px){.gd-step{grid-template-columns:28px minmax(0,1fr);gap:14px;padding:20px;}.gd-step img{grid-column:2;width:100%;max-width:200px;margin-top:4px;}}
 
 .gd-month{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;}
