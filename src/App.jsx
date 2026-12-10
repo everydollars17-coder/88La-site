@@ -1,4 +1,4 @@
-import { useState, useEffect, useLayoutEffect, useRef, Fragment } from "react";
+import { useState, useEffect, useLayoutEffect, useRef, useSyncExternalStore, Fragment } from "react";
 import { articleKey, viewCount } from "./articleViews.js";
 import { initializeApp } from "firebase/app";
 import { getFirestore, doc, setDoc, collection, getDocs, query, orderBy, deleteDoc } from "firebase/firestore";
@@ -1029,7 +1029,10 @@ button:focus-visible{border-radius:4px;}
 .hm-price-num span{font-size:clamp(15px,1.7vw,17px);font-weight:500;color:var(--nx-t3);}
 .hm-price-save{margin-top:6px;font-size:clamp(13px,1.4vw,14px);color:var(--nx-od);}
 .hm-price-bot{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;}
-.hm-price-bot strong{display:block;margin-bottom:4px;font-size:15px;font-weight:600;}
+.hm-price-bot strong{display:block;margin-bottom:6px;font-size:clamp(17px,1.9vw,19px);font-weight:700;color:var(--nx-t1);}
+/* 月方案原本是灰框小按鈕，看起來不像能按（2026-12-10 Barbara）：字放大、按鈕改品牌橘框橘字，仍比年方案的實心按鈕低一階 */
+.hm-price-mo{border:1.5px solid var(--nx-o);color:var(--nx-od);font-weight:700;}
+.hm-price-mo:hover{background:var(--nx-os);color:var(--nx-od);}
 .hm-price-bot em{font-style:normal;font-size:13px;color:var(--nx-t3);}
 @media(max-width:640px){
   .hm-price-top,.hm-price-bot{flex-direction:column;align-items:stretch;}
@@ -1135,8 +1138,6 @@ button:focus-visible{border-radius:4px;}
 .hm-when-c ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:9px;}
 .hm-when-c li{position:relative;padding-left:16px;font-size:14px;line-height:1.7;color:var(--nx-t1);}
 .hm-when-c li::before{content:"";position:absolute;left:0;top:10px;width:6px;height:6px;border-radius:50%;background:var(--nx-o);}
-/* 付款點的信任句 */
-.hm-price-trust{margin-top:16px;padding-top:14px;border-top:1px dashed var(--nx-bd);font-size:13px;line-height:1.7;color:var(--nx-t3);}
 /* 第 5、6 段的左文右圖兩欄。參考範例的做法：文字給重點，右邊放 App 畫面的節錄，
    再把最關鍵的一個數字拉出來疊在卡片邊上。不用漸層（PRODUCT.md 明列為反例） */
 .hm-feat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,4.5vw,72px);align-items:center;}
@@ -1277,6 +1278,7 @@ button:focus-visible{border-radius:4px;}
 .hm-b-mini{margin-top:18px;}
 .hm-b-shot{flex:0 0 auto;align-self:flex-end;width:clamp(230px,28vw,320px);max-height:clamp(185px,23vw,250px);overflow:hidden;}
 .hm-b-shot img{display:block;width:100%;height:auto;}
+@media(min-width:1025px){.hm-bento{grid-template-columns:repeat(4,minmax(0,1fr));}}
 @media(max-width:860px){.hm-bento{grid-template-columns:repeat(2,minmax(0,1fr));}}
 @media(max-width:620px){
   .hm-bento{grid-template-columns:minmax(0,1fr);}
@@ -1303,6 +1305,139 @@ button:focus-visible{border-radius:4px;}
 .hm-vs-c.on b{color:var(--nx-dt);}
 .hm-vs-c.on em{color:rgba(252,250,246,.72);}
 .hm-eq-vs{max-width:560px;margin-top:16px;font-size:clamp(14px,1.5vw,15px);line-height:1.85;color:var(--nx-t2);text-wrap:pretty;}
+
+/* 官網循環動畫 LoopVideo（2026-12-10）。外框先用 aspect-ratio 佔好 4:5，載入前後不跳版。
+   影片本身白底：放在頁面底色上的（診斷、月曆）用 multiply 把白底融進頁面，手機像浮在頁面上；
+   放在疊色塊上的（願望清單、公費預算）保留白底當成一張圓角卡片，色塊照舊墊在後面。 */
+.lv{width:100%;aspect-ratio:4 / 5;}
+.lv video,.lv img{display:block;width:100%;height:100%;object-fit:cover;}
+/* 2026-12-10 整頁重整：手機一律直接放在頁面上（multiply 把影片白底融進頁面或米色底），同一個寬度 340px，
+   不再用白卡片＋後面墊橘色塊 */
+.lv-diag,.hm-when-vids .lv,.lv-feat{mix-blend-mode:multiply;}
+.hm-feat-vis::before{content:none;}
+.hm-feat-vid{display:flex;justify-content:center;}
+.hm-qr{margin-bottom:clamp(56px,8vw,96px);}
+/* 可用餘額段：左邊對照卡＋說明、右邊影片；窄螢幕上下排 */
+.hm-bal{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:clamp(28px,4.5vw,72px);align-items:center;}
+@media(max-width:880px){.hm-bal{grid-template-columns:minmax(0,1fr);}}
+/* /app「一個月怎麼用」四張卡裡的影片：四支都是 4:5 手機框、同一個寬度（2026-12-10 Barbara）。
+   寬度固定 200px，四欄改成等寬才放得下；卡片太窄時縮成卡片寬 */
+.lv-month{width:min(200px,100%);margin:auto auto 0;padding-top:16px;box-sizing:content-box;}
+.lv-month video,.lv-month img{border-radius:18px;background:#fff;}
+@media(min-width:1025px){.ap-month.ap-month{grid-template-columns:repeat(4,minmax(0,1fr));}}
+/* 時間卡搬到月底診斷後面：三張統一白底細框（跟痛點卡同一種），只留標題字色區分 */
+.hm-when-diag{margin-top:clamp(32px,4vw,48px);}
+.hm-when-diag .hm-when-c,.hm-when-diag .hm-when-c.on,.hm-when-diag .hm-when-c.on3{background:#fff;border:1px solid var(--nx-bd);}
+.hm-when-diag .hm-when-c li{color:var(--nx-t1);}
+.hm-when-diag .hm-when-c li::before{background:var(--nx-o);}
+.hm-when-diag .hm-when-c.on .hm-when-lb,.hm-when-diag .hm-when-c.on3 .hm-when-lb{color:var(--nx-od);}
+/* 一個月走一圈：四張改成沒有外框的圖示列（小圖在上、標題、一句），2026-12-10 參考藍途 */
+.hm-flow .hm-b{border:none;background:transparent;padding:0;overflow:visible;}
+.hm-flow .hm-b-vis{order:-1;margin:0 0 16px;padding:0;height:120px;min-height:0;justify-content:flex-start;align-items:center;}
+/* 手機一欄時，小圖放上面會像是上一項的圖：改成每項一橫列，小圖在左、文字在右，項目之間細線分隔 */
+@media(max-width:620px){
+  .hm-flow{gap:0;}
+  .hm-flow .hm-b{display:grid;grid-template-columns:104px minmax(0,1fr);column-gap:16px;align-items:start;padding:18px 0;border-top:1px solid var(--nx-bd);border-radius:0;}
+  .hm-flow .hm-b:last-child{border-bottom:1px solid var(--nx-bd);}
+  .hm-flow .hm-b>*{grid-column:2;}
+  .hm-flow .hm-b-badge{justify-self:start;}
+  .hm-flow .hm-b-vis{grid-column:1;grid-row:1 / span 3;height:auto;margin:0;justify-content:center;align-self:center;zoom:.72;}
+}
+.hm-flow .hm-b-badge{position:static;align-self:flex-start;margin-bottom:10px;}
+.hm-flow .hm-b h3{padding-right:0;}
+/* 時間軸：今天 → 一個月 → 三個月，三張卡一階一階往上（各差 44px），一條斜線連過三張卡上緣的中點 */
+.hm-path{position:relative;align-items:start;}
+@media(min-width:961px){
+  .hm-path{padding-top:8px;}
+  .hm-path>:nth-child(1){margin-top:88px;}
+  .hm-path>:nth-child(2){margin-top:44px;}
+  .hm-path::before{content:"";position:absolute;z-index:0;left:16.67%;right:16.67%;top:8px;height:88px;
+    background:linear-gradient(to bottom right,transparent calc(50% - 1px),var(--nx-o) calc(50% - 1px),var(--nx-o) calc(50% + 1px),transparent calc(50% + 1px));opacity:.45;}
+  .hm-path>*{position:relative;z-index:1;}
+}
+/* 互動手機 */
+.hm-demo{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(28px,4.5vw,72px);align-items:center;}
+.hm-demo-tabs{display:inline-flex;flex-wrap:wrap;gap:4px;padding:5px;margin-bottom:clamp(20px,2.6vw,28px);border:1px solid var(--nx-bd);border-radius:999px;background:#fff;}
+.hm-demo-tabs button{padding:9px 16px;border:0;border-radius:999px;background:transparent;font:inherit;font-size:14px;font-weight:700;color:var(--nx-t3);cursor:pointer;}
+.hm-demo-tabs button.on{background:var(--nx-od);color:#fff;}
+.hm-demo-tabs button:not(.on):hover{color:var(--nx-t1);}
+.hm-demo-phone{position:relative;display:flex;flex-direction:column;align-items:center;}
+.hm-demo-hint{margin-bottom:14px;padding:7px 14px;border-radius:999px;background:var(--nx-od);color:#fff;font-size:13px;font-weight:700;box-shadow:0 10px 22px -12px rgba(164,71,29,.7);}
+.hm-demo-frame{width:340px;height:680px;padding:12px;border-radius:52px;background:#1d1b1a;box-shadow:0 30px 60px -30px rgba(46,42,33,.5);}
+.hm-demo-frame iframe{display:block;width:100%;height:100%;border:0;border-radius:40px;background:#fff;}
+@media(max-width:880px){
+  .hm-demo{grid-template-columns:minmax(0,1fr);}
+  .hm-demo-tabs{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;border-radius:16px;}
+  .hm-demo-tabs button{flex:none;}
+  .hm-demo-frame{width:min(340px,100%);height:620px;}
+}
+/* 其他功能格子 */
+.hm-more{list-style:none;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(10px,1.4vw,16px);margin:clamp(24px,3vw,36px) 0 0;padding:0;}
+.hm-more li{display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 10px;border:1px solid var(--nx-bd);border-radius:16px;background:#fff;text-align:center;font-size:14px;font-weight:600;line-height:1.45;color:var(--nx-t1);}
+.hm-more i{display:grid;place-items:center;width:44px;height:44px;border-radius:999px;background:var(--nx-os);color:var(--nx-od);}
+.hm-more svg{width:22px;height:22px;}
+@media(max-width:900px){.hm-more{grid-template-columns:repeat(3,minmax(0,1fr));}}
+@media(max-width:480px){.hm-more{grid-template-columns:repeat(2,minmax(0,1fr));}}
+.hm-more-link{margin-top:16px;text-align:center;font-size:15px;}
+.hm-more-link a{color:var(--nx-od);font-weight:600;text-decoration:underline;text-underline-offset:3px;}
+/* 方案卡（2026-12-10，參考 miniexpense） */
+.hm-plan-head{text-align:center;margin-bottom:clamp(24px,3.4vw,40px);}
+.hm-plan{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,2.6vw,32px);max-width:920px;margin:0 auto;padding:clamp(20px,2.8vw,32px);border:1px solid var(--nx-bd);border-radius:24px;background:#fff;box-shadow:0 8px 24px -12px rgba(46,42,33,.14);}
+.hm-plan-opts{display:grid;gap:12px;}
+.hm-plan-opt{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;padding:18px 20px;border:1.5px solid var(--nx-bd);border-radius:16px;background:#fff;font:inherit;text-align:left;cursor:pointer;color:var(--nx-t1);}
+.hm-plan-opt.on{border-color:var(--nx-o);background:#FFF8F2;}
+.hm-plan-opt-l{flex:1;min-width:0;}
+.hm-plan-opt-l b{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:17px;font-weight:700;white-space:nowrap;}
+.hm-plan-opt-l b i{padding:2px 8px;border-radius:999px;background:var(--nx-od);color:#fff;font-size:11px;font-style:normal;font-weight:700;}
+.hm-plan-opt-l em{display:block;margin-top:5px;font-size:13px;font-style:normal;line-height:1.6;color:var(--nx-t3);}
+.hm-plan-opt-p{flex:none;font-size:clamp(22px,2.6vw,28px);font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.hm-plan-opt-p small{margin-left:2px;font-size:14px;font-weight:500;color:var(--nx-t3);}
+.hm-plan-cta{width:100%;margin-top:18px;justify-content:center;}
+.hm-plan-note{margin-top:10px;text-align:center;font-size:13px;color:var(--nx-t3);}
+.hm-plan-feat{padding-left:clamp(18px,2.6vw,32px);border-left:1px solid var(--nx-bd);}
+.hm-plan-feat-h{margin-bottom:6px;font-size:15px;font-weight:700;color:var(--nx-t1);}
+.hm-plan-grp{margin-top:12px;}
+.hm-plan-grp-h{margin-bottom:6px;font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--nx-t3);}
+.hm-plan-grp ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px;}
+.hm-plan-grp li{display:flex;gap:7px;align-items:flex-start;font-size:14px;line-height:1.6;color:var(--nx-t1);}
+.hm-plan-grp svg{flex:none;width:17px;height:17px;margin-top:2px;color:var(--nx-o);}
+@media(max-width:760px){
+  .hm-plan{grid-template-columns:minmax(0,1fr);}
+  .hm-plan-opt{padding:16px;}
+  .hm-plan-opt-p{font-size:21px;}
+  .hm-plan-feat{padding-left:0;padding-top:18px;border-left:0;border-top:1px solid var(--nx-bd);}
+}
+/* /app 重整（2026-12-10） */
+.ap-demo-solo .hm-demo-tabs{margin-bottom:14px;justify-content:center;}
+@media(max-width:880px){.ap-demo-solo .hm-demo-tabs{flex-wrap:wrap;overflow:visible;border-radius:20px;}}
+@media(max-width:480px){.ap-demo-solo .hm-demo-tabs{gap:0;padding:4px;}.ap-demo-solo .hm-demo-tabs button{padding:8px 9px;font-size:13px;}}
+.ap-opt-h{margin-top:clamp(24px,3vw,36px);font-size:clamp(15px,1.7vw,17px);font-weight:700;color:var(--nx-t1);}
+.ap-more-grid{grid-template-columns:repeat(5,minmax(0,1fr));margin-top:12px;}
+@media(max-width:900px){.ap-more-grid{grid-template-columns:repeat(3,minmax(0,1fr));}}
+@media(max-width:480px){.ap-more-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+.ap-cmp-light .ap-buy{color:var(--nx-t2);}
+.ap-cmp-light .ap-buy a{color:var(--nx-od);}
+.ap-cmp-light .ap-note-weak{color:var(--nx-t3);}
+@media(min-width:981px){.ap-gal.ap-gal{grid-template-columns:repeat(5,minmax(0,1fr));}}
+@media(min-width:761px) and (max-width:980px){.ap-gal.ap-gal{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:6px;}.ap-gal::-webkit-scrollbar{display:none;}.ap-gal-item{flex:0 0 240px;scroll-snap-align:start;}.rv-ready .ap-gal .ap-gal-item.rv{opacity:1;transform:none;}}
+/* 公費預算段沒有膠囊標籤，標題貼齊上緣；副標用品牌深橘，跟說明分開 */
+.hm-feat-txt h3.hm-feat-h-top{margin-top:0;}
+.hm-feat-txt>p.hm-feat-sub{margin-top:8px;font-size:clamp(16px,1.8vw,19px);font-weight:700;color:var(--nx-od);}
+.lv-feat{max-width:340px;}
+.hm-feat-vid{padding-bottom:0;}
+@media(max-width:880px){.lv-feat{max-width:min(340px,100%);}}
+/* 診斷：對比卡片左、影片右；窄螢幕改成上卡片、下影片置中 */
+.hm-two.hm-two-vid{display:grid;grid-template-columns:minmax(0,1fr) 340px;align-items:center;}
+.lv-diag{width:100%;}
+/* 卡片旁邊放了影片，原本三欄會擠成直排字；並排時改成情境一整列、兩個比較框在下面並排（內容不變） */
+@media(min-width:1101px){
+  .hm-two-vid .hm-two-card{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);}
+  .hm-two-vid .hm-two-card>:first-child{grid-column:1 / -1;}
+}
+@media(max-width:1100px){.hm-two.hm-two-vid{grid-template-columns:minmax(0,1fr);}.lv-diag{max-width:min(340px,100%);margin:0 auto;}}
+/* 記滿一個月看得到：月曆＋消費地圖並排；手機並排每支不到 170px 看不清楚，改上下排置中 */
+.hm-when-vids{display:grid;grid-template-columns:repeat(2,340px);justify-content:center;gap:clamp(16px,3vw,48px);margin:clamp(22px,3vw,34px) auto 0;}
+@media(max-width:760px){.hm-when-vids{grid-template-columns:minmax(0,340px);}}
 
 /* 首頁與 /app 的 Hero 手機上的「點一下，試試看」。靜態圖看不出來連得出去，加一顆標籤。
    2026-11-30 加強：改成品牌橘（讀起來就是可以按的東西），字放大，
@@ -2689,6 +2824,44 @@ function CountUp({ end, duration = 1000, prefix = "", suffix = "", group = false
   return <span ref={ref}>{prefix}{group ? val.toLocaleString("en-US") : val}{suffix}</span>;
 }
 
+// 官網循環動畫（public/videos/，800×1000、4:5、白底、無聲、可無縫循環）。
+// 一律 muted＋playsInline，iPhone 才會自動播放。首屏那支傳 eager（preload auto），其他只抓 metadata。
+// 使用者開「減少動態效果」只放封面圖；捲出畫面就暫停，省電也省流量。
+// 外框用 aspect-ratio 先把 4:5 的位置佔好，影片載入前後版面不會跳。
+const REDUCED_MOTION_Q = "(prefers-reduced-motion: reduce)";
+const readReducedMotion = () => window.matchMedia(REDUCED_MOTION_Q).matches;
+const subscribeReducedMotion = cb => {
+  const mq = window.matchMedia(REDUCED_MOTION_Q);
+  mq.addEventListener?.("change", cb);
+  return () => mq.removeEventListener?.("change", cb);
+};
+// 舊素材檔名不照 name／name-poster 的規則、比例也不是 4:5 時，用 file／poster／ratio 指定（例如桌面快速記帳 9:16）。
+function LoopVideo({ name, label, eager = false, className = "", file, poster, ratio, width = 800, height = 1000 }) {
+  const ref = useRef(null);
+  const still = useSyncExternalStore(subscribeReducedMotion, readReducedMotion, () => false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || still || typeof IntersectionObserver === "undefined") return;
+    const obs = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) { const p = el.play(); if (p && p.catch) p.catch(() => {}); }
+      else el.pause();
+    }, { threshold: 0.15 });
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [still]);
+  const mp4 = "/videos/" + (file || name + ".mp4");
+  const cover = "/videos/" + (poster || name + "-poster.jpg");
+  const aria = `88La財務導航${label}畫面示範（範例資料）`;
+  return (
+    <div className={"lv " + className} style={ratio ? { aspectRatio: ratio } : undefined}>
+      {still
+        ? <img src={cover} width={width} height={height} alt={aria} loading={eager ? "eager" : "lazy"} />
+        : <video ref={ref} src={mp4} poster={cover} width={width} height={height}
+            autoPlay muted loop playsInline preload={eager ? "auto" : "metadata"} aria-label={aria} />}
+    </div>
+  );
+}
+
 // 捲到畫面內就讓 .rv 元素淡入，整頁共用一個觀察器。
 // 掛 .rv-ready 之前畫面是「全部可見」的狀態，所以 JS 失敗或使用者要求減少動態時都不會看到空白。
 function useScrollReveal(ref) {
@@ -3397,18 +3570,7 @@ const HM_LOOP_SYS = [
   ["月底，給你一份診斷", "哪裡超支、為什麼超支、下個月從哪裡調。",
     <div className="hm-v-bars">{HM_TREND_AMT.map((a, i) => <i key={i} style={{ height: Math.round(a / HM_TREND_MAX * 58) }} />)}</div>],
 ];
-// 第 5、6 段的示例資料。數字直接取自 App 的示範帳號，彼此可對得起來：
-// 願望清單待決定 2,990 + 8,000 = 10,990，與 App 顯示的「待決定金額」相同。
-const HM_BUDGET_STEPS = [
-  ["1", "盤點收入", "NT$\u00a042,000"],
-  ["2", "看分配建議", "想存 NT$\u00a08,000"],
-  ["3", "你想怎麼分配", "NT$\u00a042,000"],
-  ["4", "完成", "待分配 NT$\u00a00"],
-];
-const HM_WISH = [
-  ["🎧", "藍牙降噪耳機", "NT$\u00a02,990", "已放入 27 天"],
-  ["👜", "質感托特包", "NT$\u00a08,000", "已放入 43 天"],
-];
+// 預算分配、願望清單兩段 2026-12-10 改放循環動畫，原本的 HM_BUDGET_STEPS／HM_WISH 示意資料已移除。
 // 使用者回饋：四則都是站上既有的真實內容（前三則原本在 /app，第一則原本在首頁痛點段）。
 // 不得自行編造回饋，要加新的請 Barbara 提供原文。
 const HM_VOICES = [
@@ -3449,6 +3611,122 @@ const HM_PAIN = [
   ["月底看到紅字，然後呢", "不知道是哪裡出問題，要少吃一點，還是飲料少喝一杯？",
     ["預算", "NT$\u00a09,600"], ["實際花了", "NT$\u00a012,400"]],
 ];
+
+// 首頁「其他功能」圖示格子（2026-12-10）。圖示是手畫的線條 SVG，筆畫風格對齊 App 的 Lucide。
+const HM_ICON = d => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{d}</svg>;
+const HM_MORE = [
+  [HM_ICON(<><rect x="2" y="5" width="20" height="14" rx="2" /><path d="M2 10h20" /></>), "信用卡帳期"],
+  [HM_ICON(<><path d="M3 21h18M5 21V10m4 11V10m6 11V10m4 11V10M12 3 3 8h18z" /></>), "帳戶與淨資產"],
+  [HM_ICON(<><path d="M3 17l6-6 4 4 8-8" /><path d="M14 7h7v7" /></>), "還款進度"],
+  [HM_ICON(<><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1" /></>), "存錢計畫"],
+  [HM_ICON(<><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z" /></>), "願望清單"],
+  [HM_ICON(<><circle cx="9" cy="8" r="3" /><circle cx="17" cy="9" r="2.5" /><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.2c3 0 6 1.8 6 5.8" /></>), "個人／公費／家庭三本帳"],
+];
+
+// 首頁的互動手機（2026-12-10，參考 miniexpense）。手機裡是 /app-demo，頁籤用 postMessage 叫示範頁換頁。
+// 每個頁籤左邊的文字都是站上既有的文案，不另寫新句子。
+const HM_DEMO_TABS = [
+  { p: "dashboard", tab: "快訊", lb: "快訊", t: "可用餘額 · 卡費預留", d: "算出你真正能花的。",
+    ck: ["可用餘額立刻自動算", "哪張卡快到期、還差多少，首頁直接列給你", "提醒你把卡費留起來，避免刷太多變成下月負擔"] },
+  { p: "budget", tab: "預算", lb: "預算分配", t: "不用硬存 20%，找出你自己的比例",
+    ck: ["你期望存多少？系統引導你看見理想與現實差距多遠", "上期卡費延到下個月，系統自動幫你編預算，不漏掉", "自動追蹤每一項的實際花費，分配預算要怎麼調更好對照"] },
+  { p: "credit", tab: "信用卡", lb: "信用卡", t: "每張卡的帳期，一目瞭然",
+    ck: ["每張卡的結帳日、本期應還、預留多少，都列出來", "分期每期多少、還剩幾期，自動幫你算", "還款記一筆，這期還剩多少馬上更新"] },
+  { p: "wishlist", tab: "願望清單", lb: "願望清單", t: "想買的先放著，冷靜後再決定",
+    ck: ["每一樣東西都記得放了幾天", "最後沒買的，累積成暫緩購買金額", "記帳時標記衝動消費，月底告訴你哪天最容易衝動消費"] },
+  { p: "report", tab: "診斷", lb: "月底診斷", t: "月底，知道下個月改什麼",
+    ck: ["哪一項超支，被臨時支出影響嗎", "下個月應該怎麼調整", "沒在預算內的花費有多少"] },
+];
+function DemoPhone() {
+  const [cur, setCur] = useState(0);
+  const frame = useRef(null);
+  const pick = i => {
+    setCur(i);
+    const w = frame.current && frame.current.contentWindow;
+    if (w) w.postMessage({ demoPage: HM_DEMO_TABS[i].p }, window.location.origin);
+  };
+  // 訪客在手機裡點下方導覽換頁時，示範頁會回報現在的頁面，頁籤跟著亮（不在頁籤裡的頁面就維持原本的）
+  useEffect(() => {
+    const on = e => {
+      if (e.origin !== window.location.origin || !e.data || typeof e.data.demoPageShown !== "string") return;
+      const i = HM_DEMO_TABS.findIndex(x => x.p === e.data.demoPageShown);
+      if (i >= 0) setCur(i);
+    };
+    window.addEventListener("message", on);
+    return () => window.removeEventListener("message", on);
+  }, []);
+  const t = HM_DEMO_TABS[cur];
+  return (
+    <div className="hm-demo">
+      <div className="hm-demo-txt">
+        <div className="hm-demo-tabs" role="tablist" aria-label="示範畫面">
+          {HM_DEMO_TABS.map((x, i) => (
+            <button key={x.p} type="button" role="tab" aria-selected={i === cur} className={i === cur ? "on" : undefined} onClick={() => pick(i)}>{x.tab}</button>
+          ))}
+        </div>
+        <div className="hm-feat-txt" key={t.p}>
+          {t.lb && <p className="hm-feat-lb">{t.lb}</p>}
+          <h3>{t.t}</h3>
+          {t.d && <p>{t.d}</p>}
+          {t.ck && <ul className="hm-feat-ck">{t.ck.map(c => <li key={c}>{CK}<span>{c}</span></li>)}</ul>}
+        </div>
+      </div>
+      <div className="hm-demo-phone">
+        <span className="hm-demo-hint">點擊互動 👇</span>
+        <div className="hm-demo-frame">
+          <iframe ref={frame} src="/app-demo/index.html" title="88La財務導航示範帳戶（範例資料，可以點）" loading="lazy" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// 首頁方案卡（2026-12-10）。兩種方案功能完全一樣，差別只在付款方式，所以做成「選一種付法」而不是兩張比較卡。
+// 方案說明句都是站上既有的文案：年方案的「單筆付款，不自動續約」取自 /app 方案段。
+const HM_PLAN_FEATURES = [
+  ["每天", ["可用餘額", "卡費預留", "桌面快速記帳"]],
+  ["月初", ["預算分配", "存錢計畫", "願望清單"]],
+  ["月底", ["月底診斷", "消費月曆", "消費地圖"]],
+  ["其他", ["信用卡帳期", "帳戶與淨資產", "還款進度", "個人／公費／家庭三本帳"]],
+];
+function PlanPicker({ yearlyFrom = "home-price", monthlyFrom = "home-price-monthly" }) {
+  const [plan, setPlan] = useState("yearly");
+  const plans = [
+    { k: "yearly", name: "年方案", badge: "最多人選擇", price: NT_YEARLY, unit: "/年",
+      sub: `相當於 NT$ ${APP_YEARLY_MONTHLY_EQUIVALENT} / 月，省下約 ${APP_YEARLY_DISCOUNT}%`, cta: "訂閱年方案", from: yearlyFrom, note: "單筆付款，不自動續約" },
+    { k: "monthly", name: "月訂閱", price: NT_MONTHLY, unit: "/月",
+      sub: "下次扣款日前都可以取消，資料留著", cta: "訂閱月方案", from: monthlyFrom },
+  ];
+  const cur = plans.find(x => x.k === plan);
+  return (
+    <div className="hm-plan">
+      <div className="hm-plan-pick">
+        <div role="radiogroup" aria-label="選擇付款方式" className="hm-plan-opts">
+          {plans.map(x => (
+            <button key={x.k} type="button" role="radio" aria-checked={plan === x.k} className={"hm-plan-opt" + (plan === x.k ? " on" : "")} onClick={() => setPlan(x.k)}>
+              <span className="hm-plan-opt-l">
+                <b>{x.name}{x.badge && <i>{x.badge}</i>}</b>
+                <em><Price>{x.sub}</Price></em>
+              </span>
+              <span className="hm-plan-opt-p"><Price>{x.price}</Price><small>{x.unit}</small></span>
+            </button>
+          ))}
+        </div>
+        <a className="nx-btn nx-btn-pri nx-btn-lg hm-plan-cta" {...appCtaProps(cur.from)}>{cur.cta}</a>
+        {cur.note && <p className="hm-plan-note">{cur.note}</p>}
+      </div>
+      <div className="hm-plan-feat">
+        <p className="hm-plan-feat-h">完整功能</p>
+        {HM_PLAN_FEATURES.map(([g, items]) => (
+          <div key={g} className="hm-plan-grp">
+            <p className="hm-plan-grp-h">{g}</p>
+            <ul>{items.map(t => <li key={t}>{CK}<span>{t}</span></li>)}</ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 function Home({ setPage, isAdmin, trustStats, setTrustStats }) {
   const ts = trustStats && trustStats.length ? trustStats : DEFAULTS.trustStats;
@@ -3537,35 +3815,14 @@ function Home({ setPage, isAdmin, trustStats, setTrustStats }) {
         </div>
       </section>
 
-      {/* 使用者的話：橫向輪播。原本是整塊暖米色底的單張大引言，太搶眼（Barbara 2026-11-30），
-          改成白卡橫排、不加底色、字級縮小。卡片不各自掛 .rv，捲出畫面的那幾張不會被觀察到，
-          會一直停在透明；改成整條 track 掛 .rv */}
-      <section className="hm-sec-sm">
-        <div className="nx-in">
-          <div className="hm-voice-head">
-            <p className="nx-eyebrow">使用者這樣說</p>
-            <div className="hm-voice-nav">
-              <button type="button" aria-label="看上一則回饋" onClick={() => scrollVoices(-1)}>‹</button>
-              <button type="button" aria-label="看下一則回饋" onClick={() => scrollVoices(1)}>›</button>
-            </div>
-          </div>
-          <div className="hm-voice-track rv" ref={voiceRef}>
-            {HM_VOICES.map(([lb, q]) => (
-              <figure className="nx-card hm-voice-c" key={lb}>
-                <p className="hm-voice-c-lb">{lb}</p>
-                <blockquote>{q}</blockquote>
-                <figcaption>8友</figcaption>
-              </figure>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* 第 3 段 可用餘額：大視覺，整頁的核心 */}
       <section className="nx-band hm-sec">
         <div className="nx-in">
           <p className="nx-eyebrow" style={{ marginBottom: 12 }}>88La 先幫你算一個數字</p>
           <h2 className="nx-h2 hm-h2">可用餘額，已經先扣掉卡費。</h2>
+          {/* 2026-12-10 電腦版右邊太空，加上可用餘額循環動畫（左邊兩張卡與說明不變，手機改成排在說明下面） */}
+          <div className="hm-bal">
+          <div>
           <div className="hm-vs">
             <div className="hm-vs-c rv">
               <p>一般記帳 App 告訴你</p>
@@ -3585,6 +3842,11 @@ function Home({ setPage, isAdmin, trustStats, setTrustStats }) {
             </div>
           </div>
           <p className="hm-eq-vs">刷卡當下就先把卡費留起來，不用等帳單來才發現。這是你還沒用掉的錢，還沒付的固定支出也要從這裡出。</p>
+          </div>
+          <div className="hm-feat-vid">
+            <LoopVideo name="balance" label="可用餘額" className="lv-feat rv" />
+          </div>
+          </div>
         </div>
       </section>
 
@@ -3597,18 +3859,13 @@ function Home({ setPage, isAdmin, trustStats, setTrustStats }) {
               原本的兩組（你做／系統做）靠卡片上的徽章保留：橘色數字＝你要做，灰色「自動」＝系統做，
               分組的意思也寫進 h2 下面那一句。改回兩欄分組版的話，徽章與 hm-bento 這組樣式要一起拿掉。 */}
           <p className="hm-bento-lead">你只要做兩件事，其餘系統自動處理。</p>
-          <div className="hm-bento">
-            <article className="hm-b hm-b-wide rv">
-              <div className="hm-b-txt">
-                <i className="hm-c-n hm-b-badge">1</i>
-                <h3>{HM_LOOP_YOU[0][0]}</h3>
-                <p>{HM_LOOP_YOU[0][1]}</p>
-                <div className="hm-b-mini">{HM_LOOP_YOU[0][2]}</div>
-              </div>
-              <div className="hm-b-shot">
-                <img src={HM_SHOT + "budget.webp"} width="940" height="1175" loading="lazy"
-                  alt="88La財務導航 預算頁：四步驟分配，步驟一盤點收入總額 $35,500，步驟三你想怎麼分配 $31,500，待分配 $4,000" />
-              </div>
+          <div className="hm-bento hm-flow">
+            {/* 2026-12-10 整頁重整：四張一樣大，月初那張的預算截圖拿掉（預算分配段已有影片） */}
+            <article className="hm-b rv">
+              <i className="hm-c-n hm-b-badge">1</i>
+              <h3>{HM_LOOP_YOU[0][0]}</h3>
+              <p>{HM_LOOP_YOU[0][1]}</p>
+              <div className="hm-b-vis">{HM_LOOP_YOU[0][2]}</div>
             </article>
             <article className="hm-b rv">
               <i className="hm-c-n hm-b-badge">2</i>
@@ -3625,7 +3882,112 @@ function Home({ setPage, isAdmin, trustStats, setTrustStats }) {
               </article>
             ))}
           </div>
-          <div className="hm-when">
+        </div>
+      </section>
+
+      {/* 2026-12-10 整頁重整：可以點的手機。手機裡是 /app-demo（App 真實畫面的快照），上面的頁籤切頁。
+          原本的預算分配、願望清單、公費預算三段收進這裡，左邊文字沿用原本的文案（快訊、信用卡、診斷三則取自 /app 頁）。 */}
+      <section className="nx-band hm-sec">
+        <div className="nx-in">
+          <p className="nx-eyebrow" style={{ marginBottom: 12 }}>示範帳戶</p>
+          <h2 className="nx-h2 hm-h2">不用註冊，先看範例</h2>
+          <DemoPhone />
+        </div>
+      </section>
+
+      {/* 第 7 段 月中試算：回答「月中發現快超支，當下能做什麼」。順序刻意是 今天 → 月中 → 月底。
+          對應 App 的 D16。右邊先用 HTML 卡片示意，等 App 上線後換成真截圖 */}
+      <section className="hm-sec">
+        <div className="nx-in">
+          {/* 2026-12-10 桌面快速記帳影片：放在月中試算上面（Barbara 12/10 指定），跟月中試算同一段、左右交錯，不打亂底色交錯。
+              文案取自影片大標與使用指南「平常 · 每天 3 秒」，Barbara 12/10 核准 */}
+          <div className="hm-feat hm-qr">
+            <div className="hm-feat-txt">
+              <p className="hm-feat-lb">桌面快速記帳</p>
+              <h3>3 秒記好一筆</h3>
+              <p>「桌面快速記帳」搭配「智慧預填」系統，記一筆只要 3 秒。</p>
+              <ul className="hm-feat-ck">
+                <li>{CK}<span>輸入金額、選類別</span></li>
+                <li>{CK}<span>固定或變動、現金或刷卡</span></li>
+                <li>{CK}<span>需要還是想要，還有按下去那一刻的心情</span></li>
+              </ul>
+            </div>
+            <div className="hm-feat-vid">
+              <LoopVideo name="quick-record" label="桌面快速記帳" className="lv-feat rv" />
+            </div>
+          </div>
+          <div className="hm-feat hm-feat-rev">
+            <div className="hm-feat-txt">
+              <p className="hm-feat-lb">月中試算</p>
+              <h3>快超支的時候，先看能從哪裡挪</h3>
+              <ul className="hm-feat-ck">
+                <li>{CK}<span>最多列三個還有剩的項目，剩最多的排前面</span></li>
+                <li>{CK}<span>挪完之後兩邊各剩多少，先算給你看</span></li>
+                <li>{CK}<span>只是試算，預算和帳戶都不會被改</span></li>
+              </ul>
+            </div>
+            <div className="hm-feat-vis">
+              <div className="hm-scr rv">
+                <p className="hm-scr-t">伙食</p>
+                <ul className="hm-scr-fig">
+                  {HM_MIDMONTH_FIG.map(([k, v]) => (<li key={k}><span>{k}</span><b>{v}</b></li>))}
+                </ul>
+                <p className="hm-scr-warn">推估到發薪日還會花 NT$&nbsp;2,100</p>
+                <p className="hm-scr-sub">可以挪的</p>
+                <ul className="hm-scr-move">
+                  {HM_MIDMONTH_MOVE.map(([n, v]) => (<li key={n}><b>{n}</b><u>{v}</u></li>))}
+                </ul>
+                <p className="hm-scr-pop"><span>還差</span><b><CountUp end={1100} prefix={"NT$\u00a0"} duration={1000} group /></b></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 第 8 段 月底診斷：大視覺，只留餐費一個情境（卡費已經在第 3 段講完）。
+          前一段改成有底色，這段跟著翻成無底色，維持整頁交錯 */}
+      <section className="nx-band hm-sec">
+        <div className="nx-in">
+          <p className="nx-eyebrow" style={{ marginBottom: 12 }}>月底診斷</p>
+          <h2 className="nx-h2 hm-h2">不只說你超支，說你為什麼超支。</h2>
+          <div className="hm-two hm-two-vid">
+            <article className="nx-card hm-two-card">
+              <div>
+                <p className="hm-two-sc-lb">8 月 · 餐費爆預算</p>
+                <p className="hm-two-sc-h">預算 NT$&nbsp;8,000，實際花了 NT$&nbsp;10,200</p>
+              </div>
+              <div className="hm-two-plain">
+                <p className="hm-two-lb">一般記帳 App 告訴你</p>
+                <div className="hm-pie rv">
+                  <svg width="88" height="88" viewBox="0 0 100 100" role="img" aria-label="圓餅圖：餐費占 32%">
+                    <circle cx="50" cy="50" r="40" fill="none" stroke="#D9D2C5" strokeWidth="18" />
+                    <circle cx="50" cy="50" r="40" fill="none" stroke="var(--nx-warn)" strokeWidth="18" strokeDasharray="80.4 251.3" transform="rotate(-90 50 50)" />
+                  </svg>
+                  <p><b>餐費 <CountUp end={32} suffix="%" duration={800} /></b><em>超支 <CountUp end={2200} prefix={"NT$\u00a0"} group /></em></p>
+                </div>
+              </div>
+              <div className="hm-two-la">
+                <p className="hm-two-la-lb">88La 告訴你</p>
+                <p className="hm-two-la-h">不是偶爾超支，是預算抓錯了</p>
+                <div className="hm-bars rv">
+                  {HM_TREND.map(([m], i) => (
+                    <div key={m} className={i === HM_TREND.length - 1 ? "is-now" : undefined}>
+                      <span>{m}</span>
+                      <i><b style={{ width: `${Math.round(HM_TREND_AMT[i] / HM_TREND_MAX * 100)}%` }} /></i>
+                      <span>{HM_TREND_AMT[i].toLocaleString("en-US")}</span>
+                    </div>
+                  ))}
+                </div>
+                <p className="hm-two-note">連續 3 個月都高於 NT$&nbsp;8,000</p>
+                <p className="hm-two-act">動作：下月餐費預算 NT$&nbsp;8,000 → NT$&nbsp;9,600</p>
+              </div>
+            </article>
+            <LoopVideo name="diagnosis" label="月底診斷" className="lv-diag rv" />
+          </div>
+
+          {/* 2026-12-10 整頁重整：「今天／一個月／三個月看得到」和月曆、地圖講的是記滿之後看得到什麼，從「一個月走一圈」搬到月底診斷後面；
+              原本這裡的功能介紹影片跟上面幾段重複，拿掉（檔案 88la-features-web-720.mp4 保留） */}
+          <div className="hm-when hm-when-diag hm-path">
             <div className="hm-when-c">
               <p className="hm-when-lb">今天就看得到</p>
               <ul>
@@ -3659,146 +4021,35 @@ function Home({ setPage, isAdmin, trustStats, setTrustStats }) {
               </ul>
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* 第 5 段 錢怎麼分：回答痛點 3「預算不知道怎麼分配才適合自己」。
-          版型沿用參考範例的左文右圖兩欄，右邊是 App 實際畫面的重點，不是裝飾圖 */}
-      <section className="hm-sec">
-        <div className="nx-in">
-          <div className="hm-feat">
-            <div className="hm-feat-txt">
-              <p className="hm-feat-lb">預算分配</p>
-              <h3>不用硬存 20%，找出你自己的比例</h3>
-              <p>你先填這個月想存多少，導航算出這佔你可分配收入的幾成，再把剩下的錢分給固定支出和生活費。這個目標撐不撐得住，月底會用你自己前幾個月的實際花費告訴你。</p>
-              <ul className="hm-feat-ck">
-                <li>{CK}<span>先寫下你期望存多少，理想與現實差距多遠，分配完就知道</span></li>
-                <li>{CK}<span>上期卡費系統自動幫你編進這個月的預算</span></li>
-                <li>{CK}<span>顯示上個月每一項的實際花費，分配預算要怎麼調更好對照</span></li>
-              </ul>
-            </div>
-            <div className="hm-feat-vis">
-              <div className="hm-scr rv">
-                <p className="hm-scr-t">11 月預算</p>
-                <ol className="hm-scr-steps">
-                  {HM_BUDGET_STEPS.map(([n, t, v]) => (
-                    <li key={n}><i>{n}</i><b>{t}</b><em>{v}</em></li>
-                  ))}
-                </ol>
-                <p className="hm-scr-chip"><span>上月實際</span><b>飲食-食材 NT$&nbsp;2,400</b></p>
-                <p className="hm-scr-pop"><span>你想存的</span><b><CountUp end={8000} prefix={"NT$\u00a0"} duration={1000} group /></b></p>
-              </div>
-            </div>
+          {/* 搭配「記滿一個月看得到」：消費月曆、消費地圖 */}
+          <div className="hm-when-vids">
+            <LoopVideo name="calendar" label="消費月曆" className="rv" />
+            <LoopVideo name="category-map" label="消費地圖" className="rv" />
           </div>
         </div>
       </section>
 
-      {/* 第 6 段 願望清單：回答痛點 4「月初存了一點又拿出來花掉」。
-          暫緩購買金額是第一個月內就看得到的回饋，不用等月底診斷 */}
-      <section className="hm-sec">
+      {/* 使用者的話：橫向輪播。原本是整塊暖米色底的單張大引言，太搶眼（Barbara 2026-11-30），
+          改成白卡橫排、不加底色、字級縮小。卡片不各自掛 .rv，捲出畫面的那幾張不會被觀察到，
+          會一直停在透明；改成整條 track 掛 .rv */}
+      <section className="hm-sec-sm">
         <div className="nx-in">
-          <div className="hm-feat hm-feat-rev">
-            <div className="hm-feat-txt">
-              <p className="hm-feat-lb">願望清單</p>
-              <h3>想買的先放著，不是不准買</h3>
-              <p>看到想買的東西先記下來，冷靜幾天再決定。沒有買的會累積成一個數字，讓你看見面對「想要」時是怎麼做決定的。</p>
-              <ul className="hm-feat-ck">
-                <li>{CK}<span>每一樣東西都記得放了幾天</span></li>
-                <li>{CK}<span>最後沒買的，累積成暫緩購買金額</span></li>
-                <li>{CK}<span>記帳時標記衝動消費，月底告訴你哪天最容易衝動消費</span></li>
-              </ul>
-            </div>
-            <div className="hm-feat-vis">
-              <div className="hm-scr rv">
-                <p className="hm-scr-t">願望清單</p>
-                <ul className="hm-scr-wish">
-                  {HM_WISH.map(([e, t, a, d]) => (
-                    <li key={t}><i aria-hidden="true">{e}</i><b>{t}</b><u>{a}</u><em>{d}</em></li>
-                  ))}
-                </ul>
-                <p className="hm-scr-chip"><span>標記的衝動消費</span><b>週五 2 筆 NT$&nbsp;1,850</b></p>
-                <p className="hm-scr-pop"><span>暫緩購買金額</span><b><CountUp end={28900} prefix={"NT$\u00a0"} duration={1200} group /></b></p>
-              </div>
+          <div className="hm-voice-head">
+            <p className="nx-eyebrow">使用者這樣說</p>
+            <div className="hm-voice-nav">
+              <button type="button" aria-label="看上一則回饋" onClick={() => scrollVoices(-1)}>‹</button>
+              <button type="button" aria-label="看下一則回饋" onClick={() => scrollVoices(1)}>›</button>
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* 第 7 段 月中試算：回答「月中發現快超支，當下能做什麼」。順序刻意是 今天 → 月中 → 月底。
-          對應 App 的 D16。右邊先用 HTML 卡片示意，等 App 上線後換成真截圖 */}
-      <section className="nx-band hm-sec">
-        <div className="nx-in">
-          <div className="hm-feat">
-            <div className="hm-feat-txt">
-              <p className="hm-feat-lb">月中試算</p>
-              <h3>快超支的時候，先看能從哪裡挪</h3>
-              <p>點開任何一項變動支出，導航用你已經花的錢推估這個月大概會花到多少、還差多少，再列出哪些項目還有剩。</p>
-              <ul className="hm-feat-ck">
-                <li>{CK}<span>最多列三個還有剩的項目，剩最多的排前面</span></li>
-                <li>{CK}<span>挪完之後兩邊各剩多少，先算給你看</span></li>
-                <li>{CK}<span>只是試算，預算和帳戶都不會被改</span></li>
-              </ul>
-            </div>
-            <div className="hm-feat-vis">
-              <div className="hm-scr rv">
-                <p className="hm-scr-t">伙食</p>
-                <ul className="hm-scr-fig">
-                  {HM_MIDMONTH_FIG.map(([k, v]) => (<li key={k}><span>{k}</span><b>{v}</b></li>))}
-                </ul>
-                <p className="hm-scr-warn">推估到發薪日還會花 NT$&nbsp;2,100</p>
-                <p className="hm-scr-sub">可以挪的</p>
-                <ul className="hm-scr-move">
-                  {HM_MIDMONTH_MOVE.map(([n, v]) => (<li key={n}><b>{n}</b><u>{v}</u></li>))}
-                </ul>
-                <p className="hm-scr-pop"><span>還差</span><b><CountUp end={1100} prefix={"NT$\u00a0"} duration={1000} group /></b></p>
-              </div>
-            </div>
+          <div className="hm-voice-track rv" ref={voiceRef}>
+            {HM_VOICES.map(([lb, q]) => (
+              <figure className="nx-card hm-voice-c" key={lb}>
+                <p className="hm-voice-c-lb">{lb}</p>
+                <blockquote>{q}</blockquote>
+                <figcaption>8友</figcaption>
+              </figure>
+            ))}
           </div>
-        </div>
-      </section>
-
-      {/* 第 8 段 月底診斷：大視覺，只留餐費一個情境（卡費已經在第 3 段講完）。
-          前一段改成有底色，這段跟著翻成無底色，維持整頁交錯 */}
-      <section className="hm-sec">
-        <div className="nx-in">
-          <p className="nx-eyebrow" style={{ marginBottom: 12 }}>月底診斷</p>
-          <h2 className="nx-h2 hm-h2">不只說你超支，說你為什麼超支。</h2>
-          <div className="hm-two">
-            <article className="nx-card hm-two-card">
-              <div>
-                <p className="hm-two-sc-lb">8 月 · 餐費爆預算</p>
-                <p className="hm-two-sc-h">預算 NT$&nbsp;8,000，實際花了 NT$&nbsp;10,200</p>
-              </div>
-              <div className="hm-two-plain">
-                <p className="hm-two-lb">一般記帳 App 告訴你</p>
-                <div className="hm-pie rv">
-                  <svg width="88" height="88" viewBox="0 0 100 100" role="img" aria-label="圓餅圖：餐費占 32%">
-                    <circle cx="50" cy="50" r="40" fill="none" stroke="#D9D2C5" strokeWidth="18" />
-                    <circle cx="50" cy="50" r="40" fill="none" stroke="var(--nx-warn)" strokeWidth="18" strokeDasharray="80.4 251.3" transform="rotate(-90 50 50)" />
-                  </svg>
-                  <p><b>餐費 <CountUp end={32} suffix="%" duration={800} /></b><em>超支 <CountUp end={2200} prefix={"NT$\u00a0"} group /></em></p>
-                </div>
-              </div>
-              <div className="hm-two-la">
-                <p className="hm-two-la-lb">88La 告訴你</p>
-                <p className="hm-two-la-h">不是偶爾超支，是預算抓錯了</p>
-                <div className="hm-bars rv">
-                  {HM_TREND.map(([m], i) => (
-                    <div key={m} className={i === HM_TREND.length - 1 ? "is-now" : undefined}>
-                      <span>{m}</span>
-                      <i><b style={{ width: `${Math.round(HM_TREND_AMT[i] / HM_TREND_MAX * 100)}%` }} /></i>
-                      <span>{HM_TREND_AMT[i].toLocaleString("en-US")}</span>
-                    </div>
-                  ))}
-                </div>
-                <p className="hm-two-note">連續 3 個月都高於 NT$&nbsp;8,000</p>
-                <p className="hm-two-act">動作：下月餐費預算 NT$&nbsp;8,000 → NT$&nbsp;9,600</p>
-              </div>
-            </article>
-          </div>
-
-          <video className="hm-video" src="/videos/88la-demo-web-720.mp4" poster="/videos/88la-demo-poster.jpg"
-            muted autoPlay loop playsInline preload="metadata" width="720" height="1280" aria-label="88La財務導航操作示範" />
         </div>
       </section>
 
@@ -3815,35 +4066,24 @@ function Home({ setPage, isAdmin, trustStats, setTrustStats }) {
               <a className="hm-demo-cta-link" {...appCtaProps("home-demo-cta")}>或直接訂閱</a>
             </div>
           </div>
-          <p className="hm-bridge">
-            另外還有信用卡帳期、帳戶與淨資產、還款進度、存錢計畫、願望清單、<span className="nx-hide-mob">個人／公費／家庭</span>三本帳，
-            <a {...to("app")}>完整功能看這裡 →</a>
-          </p>
+          {/* 2026-12-10 整頁重整：「另外還有……」那行改成圖示格子，只放功能名稱 */}
+          <ul className="hm-more">
+            {HM_MORE.map(([ic, t]) => (<li key={t}><i aria-hidden="true">{ic}</i><span>{t}</span></li>))}
+          </ul>
+          <p className="hm-more-link"><a {...to("app")}>完整功能看這裡 →</a></p>
         </div>
       </section>
 
-      {/* 方案 */}
-      <section className="hm-sec-sm">
+      {/* 方案（2026-12-10 參考 miniexpense「選擇適合你的方案」）：左邊點選方案、右邊完整功能。
+          標題取自 /app 方案段；價格照舊從 APP_*_AMOUNT 常數算，按鈕連結與追蹤代碼（home-price／home-price-monthly）不變 */}
+      <section className="hm-sec nx-anchor" id="plans">
         <div className="nx-in">
-          <div className="hm-price">
-            <div className="hm-price-top">
-              <div>
-                <p className="hm-price-label">年方案 · 最多人選擇</p>
-                <PriceNote style={{ marginBottom: 14 }} />
-                <p className="hm-price-num"><Price>{NT_YEARLY}</Price><span> /年</span></p>
-                <p className="hm-price-save"><Price>{`相當於 NT$ ${APP_YEARLY_MONTHLY_EQUIVALENT} / 月，省下約 ${APP_YEARLY_DISCOUNT}%`}</Price></p>
-              </div>
-              <a className="nx-btn nx-btn-pri nx-btn-lg" {...appCtaProps("home-price")}>訂閱年方案</a>
-            </div>
-            <p className="hm-price-trust">你的記帳資料存在你自己的 Google 試算表，88La 不會儲存，也不會存取。</p>
-            <div className="hm-price-bot">
-              <div>
-                <strong>想先試一個月？月訂閱 <Price>{NT_MONTHLY}</Price> / 月</strong>
-                <em>下次扣款日前都可以取消，資料留著</em>
-              </div>
-              <a className="nx-btn nx-btn-sec nx-btn-sm" {...appCtaProps("home-price-monthly")}>訂閱月方案</a>
-            </div>
+          <div className="hm-plan-head">
+            <p className="nx-eyebrow" style={{ marginBottom: 12 }}>方案</p>
+            <h2 className="nx-h2">每月一頓飯的錢，換來金錢掌控感。</h2>
+            <PriceNote style={{ marginTop: 14 }} />
           </div>
+          <PlanPicker />
         </div>
       </section>
 
@@ -6258,6 +6498,45 @@ const AP_FAQ = [
   ["要怎麼登入？", "Google 一鍵登入，或用 Email 註冊。"],
 ];
 
+// /app 首屏的互動手機：頁籤在手機上方（參考 miniexpense）。跟首頁 DemoPhone 用同一套換頁訊息。
+const AP_DEMO_TABS = [
+  { p: "dashboard", tab: "快訊" }, { p: "budget", tab: "預算" }, { p: "ledger", tab: "記帳" },
+  { p: "credit", tab: "信用卡" }, { p: "report", tab: "診斷" }, { p: "savings-mgr", tab: "存錢" },
+];
+function DemoPhoneSolo() {
+  const [cur, setCur] = useState(0);
+  const frame = useRef(null);
+  useEffect(() => {
+    const on = e => {
+      if (e.origin !== window.location.origin || !e.data || typeof e.data.demoPageShown !== "string") return;
+      const i = AP_DEMO_TABS.findIndex(x => x.p === e.data.demoPageShown);
+      if (i >= 0) setCur(i);
+    };
+    window.addEventListener("message", on);
+    return () => window.removeEventListener("message", on);
+  }, []);
+  const pick = i => {
+    setCur(i);
+    const w = frame.current && frame.current.contentWindow;
+    if (w) w.postMessage({ demoPage: AP_DEMO_TABS[i].p }, window.location.origin);
+  };
+  return (
+    <div className="hm-demo-phone ap-demo-solo">
+      <div className="hm-demo-tabs" role="tablist" aria-label="示範畫面">
+        {AP_DEMO_TABS.map((x, i) => (
+          <button key={x.p} type="button" role="tab" aria-selected={i === cur} className={i === cur ? "on" : undefined} onClick={() => pick(i)}>{x.tab}</button>
+        ))}
+      </div>
+      <span className="hm-demo-hint">點擊互動 👇</span>
+      <div className="hm-demo-frame">
+        <iframe ref={frame} src="/app-demo/index.html" title="88La財務導航示範帳戶（範例資料，可以點）" />
+      </div>
+    </div>
+  );
+}
+// /app「有需要再用」：沿用原本五項
+const AP_MORE = HM_MORE.filter(([, t]) => t !== "信用卡帳期");
+
 function AppPage({ appContent, setAppContent, isAdmin, setPage, demoStory, setDemoStory, products }) {
   // 跟首頁共用同一支捲動淡入，不另外寫一套
   const pageRef = useRef(null);
@@ -6282,15 +6561,9 @@ function AppPage({ appContent, setAppContent, isAdmin, setPage, demoStory, setDe
               <a className="nx-btn nx-btn-sec nx-btn-lg" href="#plans">訂閱</a>
             </div>
           </div>
+          {/* 2026-12-10 /app 改成「完整試玩」頁：首屏右邊是可以點的手機（頁籤在手機上方），跟首頁的靜態截圖區隔 */}
           <div className="nx-shot-wrap">
-            {/* 原本是純圖片點不下去。這裡是訪客決定要不要訂閱的頁面，手機圖要能直接進試玩 */}
-            <a className="hm-try-link" {...DEMO_REPORT_LINK}>
-              <img className="nx-shot" src={HM_SHOT + "alert.webp"} width="940" height="1175" alt="88La財務導航 快訊頁：可用餘額 $24,070，由收入 $45,000 減現金支出 $2,530 減卡費預留 $18,400 算出，下方是待繳卡費 $27,400" />
-              <span className="hm-try">
-                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 11.2V5.4a1.5 1.5 0 0 1 3 0v5.2h.6V7.4a1.5 1.5 0 0 1 3 0v3.2h.6V9a1.5 1.5 0 0 1 3 0v6.3A5.7 5.7 0 0 1 13.5 21h-1A6.5 6.5 0 0 1 6 14.5v-2.3a1.5 1.5 0 0 1 3 0z" /></svg>
-                點一下，試試看
-              </span>
-            </a>
+            <DemoPhoneSolo />
           </div>
         </section>
       </div>
@@ -6307,50 +6580,35 @@ function AppPage({ appContent, setAppContent, isAdmin, setPage, demoStory, setDe
               <p className="ap-month-when">月初</p>
               <h3>預算分配</h3>
               <p>四步驟走完月初分配，一路帶你分配完整。</p>
-              <ol className="ap-month-steps">
-                <li><i>1</i>盤點收入</li>
-                <li><i>2</i>看分配建議</li>
-                <li><i>3</i>自己分配</li>
-                <li><i>4</i>完成本月預算</li>
-              </ol>
+              {/* 2026-12-10 跟首頁同步改放循環動畫（原本是四步驟清單） */}
+              <LoopVideo name="budget" label="預算四步驟" className="lv-month" />
             </article>
             <article className="ap-month-hi rv">
               <p className="ap-month-when">每天 · 用戶最有感的</p>
               <h3>可用餘額 · 卡費預留</h3>
               <p>刷卡的錢先幫你扣掉，剩下的才是你真正能花的。每張卡的結帳日、本期應還、預留多少，一目瞭然。</p>
-              <div className="ap-month-box">
-                <p className="ap-box-row"><span>一般記帳 App</span><u>$42,470</u></p>
-                <p className="ap-box-row ap-box-cut"><span>卡費先預留</span><u>−$18,400</u></p>
-                <p className="ap-box-ans">這個月真正能花</p>
-                <b><CountUp end={24070} prefix="$" duration={1100} group /></b>
-              </div>
+              <LoopVideo name="balance" label="可用餘額" className="lv-month" />
             </article>
             <article className="rv">
               <p className="ap-month-when">記帳</p>
               <h3>桌面快速記帳</h3>
               <p>加到手機桌面，一秒打開，只有記帳。按鈕更大，還記得你每個類別上次用哪種方式付款，不用重選。</p>
-              <video className="ap-month-video" src="/videos/88la-shortcut-web-720.mp4" poster="/videos/88la-shortcut-poster.jpg"
-                muted autoPlay loop playsInline preload="metadata" width="720" height="1280" aria-label="88La財務導航桌面快速記帳示範" />
+              {/* 2026-12-10：從「功能介紹」剪出快速記帳那段，裁成跟其他三張一樣的 4:5 手機框 */}
+              <LoopVideo name="quick-record" label="桌面快速記帳" className="lv-month" />
             </article>
             <article className="ap-month-dark rv">
               <p className="ap-month-when">月底 · 分析你的數據</p>
               <h3>月底診斷</h3>
               <p>讀完你這個月的每一筆，偵測當月問題，給下個月的具體調整。每個月狀況不一樣，建議也不一樣。</p>
-              <video className="ap-month-video" src="/videos/88la-diagnosis-web-720.mp4" poster="/videos/88la-diagnosis-poster.jpg"
-                muted autoPlay loop playsInline preload="metadata" width="720" height="1280" aria-label="88La財務導航月底診斷示範" />
+              <LoopVideo name="diagnosis" label="月底診斷" className="lv-month" />
               <a className="ap-month-link" {...DEMO_REPORT_LINK}>在試玩版看診斷 →</a>
             </article>
           </div>
-          <div className="nx-card ap-opt">
-            <b>有需要再用</b>
-            <div>
-              <span>存錢計畫</span>
-              <span>還款進度</span>
-              <span>帳戶與淨資產</span>
-              <span>願望清單</span>
-              <span>個人／公費／家庭，三種模式</span>
-            </div>
-          </div>
+          {/* 2026-12-10 小標籤改成跟首頁一樣的圖示格子 */}
+          <p className="ap-opt-h">有需要再用</p>
+          <ul className="hm-more ap-more-grid">
+            {AP_MORE.map(([ic, t]) => (<li key={t}><i aria-hidden="true">{ic}</i><span>{t}</span></li>))}
+          </ul>
         </div>
       </section>
 
@@ -6377,11 +6635,12 @@ function AppPage({ appContent, setAppContent, isAdmin, setPage, demoStory, setDe
       </section>
 
       {/* 工具篩選：三方比較 */}
-      <section className="nx-dark" style={{ paddingBlock: "clamp(32px,5vw,64px)" }}>
+      {/* 2026-12-10 原本是深咖啡整塊底，在頁面中間太重，改淺米色底，表格內容不動 */}
+      <section className="nx-band ap-cmp-light" style={{ paddingBlock: "clamp(32px,5vw,64px)" }}>
         <div className="nx-in" style={{ maxWidth: 1020 }}>
           <div style={{ marginBottom: "clamp(20px,2.6vw,32px)" }}>
-            <p className="nx-eyebrow nx-eyebrow-dark" style={{ marginBottom: 14 }}>工具篩選</p>
-            <h2 className="nx-h2" style={{ color: "var(--nx-dt)" }}>你更適合哪種工具？</h2>
+            <p className="nx-eyebrow" style={{ marginBottom: 14 }}>工具篩選</p>
+            <h2 className="nx-h2">你更適合哪種工具？</h2>
           </div>
 
           {/* 一張真表格跑兩種寬度：桌機吃 app/tpl/la 的完整敘述並列出全部八列，
@@ -6498,28 +6757,13 @@ function AppPage({ appContent, setAppContent, isAdmin, setPage, demoStory, setDe
       {/* 方案 */}
       <section className="nx-anchor" id="plans" style={{ paddingBlock: "clamp(32px,5vw,64px) clamp(28px,4.5vw,56px)" }}>
         <div className="nx-in">
-          <div style={{ marginBottom: "clamp(24px,3.4vw,36px)" }}>
+          <div className="hm-plan-head">
             <p className="nx-eyebrow" style={{ marginBottom: 12 }}>方案</p>
             <h2 className="nx-h2">每月一頓飯的錢，換來金錢掌控感。</h2>
             <PriceNote style={{ marginTop: 18 }} />
           </div>
-          <div className="ap-plans">
-            <div className="ap-plan rv">
-              <p className="ap-plan-name">月訂閱</p>
-              <p className="ap-plan-price"><Price>{NT_MONTHLY}</Price><span> /月</span></p>
-              <p className="ap-plan-sub">下次扣款前可取消</p>
-              <ul><li>完整功能</li><li>桌面快速記帳</li><li>下次扣款前可取消</li></ul>
-              <a className="nx-btn nx-btn-sec nx-btn-sec-strong nx-btn-block nx-btn-md" {...appCtaProps("app-plan-monthly")}>訂閱月方案</a>
-            </div>
-            <div className="ap-plan ap-plan-dark rv">
-              <span className="ap-plan-badge">最多人選擇</span>
-              <p className="ap-plan-name">年方案</p>
-              <p className="ap-plan-price"><Price>{NT_YEARLY}</Price><span> /年</span></p>
-              <p className="ap-plan-sub"><Price>{`相當於 NT$ ${APP_YEARLY_MONTHLY_EQUIVALENT} / 月，單筆付款，不自動續約`}</Price></p>
-              <ul><li>完整功能</li><li>桌面快速記帳</li><li>單筆付款，不自動續約</li></ul>
-              <a className="nx-btn nx-btn-pri nx-btn-block nx-btn-md" {...appCtaProps("app-plan-yearly")}>訂閱年方案</a>
-            </div>
-          </div>
+          {/* 2026-12-10 跟首頁同一個方案卡（原本是月／年兩張並排卡），追蹤代碼維持 app-plan-yearly／app-plan-monthly */}
+          <PlanPicker yearlyFrom="app-plan-yearly" monthlyFrom="app-plan-monthly" />
           <a className="ap-plans-more" {...DEMO_LINK}>還想再看看？先試玩完整版 →</a>
         </div>
       </section>

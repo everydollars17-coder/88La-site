@@ -630,6 +630,8 @@ const SHELL_JS = `
     });
     closeMore();
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    /* 放在官網首頁的手機框裡時，告訴外層現在在哪一頁，外面的頁籤跟著亮 */
+    if (window.parent !== window) window.parent.postMessage({ demoPageShown: p }, location.origin);
     return true;
   }
 
@@ -871,6 +873,15 @@ const SHELL_JS = `
 
   /* 診斷頁預設停在「本月重點」 */
   if (document.getElementById('report-tab-overview')) goTab('overview');
+
+  /* 網址指定開哪一頁（例如 ?p=report）。官網首屏「點一下，試試看」與首頁的互動手機都靠它；
+     首頁的頁籤切換用 postMessage 叫這裡換頁（只收同網域的訊息），不用整頁重載。 */
+  var startParam = new URLSearchParams(location.search).get('p');
+  if (startParam && startParam !== 'dashboard') goPage(startParam);
+  window.addEventListener('message', function (e) {
+    if (e.origin !== location.origin) return;
+    if (e.data && typeof e.data.demoPage === 'string') goPage(e.data.demoPage);
+  });
 
   /* 折頁的初始狀態
      診斷卡片在抓取時被逐一點開過（內容才會進 HTML），這裡收回去讓訪客自己點。 */
