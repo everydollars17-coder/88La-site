@@ -34,11 +34,14 @@ assert.match(appSource, /a\.dataset\.appLocked === "true" \|\| url\?\.origin ===
 assert.match(appSource, /_showToast\(APP_LAUNCH_NOTICE, "notice"\)/);
 assert.doesNotMatch(appSource, /href=\{appLink\(/);
 
-// App 示範頁（自動產生的靜態頁）也要同步鎖住
-assert.match(demoSource, /href="#app-launch" data-app-locked="true"/);
-assert.match(demoSource, /toast\(APP_LAUNCH_NOTICE\)/);
-assert.match(demoHtml, /href="#app-launch" data-app-locked="true"/);
-assert.match(demoHtml, new RegExp(`var APP_LAUNCH_NOTICE = ${JSON.stringify(APP_LAUNCH_NOTICE)}`));
+// App 示範頁是建置時產生的靜態檔，不會到日期自動放行，所以不帶上線鎖，直接連到 App
+//（2026-12-10：上線後示範頁仍卡在 9/19 提示）。產生器與產出檔都要檢查。
+assert.match(demoSource, /href="\$\{APP_URL\}" target="_top">開始使用 88La財務導航/);
+assert.match(demoSource, /const APP_URL = 'https:\/\/app\.88lamoney\.com';/);
+assert.match(demoHtml, /href="https:\/\/app\.88lamoney\.com" target="_top">開始使用 88La財務導航/);
+for (const [label, src] of [['產生器', demoSource], ['示範頁', demoHtml]]) {
+  assert.doesNotMatch(src, /#app-launch|data-app-locked|APP_LAUNCH_NOTICE|正式上線/, `${label} 不得再有上線鎖`);
+}
 assert.doesNotMatch(demoHtml, /href="https:\/\/88la-finance\.vercel\.app/);
 
 console.table([

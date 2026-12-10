@@ -3116,10 +3116,13 @@ const normalizePrivacyContent = value => {
   const normalized = normalizeStoredContent(value);
   if (!normalized || typeof normalized !== "object") return normalized;
   const oldAnalytics = "<p><strong>【瀏覽網站時（自動蒐集）】</strong><br>本服務官網使用 Vercel Web Analytics 統計流量，此工具不使用第三方 cookie，而是以傳入請求產生的雜湊值識別訪客，所記錄之資料皆為匿名性質，不會與任何個人、客戶或 IP 位址綁定或關聯，相關瀏覽紀錄亦不會永久保存，將於 24 小時後自動清除。我們僅藉此瞭解整體網站使用狀況（如頁面瀏覽量），不會用來識別您的個人身分。</p>";
-  const newAnalytics = "<p><strong>【瀏覽網站時（自動蒐集）】</strong><br>本服務官網使用 Google Analytics 4 與 Vercel Web Analytics 統計流量及頁面互動，可能處理頁面網址、瀏覽器、裝置類型、流量來源與互動事件等技術資訊。相關資料由 Google 與 Vercel 依各自的隱私政策處理。88La 僅用於了解整體網站使用狀況，不會與 88La財務導航內的記帳內容合併分析。</p>";
+  // 2026-08-12 起官網只載入 Google Analytics 4（index.html 的 gtag，已沒有 Vercel Web Analytics），
+  // 這裡的新說法不得再寫 Vercel：LegalPage 之後還會經過 normalizeLegalContent 把 Vercel 換成 GA4，
+  // 寫了就會變成「Google Analytics 4 與 Google Analytics 4」（2026-12-10 正式站實測）。
+  const newAnalytics = "<p><strong>【瀏覽網站時（自動蒐集）】</strong><br>本服務官網使用 Google Analytics 4 統計流量及頁面互動，可能處理頁面網址、瀏覽器、裝置類型、流量來源與互動事件等技術資訊。相關資料由 Google 依其隱私政策處理。88La 僅用於了解整體網站使用狀況，不會與 88La財務導航內的記帳內容合併分析。</p>";
   const newsletterDisclosure = `<p><strong>【訂閱電子報時】</strong><br>本服務會蒐集您主動提供的電子郵件位址，用於寄送 88La 電子報。電子報透過 Resend 寄送，每封信均提供退訂方式，退訂後不再寄送行銷電子郵件。</p>`;
   const analyticsStorageRow = '<tr style="border-bottom:1px solid rgba(0,0,0,0.07);"><td style="padding:12px 14px;vertical-align:top;">匿名瀏覽統計</td><td style="padding:12px 14px;vertical-align:top;">Vercel Web Analytics</td><td style="padding:12px 14px;vertical-align:top;">不可識別個人身分，24 小時後自動清除</td></tr>';
-  const updatedAnalyticsStorageRow = '<tr style="border-bottom:1px solid rgba(0,0,0,0.07);"><td style="padding:12px 14px;vertical-align:top;">網站流量與互動資料</td><td style="padding:12px 14px;vertical-align:top;">Google Analytics 4、Vercel Web Analytics</td><td style="padding:12px 14px;vertical-align:top;">用於了解整體網站使用狀況，不與記帳內容合併分析</td></tr>';
+  const updatedAnalyticsStorageRow = '<tr style="border-bottom:1px solid rgba(0,0,0,0.07);"><td style="padding:12px 14px;vertical-align:top;">網站流量與互動資料</td><td style="padding:12px 14px;vertical-align:top;">Google Analytics 4</td><td style="padding:12px 14px;vertical-align:top;">用於了解整體網站使用狀況，不與記帳內容合併分析</td></tr>';
   const newsletterStorageRow = '<tr style="border-bottom:1px solid rgba(0,0,0,0.07);"><td style="padding:12px 14px;vertical-align:top;">電子報訂閱 Email 與狀態</td><td style="padding:12px 14px;vertical-align:top;">Firebase、Resend</td><td style="padding:12px 14px;vertical-align:top;">用於寄送電子報及處理退訂</td></tr>';
   let body = String(normalized.body || "")
     .replace(oldAnalytics, newAnalytics)

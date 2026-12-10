@@ -25,7 +25,10 @@ import { createServer } from 'node:net';
 import { fileURLToPath } from 'url';
 import { dirname, join, resolve } from 'path';
 import { pathToFileURL } from 'url';
-import { APP_LAUNCH_NOTICE } from '../src/siteLaunch.js';
+// 示範頁的「開始使用」直接連到 App。上線前這顆按鈕曾被鎖住、只跳上線日提示，
+// 但這頁是建置時產生的靜態檔，不會像官網主程式（siteLaunch.js）到日期自動放行，
+// 上線後一直卡在舊提示（2026-12-10 發現）。網址與官網 App.jsx 的 APP_URL 相同。
+const APP_URL = 'https://app.88lamoney.com';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT_DIR = join(ROOT, 'public', 'app-demo');
@@ -606,7 +609,6 @@ const SHELL_JS = `
    只負責切頁、切分頁、收合展開，其餘會改資料的按鈕一律攔下來提示。
    ══════════════════════════════════════════════════════════════ */
 (function () {
-  var APP_LAUNCH_NOTICE = ${JSON.stringify(APP_LAUNCH_NOTICE)};
   /* 更多面板列出的頁面比示範頁收錄的多（帳號與方案、資料設定、疑難排解都沒收錄，
      它們的內容是登入後才有的個人資料，做成示範沒有意義）。這些按鈕點下去必須有
      回應，不能靜靜地什麼都不做，不然訪客會以為畫面壞了。 */
@@ -767,13 +769,6 @@ const SHELL_JS = `
   }
 
   document.addEventListener('click', function (e) {
-    var lockedAppLink = e.target.closest('[data-app-locked="true"]');
-    if (lockedAppLink) {
-      e.preventDefault();
-      toast(APP_LAUNCH_NOTICE);
-      return;
-    }
-
     var tabBtn = e.target.closest('[data-report-tab]');
     if (tabBtn) { goTab(tabBtn.dataset.reportTab); return; }
 
@@ -937,7 +932,7 @@ ${pagesHTML}
 
 <div class="demo-cta">
   <p>以上是示範帳戶「小琳」的 ${demoMonthLabel}資料。<br>你的畫面會依自己的記帳結果產生。</p>
-  <a href="#app-launch" data-app-locked="true">開始使用 88La財務導航 →</a>
+  <a href="${APP_URL}" target="_top">開始使用 88La財務導航 →</a>
 </div>
 </div>
 

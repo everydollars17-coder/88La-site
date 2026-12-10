@@ -2368,7 +2368,7 @@ $3,600 ÷ 6 個月 = 每月約 $600。
 
 <div class="demo-cta">
   <p>以上是示範帳戶「小琳」的 11 月資料。<br>你的畫面會依自己的記帳結果產生。</p>
-  <a href="#app-launch" data-app-locked="true">開始使用 88La財務導航 →</a>
+  <a href="https://app.88lamoney.com" target="_top">開始使用 88La財務導航 →</a>
 </div>
 </div>
 
@@ -2627,7 +2627,6 @@ $3,600 ÷ 6 個月 = 每月約 $600。
    只負責切頁、切分頁、收合展開，其餘會改資料的按鈕一律攔下來提示。
    ══════════════════════════════════════════════════════════════ */
 (function () {
-  var APP_LAUNCH_NOTICE = "88La財務導航 9/19 正式上線，先看看功能與方案";
   /* 更多面板列出的頁面比示範頁收錄的多（帳號與方案、資料設定、疑難排解都沒收錄，
      它們的內容是登入後才有的個人資料，做成示範沒有意義）。這些按鈕點下去必須有
      回應，不能靜靜地什麼都不做，不然訪客會以為畫面壞了。 */
@@ -2788,13 +2787,6 @@ $3,600 ÷ 6 個月 = 每月約 $600。
   }
 
   document.addEventListener('click', function (e) {
-    var lockedAppLink = e.target.closest('[data-app-locked="true"]');
-    if (lockedAppLink) {
-      e.preventDefault();
-      toast(APP_LAUNCH_NOTICE);
-      return;
-    }
-
     var tabBtn = e.target.closest('[data-report-tab]');
     if (tabBtn) { goTab(tabBtn.dataset.reportTab); return; }
 
