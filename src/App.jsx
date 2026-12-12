@@ -3677,7 +3677,7 @@ function DemoPhone() {
       <div className="hm-demo-phone">
         <span className="hm-demo-hint">點擊互動 👇</span>
         <div className="hm-demo-frame">
-          <iframe ref={frame} src="/app-demo/index.html" title="88La財務導航示範帳戶（範例資料，可以點）" loading="lazy" />
+          <iframe ref={frame} src={`/app-demo/index.html?only=${HM_DEMO_TABS.map(x => x.p).join(",")}`} title="88La財務導航示範帳戶（範例資料，可以點）" loading="lazy" />
         </div>
       </div>
     </div>
@@ -6533,7 +6533,7 @@ function DemoPhoneSolo() {
       </div>
       <span className="hm-demo-hint">點擊互動 👇</span>
       <div className="hm-demo-frame">
-        <iframe ref={frame} src="/app-demo/index.html" title="88La財務導航示範帳戶（範例資料，可以點）" />
+        <iframe ref={frame} src={`/app-demo/index.html?only=${AP_DEMO_TABS.map(x => x.p).join(",")}`} title="88La財務導航示範帳戶（範例資料，可以點）" />
       </div>
     </div>
   );

@@ -495,6 +495,54 @@ select.inp{background:#F5EEE9 url("data:image/svg+xml,%3Csvg xmlns='http://www.w
 .dash-overview-budget{border-top:1px solid #F0EDE9;margin:0 14px}
 .dash-overview-budget-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;padding:11px 0;border:0;background:transparent;color:#767676;font-family:inherit;font-size:11px;font-weight:700;text-align:left;cursor:pointer}
 .dash-overview-budget-body{padding:2px 0 12px}
+/* 首頁看懂現在 D13／D15／D16（2026-11-30）：說明收合沿用卡費展開樣式；預算使用狀況獨立一張卡、上緣不畫線；試算列是按鈕但外觀跟原本的列一樣 */
+.dash-balance-explain{margin-top:6px;padding:7px 10px;border-radius:8px;background:rgba(255,255,255,.6);color:#767676;font-size:12px;line-height:1.7}
+.dash-balance-explain>summary{cursor:pointer;font-weight:700}
+.dash-balance-explain>p{margin:4px 0 0}
+.dash-budget-usage .dash-overview-budget{border-top:0}
+.dash-budget-trial-row{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 10px;padding:0;border:0;background:transparent;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.dash-budget-trial-main{flex:1;min-width:0}
+.dash-budget-trial-chev{flex:none;width:12px;color:#B0A69E;font-size:18px;line-height:1;text-align:right}
+/* 有可點的列時，其他列右邊留同樣寬度，進度條才會對齊 */
+#d-budget-bars:has(.dash-budget-trial-row)>div[data-budget-label]{padding-right:22px}
+/* 月中試算：手機從下方滑出（沿用 .overlay／.modal，只改這一個視窗） */
+#budget-trial-modal{align-items:flex-end;padding:0}
+.budget-trial-modal{max-width:480px;max-height:88vh;border-radius:16px 16px 0 0}
+#budget-trial-modal .modal-bar{background:#FFF;border-bottom:0;padding:16px 18px 4px;font-size:16px;font-weight:700;color:#3D3030}
+.budget-trial-body{padding:8px 18px 22px;display:flex;flex-direction:column;gap:14px;color:#3D3030;font-size:13px;line-height:1.65}
+.bt-facts{display:grid;grid-template-columns:repeat(3,1fr);background:#F7F4F1;border-radius:10px;padding:10px 4px}
+.bt-facts>div{display:flex;flex-direction:column;align-items:center;gap:2px}
+.bt-facts>div+div{border-left:1px solid #E8E0D8}
+.bt-facts small{font-size:11px;color:#767676}
+.bt-facts b{font-size:15px;font-variant-numeric:tabular-nums}
+.bt-facts .is-over b{color:#B84040}
+.bt-card{display:flex;flex-direction:column;gap:10px;background:#FBF1E4;border-radius:10px;padding:12px 14px}
+.bt-lead{margin:0;font-size:14px;font-weight:700;line-height:1.6}
+.bt-why{color:#767676;font-size:12px;margin-top:-4px}
+.bt-why>summary{cursor:pointer;color:#B87830;font-weight:700}
+.bt-why>p{margin:4px 0 0}
+.bt-input-row{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid rgba(184,120,48,.18);padding-top:10px}
+.bt-input-row label{font-weight:700;font-size:13px}
+.bt-input-wrap{display:flex;align-items:center;gap:4px;background:#FFF;border:1px solid #E8E0D8;border-radius:8px;padding:0 10px;width:132px}
+.bt-input-wrap input{border:0;outline:0;background:transparent;width:100%;min-height:40px;font:inherit;font-size:16px;text-align:right;color:#3D3030}
+.bt-gap{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px}
+.bt-gap b{font-size:15px}
+.bt-gap span{font-size:12px;color:#767676}
+.bt-move{display:flex;flex-direction:column;gap:8px}
+.bt-subtitle{font-weight:700;font-size:13px}
+.bt-sources{display:flex;flex-direction:column;border:1px solid #E8E0D8;border-radius:10px;overflow:hidden}
+.bt-source{display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:0 14px;border:0;background:#FFF;font:inherit;font-size:14px;color:inherit;text-align:left;cursor:pointer}
+.bt-source+.bt-source{border-top:1px solid #F0EDE9}
+.bt-source-amt{color:#767676;font-variant-numeric:tabular-nums}
+.bt-source.on{background:#FFF4EC}
+.bt-source.on .bt-source-amt{color:#C85A14;font-weight:700}
+.bt-result{background:#F7F4F1;border-radius:10px;padding:8px 14px}
+.bt-result-head,.bt-result-row{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px;align-items:center}
+.bt-result-head{font-size:11px;color:#767676;padding-bottom:2px}
+.bt-result-row{font-size:14px;padding:5px 0;font-variant-numeric:tabular-nums}
+.bt-result-row>:not(:first-child),.bt-result-head>:not(:first-child){text-align:right}
+.bt-note{margin:0;color:#767676;font-size:12px}
+.bt-go{min-height:46px;width:100%;margin-top:2px}
 .budget-period-remaining{display:none;margin:0 14px 10px;padding:7px 10px;border-radius:8px;background:#F8F5F2;color:#767676;font-size:10px;line-height:1.5}
 .budget-period-remaining.is-visible{display:block}
 @keyframes dashShortcutFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
@@ -893,6 +941,9 @@ select.inp{background:#F5EEE9 url("data:image/svg+xml,%3Csvg xmlns='http://www.w
 .member-month-summary.danger .member-month-conclusion h2{color:#B84040}
 .member-month-conclusion>p{margin:7px 0 0;font-size:13px;line-height:1.75;color:#5A5050}
 .member-month-section{margin-top:18px;padding-top:16px;border-top:1px solid #EEE4DC}
+/* 12/10 Barbara 選甲：月底本月重點拆成幾張卡，後面每張卡的第一段不再畫分隔線 */
+.member-month-part{margin-top:12px}
+.member-month-part>.member-month-section:first-child{margin-top:0;padding-top:0;border-top:0}
 .member-month-section-body{display:flex;flex-direction:column;gap:9px}
 /* 診斷版面改版 ②③ 區（2026-11-20） */
 .member-month-breakdown-group{display:flex;flex-direction:column;gap:6px}
@@ -911,6 +962,11 @@ select.inp{background:#F5EEE9 url("data:image/svg+xml,%3Csvg xmlns='http://www.w
 .member-month-breakdown-row>b.warn{color:#7A5010}
 .member-month-breakdown-row>b.bad{color:#B84040}
 .member-month-section-body>strong,.member-month-note strong{font-size:14px;line-height:1.65;color:#111111}
+.member-month-next{display:flex;flex-direction:column;gap:4px;margin-top:4px}
+.member-month-next strong{font-size:13px;color:#111111}
+.member-month-next p{margin:0;font-size:12px;line-height:1.75;color:#5A5050}
+.member-month-causes{margin:0;padding-left:20px;font-size:12px;line-height:1.75;color:#5A5050}
+.member-month-causes li+li{margin-top:4px}
 .member-month-section-body>p,.member-month-note p,.member-month-funding p,.member-month-action-row p{margin:0;font-size:12px;line-height:1.75;color:#5A5050}
 .member-month-note{padding:10px 11px;border-radius:9px;background:#FFF;border:1px solid #EEE4DC}
 .member-month-read{display:flex;align-items:flex-start;gap:7px;padding:9px 10px;border-radius:8px;background:#F4F1EE;color:#5A5050;font-size:12px;line-height:1.7}
@@ -1010,6 +1066,9 @@ select.inp{background:#F5EEE9 url("data:image/svg+xml,%3Csvg xmlns='http://www.w
 .diag-focus-correction-note button{align-self:flex-end;border:0;border-radius:8px;background:#C85A14;color:#FFF;padding:7px 11px;font:inherit;font-size:11px;font-weight:700;cursor:pointer}
 .diag-focus-overall-feedback{margin-top:16px;padding-top:14px;border-top:1px solid #EEE4DC}
 .diag-focus-overall-feedback>strong{display:block;font-size:12px;color:#3D3030;line-height:1.6}
+/* 12/12 v449 修正：回饋自己一張卡片（明細最下面），內邊距照同頁「card padding:18px 20px」，不再帶接在別張卡片後面用的上方留白與分隔線 */
+.diag-charts-feedback{padding:18px 20px}
+.diag-charts-feedback .diag-focus-overall-feedback{margin-top:0;padding-top:0;border-top:none}
 .diag-focus-feedback-buttons{display:flex;gap:8px;margin-top:8px}
 .diag-focus-feedback-buttons button,.diag-focus-feedback-targets button{border:1px solid #D8C8C0;border-radius:8px;background:#FFF;color:#5A5050;padding:7px 10px;font:inherit;font-size:11px;cursor:pointer}
 .diag-focus-feedback-buttons button.on,.diag-focus-feedback-targets button.on{border-color:#C85A14;background:#FFF3E8;color:#C85A14;font-weight:700}
@@ -1127,6 +1186,15 @@ select.inp{background:#F5EEE9 url("data:image/svg+xml,%3Csvg xmlns='http://www.w
 .diag-month-status-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.diag-month-status-head>div:first-child{display:flex;flex-direction:column;gap:3px}.diag-month-status-head span{font-size:10px;color:#767676}.diag-month-status-head strong{font-size:15px;color:#3D3030}
 .diag-month-status-badges{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px}.diag-month-status-badges span{padding:4px 7px;border-radius:999px;background:#F4F1EE;color:#5A5050;font-weight:700}
 .diag-month-status p{font-size:11px;line-height:1.75;color:#5A5050;margin:9px 0 0}.diag-month-status-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.diag-month-status-actions button{min-height:44px}
+/* 2026-12-05 第 48 項選丙：月底做完縮成一行；還有事要做展開成卡片只寫要做的事 */
+.diag-month-status-line{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;padding:2px 4px;margin:2px 0 6px;font-size:13px;font-weight:700;color:#2A7050;line-height:1.7}
+.diag-month-status-line small{font-size:11px;font-weight:400;color:#767676}
+.diag-month-status-line.is-pending{color:#5A5050}
+.diag-status-compact #diag-month-close-status .mc-status-unsupported{display:none}
+.diag-month-status-pending .diag-month-status-title{font-size:11px;color:#767676}
+.diag-month-status-pending .diag-month-status-todo{margin:6px 0 0;font-size:14px;font-weight:700;color:#3D3030;line-height:1.7}
+.diag-status-compact #diag-month-close-status .mc-status{background:none;border:none;box-shadow:none;padding:4px 4px 10px;margin:0 0 10px;border-bottom:1px solid #E8E0D8;border-radius:0}
+.diag-status-compact #diag-month-close-status .mc-status:hover{transform:none!important;box-shadow:none!important}
 .diag-month-status-closed{padding:9px 12px;margin-bottom:12px;border-radius:8px;background:#FAF9F7;box-shadow:none}
 .diag-month-status-closed:hover{transform:none!important;box-shadow:none!important}
 .diag-month-status-closed .diag-month-status-head{align-items:center;gap:8px;flex-wrap:wrap}
@@ -2268,7 +2336,13 @@ body.buddy-open .mc{padding-bottom:340px!important}
 .card-shortfall-page{position:fixed;inset:0;z-index:9000;background:#f0ede9;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .card-shortfall-page-head{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:10px;padding:max(12px,env(safe-area-inset-top)) 16px 12px;background:#f0ede9;border-bottom:1px solid #E8E0D8;font-size:15px;color:#3D3030}
 .card-shortfall-page-back{background:none;border:0;color:#c85a14;font-size:14px;padding:4px 0;cursor:pointer}
+/* 2026-12-02 Barbara：返回鈕照 App 其他子頁（確認這個月的資料）的 bar-o＋←；底部套用區四個角都圓（頁面裡那張卡片已拿掉內距，不再往外撐） */
+.card-shortfall-page-head.bar-o{background:#fff;color:#C85A14;border-radius:0;font-size:17px;font-weight:700;padding:max(14px,env(safe-area-inset-top)) 20px 14px;border-bottom:1px solid rgba(249,115,22,0.12)}
+.card-shortfall-page-head.bar-o .card-shortfall-page-back{font-size:18px;line-height:1;padding:2px 4px;display:flex}
+.card-shortfall-page .cs-foot{margin:20px 0 0;border-radius:14px;border:1px solid #F0EBE6}
 .card-shortfall-page-body{padding:16px 16px calc(32px + env(safe-area-inset-bottom))}
+/* 2026-12-02 Barbara 選 1（選錢頁太擠）：整頁版只留一層左右邊距，拿掉頁面裡那張卡片的外框、陰影與內距，內容吃滿寬度；只改排版，不改文字與金額 */
+.card-shortfall-page .card.diag-card-shortfall[data-card-shortfall-page-card]{background:transparent;border:none;box-shadow:none;border-radius:0;padding:0;margin-bottom:0}
 body.card-shortfall-page-open{overflow:hidden}
 .diag-card-shortfall-status-line{margin-top:16px;font-size:12px;line-height:1.7;color:#5A5050}
 [data-card-shortfall-compact] .diag-card-shortfall-apply{margin-top:16px}
@@ -2298,6 +2372,9 @@ body.card-shortfall-page-open{overflow:hidden}
 .cs-check .dot{border-radius:4px!important;width:16px;height:16px;position:relative}
 .cs-check.on .dot{border:none!important;background:#c85a14}
 .cs-check.on .dot::after{content:'✓';position:absolute;left:3px;top:-1px;color:#fff;font-size:11px;font-weight:700}
+/* 第 43 項：重算期間鎖住選錢清單 */
+.cs-busy .diag-card-choice-item{pointer-events:none;opacity:.6}
+.cs-busy-note{font-size:12px;color:#767676;margin-bottom:6px}
 .cs-check.on .r{color:#3D3030;font-weight:700;font-size:13px}
 .cs-sub{display:block;margin:4px 0 0 26px;font-size:11px;line-height:1.6;color:#767676}
 .cs-warn{display:block;margin:6px 0 0 26px;font-size:11px;line-height:1.6;color:#7A5010;background:#FFF6E7;border-radius:6px;padding:5px 8px}
@@ -2306,6 +2383,9 @@ body.card-shortfall-page-open{overflow:hidden}
 .cs-bar{height:8px;background:#EEE8E2;border-radius:99px;margin-top:6px;overflow:hidden}
 .cs-bar i{display:block;height:100%;background:#c85a14;border-radius:99px}
 .cs-bar.done i{background:#4a8c5c}
+/* 2026-12-02 Barbara：進度字放到進度條下方 */
+.cs-bar+.cs-prog{margin-top:6px}
+.diag-card-choice-sech+.cs-bar{margin-top:10px}
 .cs-hint{font-size:12px;color:#7A5010;margin-top:8px}
 .cs-how summary{display:flex;align-items:baseline;justify-content:space-between;list-style:none;cursor:pointer;margin-top:4px}
 .cs-how summary::-webkit-details-marker{display:none}
@@ -2319,6 +2399,12 @@ body.card-shortfall-page-open{overflow:hidden}
 .cs-how-body .diag-card-shortfall-fact{background:none;padding:6px 0 0;margin-top:4px;font-size:11px;color:#767676}
 .cs-foot{position:sticky;bottom:0;margin:20px -16px -18px;padding:10px 16px calc(14px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #F0EBE6;border-radius:0 0 14px 14px}
 .cs-foot-line{font-size:12px;color:#5A5050;text-align:center;margin-bottom:8px}
+/* 2026-12-02 Barbara 選甲（選錢頁東西散落）：「排進下個月」那一格和每張卡的按鈕包在同一個框裡，看起來是同一格 */
+.cs-next-group{border:1px solid #c85a14;border-radius:10px;background:#FFF8F2;overflow:hidden}
+.cs-next-group>.diag-card-choice-item,.cs-next-group>.diag-card-choice-item.on{border:none;border-radius:0;background:transparent}
+.cs-next-group .cs-multi{margin:0 12px 0 38px;padding-bottom:6px;border-top:1px solid #F0DCCB}
+.cs-next-group .cs-multi .diag-card-shortfall-source{border-top:none;padding:10px 0 6px}
+.cs-next-group .cs-multi .diag-card-shortfall-source~.diag-card-shortfall-source{border-top:1px solid #F0DCCB}
 .cs-foot .diag-card-shortfall-apply{margin-top:0}
 .cs-foot .diag-card-shortfall-apply:disabled{background:#E8E0D8;color:#9A9089;border-color:#E8E0D8}
 .cs-foot [data-card-shortfall-apply-note]{background:none;border:none;padding:0;margin-top:6px;color:#9A9089;font-size:10px;text-align:center}
@@ -2396,6 +2482,9 @@ body.card-shortfall-page-open{overflow:hidden}
 .monthly-cat-summary-meta{font-size:12px;color:#767676}
 .monthly-cat-row{padding:10px 0;border-bottom:1px solid #FFE0CC}
 .monthly-cat-row:last-child{border-bottom:none;padding-bottom:2px}
+/* 2026-12-01 類別明細：類別列與格子可點進去，只加游標與小箭頭，不改原本樣式 */
+.monthly-cat-row[data-action],.monthly-cat-cell[data-action]{cursor:pointer}
+.monthly-cat-chevron{margin-left:6px;color:#C0B0A0;font-weight:400}
 .monthly-cat-line1{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px}
 .monthly-cat-name{font-weight:600;min-width:0;overflow-wrap:anywhere}
 .monthly-cat-amount{font-weight:700;white-space:nowrap}
@@ -2524,3 +2613,82 @@ body.card-shortfall-page-open{overflow:hidden}
 .jf-allocation-state{font-size:12px;color:#767676}
 .jf-actions-btns{display:flex;gap:8px;margin-left:auto}
 .jf-actions-btns button{white-space:nowrap}
+/* 這週記帳紀錄（2026-12-07 Barbara 核准）：首頁長條、快速記帳結果卡、點日子的選單、圓點說明。
+   顏色：深橘有記帳、淺橘這天沒花錢、灰點加＋可以補記、空心圈加＋今天還沒有紀錄、最淺灰還沒到。 */
+.week-checkin{background:#FFFFFF;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,0.05);padding:12px 14px 14px;margin-bottom:16px}
+.week-checkin-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:24px;margin-bottom:6px}
+.week-checkin-summary{font-size:12px;color:#A89C92;line-height:1.4}
+.week-checkin-info{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;margin:-4px -6px -4px 0;padding:0;border:0;border-radius:50%;background:transparent;color:#A89C92;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.week-checkin-info svg{width:16px;height:16px}
+.week-checkin-info:focus-visible,.week-checkin-day:focus-visible{outline:2px solid #C85A14;outline-offset:1px}
+.week-checkin-days{display:grid;grid-template-columns:repeat(7,1fr);align-items:center}
+.week-checkin-day{display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 0;border:0;background:transparent;font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+button.week-checkin-day{cursor:pointer}
+.week-checkin-label{font-size:13px;color:#8F837A;font-weight:600;line-height:1}
+.week-checkin-day.is-today .week-checkin-label{color:#C85A14}
+.week-checkin-dot{position:relative;display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;box-sizing:border-box}
+.week-checkin-dot.is-recorded{background:#C85A14}
+.week-checkin-dot.is-no-spend{background:#F1C7A8}
+.week-checkin-dot.is-open{background:#E3DAD2;color:#9C8E84}
+.week-checkin-dot.is-today-open{background:#FFFFFF;border:2px solid #C85A14;color:#C85A14}
+.week-checkin-dot.is-future{background:#EFE9E4}
+.week-checkin-dot svg{width:9px;height:9px}
+.week-checkin-sheet-title{margin:0 0 14px;color:#3D3030;font-size:16px;font-weight:700;line-height:1.4;text-align:center}
+.week-checkin-sheet-actions{display:flex;flex-direction:column;gap:10px}
+.week-checkin-sheet-actions button{width:100%;min-height:48px;border-radius:12px;font-size:15px;font-weight:600;font-family:inherit;cursor:pointer}
+.week-checkin-sheet-primary{background:#C85A14;border:1px solid #C85A14;color:#FFFFFF}
+.week-checkin-sheet-secondary{background:#FFFFFF;border:1px solid #E8E0D8;color:#3D3030}
+.week-checkin-sheet-cancel{background:transparent;border:0;color:#767676;font-weight:500!important}
+.week-checkin-legend{list-style:none;margin:0 0 16px;padding:0;display:flex;flex-direction:column;gap:14px}
+.week-checkin-legend li{display:flex;align-items:center;gap:14px;color:#3D3030;font-size:14px;line-height:1.5}
+.week-checkin-legend .week-checkin-dot{flex:0 0 18px}
+.week-checkin-sheet-layer .monthly-day-detail{padding-top:0}
+.week-checkin-sheet-layer .week-checkin-sheet-body{padding:4px 2px 4px}
+/* 快速記帳結果卡：放在打勾上面 */
+.qt-result-card{width:calc(100% - 48px);max-width:340px;box-sizing:border-box;background:#FFFFFF;border-radius:14px;box-shadow:0 4px 20px rgba(0,0,0,0.06),0 1px 3px rgba(61,48,48,.06);padding:16px 18px 14px;text-align:center}
+.qt-result-card[hidden]{display:none}
+.qt-result-label{font-size:12px;color:#767676;line-height:1.4}
+.qt-result-balance{margin-top:4px;font-size:30px;font-weight:700;color:#C85A14;font-variant-numeric:tabular-nums;line-height:1.2}
+.qt-result-balance.is-negative{color:#B84040}
+.qt-result-balance.is-pending{font-size:16px;color:#767676;font-weight:600;padding:6px 0}
+.qt-result-card .week-checkin{box-shadow:none;padding:12px 0 0;margin:12px 0 0;border-radius:0;border-top:1px solid #F0EAE4;text-align:left}
+.qt-result-card .week-checkin:first-child{border-top:0;margin-top:0;padding-top:0}
+/* 快速記帳常用 */
+.qt-favorites{display:flex;flex-shrink:0;gap:7px;overflow-x:auto;padding:0 20px 14px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.qt-favorites[hidden]{display:none}
+/* 12/08 版面包（Barbara 核准）：本月重點最上面「先處理」框，淡橘底（比 --accent-soft 淡一階），按鈕維持主橘 */
+.diag-todo-box{background:#FBF0E7;border-radius:14px;padding:12px 14px;margin-bottom:14px;display:flex;flex-direction:column;gap:10px}
+.diag-todo-box .diag-todo-kicker{font-size:13px;font-weight:700;color:#C85A14}
+.diag-todo-box.plain{background:transparent;padding:0;gap:0}
+.diag-todo-box.plain .diag-todo-kicker{display:none}
+.diag-todo-box>div:empty{display:none}
+.diag-todo-item{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.diag-todo-item strong{display:block;font-size:14px;color:#3D3030}
+.diag-todo-item small{display:block;font-size:12px;color:#767676;line-height:1.6;margin-top:2px}
+.diag-todo-item .btn-o{flex-shrink:0;font-size:12px;padding:8px 12px}
+.diag-todo-box .card{margin-bottom:0}
+/* 12/08 版面包：本月重點底部「✓ …都正常　看分析 ›」（綠色小卡，圖示有圓框）＋整頁唯一實心大按鈕 */
+#diag-overview-okline:empty{display:none}
+.diag-okline{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#EAF4EE;color:#4A8C5C;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:13px;font-weight:600}
+.diag-okline-text{display:flex;align-items:center;gap:7px;min-width:0}
+.diag-okline-icon{flex:none;width:18px;height:18px;border-radius:50%;border:1.5px solid currentColor;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;line-height:1}
+.diag-okline-link{flex-shrink:0;background:none;border:0;padding:0;color:#C85A14;font-size:13px;font-weight:700;cursor:pointer}
+#diag-overview-plan-entry.diag-next-action{background:transparent;border:0;padding:0}
+#diag-overview-plan-entry .diag-next-action-btn{width:100%;min-height:46px;border-radius:10px;background:#C85A14;color:#FFF;border:0;font-size:15px;font-weight:700;cursor:pointer}
+/* 12/08 版面包：「錢怎麼算的」收據式減法 */
+.member-receipt{display:flex;flex-direction:column;font-size:14px}
+.member-receipt-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0}
+.member-receipt-row.sum{border-top:1.5px solid #3D3030;margin-top:4px;padding-top:8px;font-weight:700}
+.member-receipt-tag{font-style:normal;font-size:11px;font-weight:700;border-radius:999px;padding:1px 7px;margin-left:6px}
+.member-receipt-tag.why{background:#FBF0E7;color:#C85A14}
+.member-receipt-tag.ok{background:#EAF4EE;color:#4A8C5C}
+.member-receipt-note{font-size:12px;color:#767676;margin-top:8px;line-height:1.6}
+/* 12/08 版面包：下月調整步驟卡片的「因為」與右下角文字連結 */
+.diag-plan-because{font-size:12px;color:#767676;border-left:2px solid #F6E3D4;padding-left:8px;margin-top:6px;line-height:1.6}
+.diag-plan-link-row{display:flex;justify-content:flex-end;margin-top:8px}
+.diag-plan-textlink{background:none;border:0;padding:0;color:#C85A14;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
+.member-month-disposition.link-only{display:flex;justify-content:flex-end;background:transparent;border:0;padding:4px 0}
+.member-month-disposition .member-month-disposition-link{align-self:flex-end}
+/* 12/08 版面包：本月收尾「沒有剩錢可以補」獨立提醒框，驚嘆號加圓框 */
+.member-month-warnbox{margin-top:8px;background:#FBF0E7;color:#C85A14;border-radius:10px;padding:9px 11px;display:flex;gap:8px;align-items:flex-start;font-size:13px;font-weight:600;line-height:1.6}
+.member-month-warnbox-icon{flex:none;width:18px;height:18px;margin-top:1px;border-radius:50%;border:1.5px solid currentColor;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;line-height:1}

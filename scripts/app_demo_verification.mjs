@@ -16,48 +16,51 @@ const demoCss = readFileSync(join(ROOT, 'public', 'app-demo', 'app.css'), 'utf8'
 const financeCss = readFileSync(join(FINANCE, 'src', 'style.css'), 'utf8');
 const generator = readFileSync(join(ROOT, 'scripts', 'build_app_demo.mjs'), 'utf8');
 
+// 2026-12-12 Barbara 核准小琳新情境：信用卡B 改下月薪水付、11/15 刷信用卡B 換新筆電 $12,000。
+// 這個月其實已經赤字（支出 44,124 > 收入 42,000），帳面上還有剩，是因為 16,540 卡費延到下個月付。
 const F = {
   income: 42000,
   cashExpense: 21330,
-  cardDue: 13794,
+  cardDue: 9254,          // 本月卡費預留（信用卡A 本期，已扣可用餘額）
+  cardDeferred: 16540,    // 信用卡B 本期，改由下月薪水支付
   savings: 4000,
-  balance: 2876,
+  balance: 7416,
   fixedBudget: 16800,
   fixedActual: 20289,
   variableBudget: 9600,
-  variableGrossActual: 11835,
-  variableNormalActual: 8155,
-  variableTemporaryActual: 1730,
-  variableImpulseActual: 1950,
+  variableGrossActual: 23835,
+  shoppingBudget: 2500,
+  shoppingNormalActual: 13290, // 購物扣掉臨時性支出 1,450 與衝動消費 1,800
   savingTarget: 8000,
   groceryBudget: 2800,
   groceryActual: 2910,
   transitBudget: 1800,
   transitActual: 2000,
+  insuranceBudget: 1200,
+  insuranceActual: 4800,
   // 11 月預算：房租 13,000＋保險 1,200＋通訊 600＋運動 1,500＋娛樂 500＋外食 2,500＋食材 2,800
   // ＋交通 1,800＋購物 2,500＋頭期款 7,600＋緊急備用金 8,000＝42,000，等於收入，所以待分配 0。
   budgetItemsTotal: 13000 + 1200 + 600 + 1500 + 500 + 2500 + 2800 + 1800 + 2500 + 7600 + 8000,
 };
 
-// 下月計畫（2026-11 對齊 App）：小琳對食材、交通都回答「不減少次數」，App 現在的規則是
-// 證據不足以判定常態時先維持原預算再觀察，不再自動調高；所以下月預算＝本月預算。
+// 下月計畫：小琳對食材、交通都回答「不減少次數」，先維持原預算再觀察
 const P = {
   periodicReserveMonthly: 600,
   groceryNew: 2800,
   transitNew: 1800,
-  pendingAfter: 0,
 };
 
 const checks = [
   ['canonical 可用餘額', F.income - F.cashExpense - F.cardDue - F.savings, F.balance],
+  ['本月刷卡＝已扣＋延到下月', F.cardDue + F.cardDeferred, 25794],
+  ['赤字（支出超過收入）', F.fixedActual + F.variableGrossActual - F.income, 2124],
   ['固定超支', F.fixedActual - F.fixedBudget, 3489],
-  ['變動總額超支', F.variableGrossActual - F.variableBudget, 2235],
-  ['變動性質拆分', F.variableNormalActual + F.variableTemporaryActual + F.variableImpulseActual, F.variableGrossActual],
-  ['正常日常低於預算', F.variableBudget - F.variableNormalActual, 1445],
+  ['變動總額超支', F.variableGrossActual - F.variableBudget, 14235],
+  ['4 類比預算多花（購物用日常金額）', (F.shoppingNormalActual - F.shoppingBudget) + (F.insuranceActual - F.insuranceBudget) + (F.groceryActual - F.groceryBudget) + (F.transitActual - F.transitBudget), 14700],
   ['儲蓄缺口', F.savingTarget - F.savings, 4000],
   ['食材下月維持原預算', F.groceryBudget, P.groceryNew],
   ['交通下月維持原預算', F.transitBudget, P.transitNew],
-  ['下月待分配', F.income - F.budgetItemsTotal - (P.groceryNew - F.groceryBudget) - (P.transitNew - F.transitBudget), P.pendingAfter],
+  ['本月待分配', F.income - F.budgetItemsTotal, 0],
   ['週期性扣除後固定基準剩餘', F.fixedBudget - (F.fixedActual - 3600), 111],
   ['半年繳保險每月預存', 3600 / 6, P.periodicReserveMonthly],
 ];
@@ -65,25 +68,22 @@ const checks = [
 const mustAppear = [
   '<meta name="88la-finance-source"',
   '<!-- finance-source:',
-  // 2026-11 對齊 App 現行月底文案（本月結論、判斷依據、下月預算調整）
-  '<h2>這個月的錢不夠把原本安排都完成。</h2>',
-  '<strong>固定與變動支出都超出原安排</strong>',
-  '固定支出超出預算 $3,489，變動支出超出預算 $2,235。',
-  '扣除臨時性支出與衝動消費 $3,680 後，日常支出沒有超出預算。',
-  '扣除臨時性支出與衝動消費 $3,680 後，變動支出 $8,155 仍在預算內，剩餘 $1,445',
-  '<strong>半年繳保險沒有提前預存</strong>',
-  '儲蓄未達標，還差 $4,000',
+  // 2026-12-12 對齊 App 現行月底文案（第 48 項本月結論、首頁卡費改下月薪水付）
+  '這個月其實已經赤字，多花了 $2,124。',
+  '帳面上還有剩，是因為卡費延到下個月才付。主要是「購物」「保險」「交通」等 4 類比預算多花了 $14,700。',
+  '下個月薪水要先付這 $16,540 卡費，編預算時先把它留下來。',
+  '本期卡費預留 $9,254，已計入本月可用餘額，還完後預計剩 $7,416。',
+  '本期有 $16,540 卡費改由下月薪水支付，下個月預算會先扣這筆。',
+  '固定支出超出預算 $3,489，變動支出超出預算 $14,235。',
+  '儲蓄還差 $4,000',
   '之後每月預存 $600 給「保險」',
-  '每月固定支出基準為 $16,689，仍在預算內，剩餘 $111。這不代表下月應把整筆週期金額加進固定預算。',
-  '替週期性支出建立每月預存',
   '「飲食-食材」下個月先維持原預算 $2,800',
   '「交通」下個月先維持原預算 $1,800',
+  '下月收入先保留上期卡費 $16,540',
   '預算已分配到 $0 ✓',
   '本月可用餘額',
-  '可用餘額 <span id="d-card-compact-balance">$2,876</span>',
-  '還完後剩 $2,876',
+  '可用餘額 <span id="d-card-compact-balance">$7,416</span>',
   '<small id="d-card-overview-status">已納入可用餘額計算</small>',
-  '<span>本月診斷 已整理</span>',
   'account-action-bar',
   'account-transaction-card',
 ];
@@ -100,6 +100,7 @@ const mustNotAppear = [
   '完整診斷會在本月結束後整理',
   '資料需要同步',
   '-$5,063',
+  '還沒決定怎麼付',
   '下個月先把保險預算調到 $4,800',
   '保險</div><div class="diag-plan-values mono">$1,200 → $4,800',
   '日常變動支出 $9,885',
@@ -127,8 +128,10 @@ for (const value of mustAppear) {
     bad += 1;
   }
 }
+// 2026-12-12：下月計畫行動的狀態標籤「尚未建立」是完成態的正常內容（引擎 statusLabel），比對未完成字樣前先拿掉
+const htmlWithoutStatusBadge = html.replace(/<span class="badge"[^>]*>尚未建立<\/span>/g, '');
 for (const value of mustNotAppear) {
-  if (html.includes(value)) {
+  if (htmlWithoutStatusBadge.includes(value)) {
     console.log(`FAIL 頁面仍出現「${value}」`);
     bad += 1;
   }

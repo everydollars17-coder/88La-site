@@ -124,6 +124,7 @@ const DIAG_ANSWERS = {
   'var:交通': 'cut:0',                  // 同上
   'temporary-funding:120': 'fund:income', // 下午茶聚會 $280 由本月收入支付
   'temporary-funding:122': 'fund:income', // 衣服（網購）$1,450 由本月收入支付
+  'priority-drift': 'related',           // 2026-12-12：儲蓄沒完成，跟這個月多買了筆電有關
   // 月份結束後才會出現的固定支出付款題（帳上金額低於預算）。小琳兩筆都已付清，只是帳單比預算少：
   'fixed-payment-question:6012:{month}': 'fixed:completed-lower', // 通訊預算 $600，實付 $599
   'fixed-payment-question:6014:{month}': 'fixed:completed-lower', // 娛樂預算 $500，實付 $390
@@ -545,16 +546,24 @@ const UNFINISHED_MARKERS = [
   '待補充答案', '尚未建立', '補充 6 個問題', '不是正式診斷', '完成後才會指定主要問題',
   '本月仍在進行中', '下月計畫會在本月結束後產生', '完整診斷會在本月結束後整理',
 ];
-const leftover = UNFINISHED_MARKERS.filter(m => grabbed.report.includes(m));
+// 2026-12-12：月底下月計畫的行動「重新確認 N 月「分類」預算」狀態標籤也叫「尚未建立」（引擎 statusLabel），
+// 那是完成態裡的正常內容，不是未完成的診斷；比對前先拿掉這個標籤，其他地方出現仍然擋。
+const reportForUnfinishedCheck = grabbed.report.replace(/<span class="badge"[^>]*>尚未建立<\/span>/g, '');
+const leftover = UNFINISHED_MARKERS.filter(m => reportForUnfinishedCheck.includes(m));
 if (leftover.length) {
   throw new Error('診斷頁抓到的還是未完成態，出現這些字樣：' + leftover.join('、')
     + '\n可能是 demoReportPayload.js 的攔截沒生效（Vite 的模組路徑改了？），或 App 的診斷改版');
 }
-// 2026-11 對齊 App 現行文案：本月最後結果→本月結論、診斷 已完成→本月診斷 已整理、下個月計畫→N 月預算調整
-const CLOSED_MARKERS = ['本月結論', '已過完', '本月診斷 已整理', '月預算調整'];
+// 2026-11 對齊 App 現行文案：本月最後結果→本月結論、下個月計畫→N 月預算調整
+// 2026-12-12 對齊 App 第 48 項（12/05 選丙、12/09）：月份結束且診斷全部完成時，上方狀態列整行不顯示，
+// 不再有「已過完」「本月診斷 已整理」；改成確認沒有「還有事要做」的狀態列（closed-pending／pending）。
+const CLOSED_MARKERS = ['本月結論', '月預算調整'];
 const missingClosed = CLOSED_MARKERS.filter(m => !grabbed.report.includes(m));
-if (missingClosed.length) {
-  throw new Error('診斷頁不是完整 CLOSED 畫面，缺少：' + missingClosed.join('、'));
+const pendingStatus = ['data-diag-status="closed-pending"', 'data-diag-status="pending"'].filter(m => grabbed.report.includes(m));
+if (missingClosed.length || pendingStatus.length) {
+  throw new Error('診斷頁不是完整 CLOSED 畫面，'
+    + (missingClosed.length ? '缺少：' + missingClosed.join('、') : '')
+    + (pendingStatus.length ? '還有未完成的狀態列：' + pendingStatus.join('、') : ''));
 }
 
 /* 帳戶頁也要跟目前 App 同步。只抓到舊版「帳戶明細」時，數字測試仍會通過，
@@ -613,6 +622,16 @@ const SHELL_JS = `
      它們的內容是登入後才有的個人資料，做成示範沒有意義）。這些按鈕點下去必須有
      回應，不能靜靜地什麼都不做，不然訪客會以為畫面壞了。 */
   var MISSING_PAGE_NOTE = '這一頁在示範版沒有收錄，正式版可以進入';
+  /* 2026-12-12 Barbara：放在官網頁面裡的互動手機只給切換情境（外層頁籤有的頁面），不能按「更多」去別的地方。
+     外層用網址 ?only=dashboard,budget,... 指定可以去的頁面；沒有指定（另開新分頁的完整示範）照舊全部可以進。
+     不在名單的換頁、更多面板一律不動作（不跳提示）。 */
+  var ONLY_PAGES = (function () {
+    var raw = new URLSearchParams(location.search).get('only');
+    if (!raw) return null;
+    var list = raw.split(',').map(function (x) { return x.trim(); }).filter(Boolean);
+    return list.length ? list : null;
+  })();
+  function pageAllowed(p) { return !ONLY_PAGES || ONLY_PAGES.indexOf(p) >= 0; }
   var toastEl = document.getElementById('demo-toast');
   var toastTimer;
   function toast(msg) {
@@ -774,6 +793,7 @@ const SHELL_JS = `
 
     var navBtn = e.target.closest('[data-p]');
     if (navBtn) {
+      if (!pageAllowed(navBtn.dataset.p)) return;
       if (!goPage(navBtn.dataset.p)) toast(MISSING_PAGE_NOTE);
       return;
     }
@@ -781,11 +801,13 @@ const SHELL_JS = `
     var goBtn = e.target.closest('[data-go-page]');
     if (goBtn) {
       var dest = goBtn.dataset.goPage;
+      if (!pageAllowed(dest)) return;
       if (!goPage(dest)) toast(MISSING_PAGE_NOTE);
       return;
     }
 
     if (e.target.closest('#nb-more, [data-action="open-more-panel"]')) {
+      if (ONLY_PAGES) return;
       document.getElementById('more-panel').classList.add('demo-open');
       var mo = document.getElementById('more-overlay');
       if (mo) mo.classList.add('demo-open');
@@ -872,10 +894,10 @@ const SHELL_JS = `
   /* 網址指定開哪一頁（例如 ?p=report）。官網首屏「點一下，試試看」與首頁的互動手機都靠它；
      首頁的頁籤切換用 postMessage 叫這裡換頁（只收同網域的訊息），不用整頁重載。 */
   var startParam = new URLSearchParams(location.search).get('p');
-  if (startParam && startParam !== 'dashboard') goPage(startParam);
+  if (startParam && startParam !== 'dashboard' && pageAllowed(startParam)) goPage(startParam);
   window.addEventListener('message', function (e) {
     if (e.origin !== location.origin) return;
-    if (e.data && typeof e.data.demoPage === 'string') goPage(e.data.demoPage);
+    if (e.data && typeof e.data.demoPage === 'string' && pageAllowed(e.data.demoPage)) goPage(e.data.demoPage);
   });
 
   /* 折頁的初始狀態

@@ -23,28 +23,31 @@ const check = (item, expected, actual) => {
 };
 
 check('進行中狀態標題', '本月目前', progress.stateLabel);
-check('進行中可用餘額', 2876, progress.balance);
+// 2026-12-12 小琳新情境：信用卡B 改下月薪水付、11/15 刷信用卡B 換新筆電 $12,000
+check('進行中可用餘額', 11436, progress.balance);
 // 天數依產生當天而定（示範資料日期是相對今天），只驗它跟產生日一致，不寫死。
 check('進行中距月底天數為正整數', true, Number.isInteger(progress.daysRemaining) && progress.daysRemaining >= 1 && progress.daysRemaining <= 31);
-check('進行中待處理數', 0, progress.activityItems.length);
-// 保險、購物、交通、飲食-食材超出，飲食-外食用了 90% 以上（App 快用完提醒）
-check('進行中預算提醒總數', 5, progress.budgetAlertCount);
+// 娛樂（影音訂閱）20 號才扣款，月中還沒看到付款紀錄
+check('進行中待處理數', 1, progress.activityItems.length);
+check('進行中預算提醒總數', 2, progress.budgetAlertCount);
 check('進行中預算提醒顯示數', 1, progress.budgetAlerts.length);
-check('保險超支算式', 3600, progress.budgetAlerts[0]?.actual - progress.budgetAlerts[0]?.budget);
-check('保險顯示超支', 3600, progress.budgetAlerts[0]?.over);
+check('第一則提醒是購物', '購物', progress.budgetAlerts[0]?.label);
+check('購物超支算式', 12590, progress.budgetAlerts[0]?.actual - progress.budgetAlerts[0]?.budget);
+check('購物顯示超支', 12590, progress.budgetAlerts[0]?.over);
 check('進行中未完成目標數', 1, progress.unfinishedGoalCount);
 check('儲蓄目標差額', 4000, progress.goals.find(item => item.label === '儲蓄目標')?.remaining);
-check('進行中下月卡費', 0, progress.nextMonthCardDue);
+// 信用卡B 到 11/15 為止刷的 1,290＋1,800＋12,000，改由下月薪水付
+check('進行中下月卡費', 15090, progress.nextMonthCardDue);
 
 check('已結束狀態標題', '本月已結束', complete.stateLabel);
-check('已結束可用餘額', 2876, complete.balance);
+check('已結束可用餘額', 7416, complete.balance);
 check('已結束里程碑', '完成第 6 個月的財務整理', complete.milestone);
-check('已結束下月卡費', 0, complete.nextMonthCardDue);
-check('整月結果不由局部超支取代', '這個月的錢不夠把原本安排都完成。', complete.monthOutcome?.title);
+check('已結束下月卡費', 16540, complete.nextMonthCardDue);
+check('整月結果不由局部超支取代', '這個月其實已經赤字，多花了 $2,124。', complete.monthOutcome?.title);
 check('整月結果沒有現金缺口', false, complete.monthOutcome?.hasCashGap);
 check('整月結果有未完成安排', false, complete.monthOutcome?.arrangementsComplete);
-check('最值得注意項目', '固定與變動支出都超出原安排', complete.topDiagnosis?.title);
-check('最值得注意依據', '固定支出超出預算 $3,489，變動支出超出預算 $2,235。扣除臨時性支出與衝動消費 $3,680 後，日常支出沒有超出預算。', complete.topDiagnosis?.body);
+check('最值得注意項目', '你有 $16,540 卡費打算用下個月薪水付，記得下個月要把這筆錢安排進去。', complete.topDiagnosis?.title);
+check('最值得注意依據（標題已是同一句，內文留空）', '', complete.topDiagnosis?.body);
 check('最值得注意行動（這個診斷沒有單一行動）', '', complete.topDiagnosis?.actionSummary);
 check('未完成目標名稱', '儲蓄', complete.goalGap?.label);
 check('未完成目標差額', 4000, complete.goalGap?.remaining);
