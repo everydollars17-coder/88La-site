@@ -3638,7 +3638,7 @@ const HM_DEMO_TABS = [
   { p: "wishlist", tab: "願望清單", lb: "願望清單", t: "想買的先放著，冷靜後再決定",
     ck: ["每一樣東西都記得放了幾天", "最後沒買的，累積成暫緩購買金額", "記帳時標記衝動消費，月底告訴你哪天最容易衝動消費"] },
   { p: "report", tab: "診斷", lb: "月底診斷", t: "月底，知道下個月改什麼",
-    ck: ["哪一項超支，被臨時支出影響嗎", "下個月應該怎麼調整", "沒在預算內的花費有多少"] },
+    ck: ["先處理：這期卡費還差多少，一眼看到", "為什麼會這樣：是這個月花太多，還是上期卡費拖過來", "下個月應該怎麼調整"] },
 ];
 function DemoPhone() {
   const [cur, setCur] = useState(0);
@@ -3844,7 +3844,7 @@ function Home({ setPage, isAdmin, trustStats, setTrustStats }) {
               </div>
             </div>
           </div>
-          <p className="hm-eq-vs">刷卡當下就先把卡費留起來，不用等帳單來才發現。這是你還沒用掉的錢，還沒付的固定支出也要從這裡出。</p>
+          <p className="hm-eq-vs">刷卡當下就先把卡費留起來，不用等帳單來才發現。卡費預留＝上期帳單＋這期已經刷的，兩筆分開算給你看。這是你還沒用掉的錢，還沒付的固定支出也要從這裡出。</p>
           </div>
           <div className="hm-feat-vid">
             <LoopVideo name="balance" label="可用餘額" className="lv-feat rv" />
@@ -4004,6 +4004,7 @@ function Home({ setPage, isAdmin, trustStats, setTrustStats }) {
               <p className="hm-when-lb">記滿一個月看得到</p>
               <ul>
                 <li>哪一項超支，被臨時支出影響嗎</li>
+                <li>還沒完成的付款和儲蓄，剩下的錢夠不夠補</li>
                 <li>儲蓄目標是否按時達成</li>
                 <li>沒在預算內的花費有多少</li>
                 {/* Barbara 原文是「刷卡比例是否健康」。引擎算的是「刷卡佔收入 X%」、會說「偏高」，
@@ -6602,7 +6603,7 @@ function AppPage({ appContent, setAppContent, isAdmin, setPage, demoStory, setDe
             <article className="ap-month-dark rv">
               <p className="ap-month-when">月底 · 分析你的數據</p>
               <h3>月底診斷</h3>
-              <p>讀完你這個月的每一筆，偵測當月問題，給下個月的具體調整。每個月狀況不一樣，建議也不一樣。</p>
+              <p>先告訴你這個月要先處理什麼，再說為什麼會這樣、還沒完成的付款和儲蓄夠不夠補，最後給下個月的具體調整。</p>
               <LoopVideo name="diagnosis" label="月底診斷" className="lv-month" />
               <a className="ap-month-link" {...DEMO_REPORT_LINK}>在試玩版看診斷 →</a>
             </article>
